@@ -1,4 +1,4 @@
-/** Every screen without a server: /?mock=lobby, guest, offer, more, game, low, waiting, busy, lost, last, pass, over, error, failed, connecting */
+/** Every screen without a server: /?mock=lobby, guest, offer, more, game, low, waiting, absent, busy, lost, last, pass, over, error, failed, connecting */
 import { useState } from "react";
 import { COMMISSIONS, LANES, type Cargo } from "../../shared/chart.ts";
 import type { CommissionView, FinalScore, GameView, Legal, PaymentOption, RoomView, Seat, Tide } from "../../shared/types.ts";
@@ -70,7 +70,8 @@ const games: Record<string, GameView | null> = {
   lobby: null, guest: null, game: playing, busy: playing, lost: playing, error: playing, offer: setup,
   low: { ...playing, tide: "low", legal: legalFor("low") },
   more: { ...playing, legal: nothing, offer: { commissions: ["brack>thistlay", "ivory>skerrin", "cinder>tamsin"].map((id) => commission(id)), min: 1 } },
-  waiting: { ...playing, tide: "falling", current: "p2", legal: nothing },
+  waiting: { ...playing, tide: "falling", current: "p1", legal: nothing },
+  absent: { ...playing, current: "p2", legal: nothing },
   last: { ...playing, tide: "rising", lastTurns: 3, legal: legalFor("rising") },
   pass: { ...playing, market: [], deck: 0, legal: { ...nothing, pass: true } },
   over: { ...playing, phase: "over", current: null, legal: nothing, final },

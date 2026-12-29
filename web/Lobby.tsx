@@ -36,6 +36,7 @@ export function Lobby({ room, live, send }: { room: RoomView; live: boolean; sen
             <button type="button" className="btn btn-primary" disabled={!live || room.seats.length < 2} onClick={() => send({ t: "start" })}>Start the game</button>
             <button type="button" className="btn" disabled={!live || free === 0} onClick={() => send({ t: "addBot" })}>Add a bot</button>
           </div>
+          {room.seats.some((s) => !s.bot && !s.connected) && <p className="hint">Anyone offline when you start is left out.</p>}
           {room.seats.length < 2 && <p className="hint">You need at least two players. Bots count.</p>}
         </>
       ) : (

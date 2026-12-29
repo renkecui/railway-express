@@ -4,9 +4,10 @@ The archipelago has gone dark. 2-5 rival lamplighters string lanterns along its 
 Most points when the oil runs out wins.
 
 ## Setup
-- Each player: 30 lanterns, 4 cargo cards, and 4 secret commissions, of which they keep at least 2. Everyone chooses at once.
+- Each player: 30 lanterns and 4 secret commissions, of which they keep at least 2. Everyone chooses at once.
 - Deck: 14 each of six cargoes plus 12 moonlight (wild) = 96. Five cards lie face up in the market.
 - Tide starts High. Turn order is seat order; the first player is random.
+- The first player starts with 4 cargo cards, the second with 5, the third with 6, and so on, to make up for going later.
 
 ## On your turn, do exactly one thing
 1. **Sweep the market**: take every face-up card of one cargo. If that is only one card, also draw one from the deck. Moonlight is different: take exactly one moonlight and nothing else.

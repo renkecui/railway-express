@@ -137,7 +137,7 @@ export const switzerland: Expansion = {
   ],
   players: { min: 2, max: 3 },
   chart,
-  tuning: { lanterns: TRAINS, twinSeats: 3, moonPlain: true, playOffer: 3, playKeep: 1, setupOffer: 5, setupKeep: 2 },
+  tuning: { lanterns: TRAINS, twinSeats: 3, moonPlain: true, moonWorth: 0.9, playOffer: 3, playKeep: 1, setupOffer: 5, setupKeep: 2 },
   twist: defineTwist<Data>({
     setup: (t) => ({ pile: [...t.pile] }),
     payments(_t, p, lane, options) {

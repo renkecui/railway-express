@@ -1,7 +1,8 @@
 /** A computer player. It sees exactly what a human in its seat would see. */
 import { CARGOES, LANE_POINTS } from "./chart.ts";
 import type { Cargo, Chart, Lane } from "./chart.ts";
-import { chartOf } from "./expansions/index.ts";
+import { STANDARD } from "./expansion.ts";
+import { chartExpansion, chartOf } from "./expansions/index.ts";
 import type { Action, Card, Choice, CommissionView, GameView, PaymentOption } from "./types.ts";
 
 /** A lane costs about one extra lantern of effort: it uses up a turn. */
@@ -176,13 +177,14 @@ function needs(view: GameView, lanes: readonly Lane[]): Record<Cargo, number> {
 function gather(view: GameView, need: Record<Cargo, number>): Action | null {
   const missing = (c: Cargo) => Math.max(0, need[c] - view.hand[c]);
   const cardWorth = (c: Cargo) => (missing(c) > 0 ? 1 + 0.05 * missing(c) : 0.3);
-  // What an unseen card is worth on average: 14 moons and 12 of each colour in 110.
-  const unseen = (14 * 1.5 + CARGOES.reduce((sum, c) => sum + 12 * cardWorth(c), 0)) / 110;
+  const { moonCards, moonWorth, moonPlain } = { ...STANDARD, ...chartExpansion(view.voyage.chart)?.tuning };
+  // What an unseen card is worth on average; there are 12 of each colour.
+  const unseen = (moonCards * moonWorth + CARGOES.reduce((sum, c) => sum + 12 * cardWorth(c), 0)) / (moonCards + 12 * CARGOES.length);
   let best: Action | null = view.legal.blind ? { type: "blind" } : null;
   let bestScore = view.legal.blind ? unseen : -Infinity;
   for (const card of view.legal.take) {
-    // A face-up moon also uses up the second draw.
-    const score = card === "moon" ? 1.5 - unseen : cardWorth(card);
+    // A face-up moon usually uses up the second draw too.
+    const score = card !== "moon" ? cardWorth(card) : moonPlain ? moonWorth : moonWorth - unseen;
     if (score > bestScore) { best = { type: "take", card }; bestScore = score; }
   }
   return best;

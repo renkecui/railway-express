@@ -2,7 +2,7 @@
 [data-theme="legendary-asia"]:root, [data-theme="legendary-asia"][data-theme] {
   --deep: #cfdccf; --panel: #1f3330; --raised: #2f4c46; --edge: #55776d; --contour: #55776d;
   --ink: #1c2423; --text: #f5ecd8; --soft: #b9cabb; --lamp: #f0a68a; --lamp-deep: #c4442f; --land: #eadfc4; --land-edge: #2b3330; --sand: #7d9fa0;
-  --coral: #e8574b; --amber: #f3cb3c; --kelp: #63b86c; --azure: #5aa8ee; --pearl: #faf5e8; --plum: #ee98c2; --copper: #f08c34; --jet: #1d1b22; --moon: #ced9f0; --open: #b4bdb4;
+  --coral: #ec6a5e; --amber: #f3cb3c; --kelp: #63b86c; --azure: #5aa8ee; --pearl: #faf5e8; --plum: #ee98c2; --copper: #f08c34; --jet: #1d1b22; --moon: #ced9f0; --open: #b4bdb4;
   --serif: "Hoefler Text", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
 }
 [data-theme="legendary-asia"] :is(.side, .tray, .shore-panel) { background-image: radial-gradient(120% 60px at 50% 100%, #3c8f7838, transparent), linear-gradient(#ffffff05, transparent 120px); }

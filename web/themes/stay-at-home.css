@@ -4,15 +4,15 @@
   --panel: #fdf7e9; --raised: #fae2b4; --edge: #b89a78;
   --ink: #2a1e17; --text: #3a2a20; --soft: #6b5545;
   --lamp: #a63d1c; --lamp-deep: #8a2f13; --land: #e2a66f; --land-edge: #4b382c; --sand: #c89a68;
-  --coral: #ec6f60; --copper: #f2994a; --jet: #928c98; --amber: #f5cb3c; --kelp: #76b85c; --azure: #62abe2; --pearl: #d3c4b3; --plum: #bb93dc; --moon: #33466f; --open: #fffdf5;
+  --coral: #e8604f; --amber: #f7cf3a; --kelp: #6fb255; --azure: #5aa6e0; --pearl: #fffdf6; --plum: #f3a0c4; --copper: #f0923a; --jet: #2b2624; --moon: #b9c6e6; --open: #c2b6a6;
   --serif: "Chalkboard SE", "Comic Neue", "Segoe Print", "Comic Sans MS", cursive, sans-serif; }
 [data-theme="stay-at-home"] .btn { border: 2px solid var(--edge); border-radius: 12px 9px 13px 8px; }
-[data-theme="stay-at-home"] .btn:hover:not(:disabled) { background: #f6d28e; border-color: #8f6f4d; }
-[data-theme="stay-at-home"] .btn:disabled { color: #7d6857; border-style: dashed; }
+[data-theme="stay-at-home"] .btn:hover:not(:disabled, [aria-disabled="true"]) { background: #f6d28e; border-color: #8f6f4d; }
+[data-theme="stay-at-home"] .btn:is(:disabled, [aria-disabled="true"]) { color: #7d6857; border-style: dashed; }
 [data-theme="stay-at-home"] .btn-quiet { border-color: transparent; }
 [data-theme="stay-at-home"] .btn-primary { background: #a63d1c; border-color: #7f2b10; color: #fff8ea; }
-[data-theme="stay-at-home"] .btn-primary:hover:not(:disabled) { background: #bb4a25; border-color: #7f2b10; }
-[data-theme="stay-at-home"] .btn-primary:disabled { background: #e6d6bf; color: #6f5a49; border-color: #b89a78; }
+[data-theme="stay-at-home"] .btn-primary:hover:not(:disabled, [aria-disabled="true"]) { background: #bb4a25; border-color: #7f2b10; }
+[data-theme="stay-at-home"] .btn-primary:is(:disabled, [aria-disabled="true"]) { background: #e6d6bf; color: #6f5a49; border-color: #b89a78; }
 [data-theme="stay-at-home"] input:not([type="checkbox"], [type="radio"]), [data-theme="stay-at-home"] select { background: #fffdf6; border: 2px solid #9c7c5b; border-radius: 10px 8px 11px 8px; }
 [data-theme="stay-at-home"] .form-error { color: #a3200f; }
 [data-theme="stay-at-home"] .seat, [data-theme="stay-at-home"] .scores th, [data-theme="stay-at-home"] .scores td, [data-theme="stay-at-home"] details { border-bottom-color: #dcc8a8; border-bottom-style: dashed; }
@@ -26,27 +26,14 @@
 [data-theme="stay-at-home"] .is-yours .turn { color: #fff8ea; }
 [data-theme="stay-at-home"] .last-turns { background: #a3301a; color: #fff6e8; }
 [data-theme="stay-at-home"] .lane-note:not(:empty) { background: #fffaf0; border: 1.5px solid var(--edge); }
-[data-theme="stay-at-home"] .tide-water { fill: #cfe2ec; }
-[data-theme="stay-at-home"] .tide-line { stroke: #4e86a3; }
-[data-theme="stay-at-home"] .tide-stop { fill: #4e86a3; }
-[data-theme="stay-at-home"] .tide-now { stroke: #fff8ea; }
 [data-theme="stay-at-home"] .island-name { font-size: 13.5px; font-weight: 700; fill: #2f2119; stroke: #fffaf0; stroke-width: 4; }
-[data-theme="stay-at-home"] .thread { fill: none; stroke: #5a4436; stroke-width: 2.4; stroke-dasharray: 6 5; stroke-linecap: round; }
-[data-theme="stay-at-home"] .thread.is-lit { stroke: currentColor; stroke-width: 6; stroke-dasharray: none; }
 [data-theme="stay-at-home"] .family-edge { fill: none; stroke: #8c2f55; stroke-width: 31; stroke-dasharray: 5 4; }
 [data-theme="stay-at-home"] .family-band { fill: none; stroke: #f7c9d6; stroke-width: 26; }
-[data-theme="stay-at-home"] .felt { fill: currentColor; stroke: #33251c; stroke-width: 1.7; }
-[data-theme="stay-at-home"] .lane .space + g { color: #2a1e17; }
-[data-theme="stay-at-home"] .lane.is-muted { opacity: .62; }
-[data-theme="stay-at-home"] .lane.is-open .felt { stroke-width: 3.2; stroke: #a3200f; }
-[data-theme="stay-at-home"] .lane.is-open .thread { stroke: #a3200f; stroke-width: 4; }
-[data-theme="stay-at-home"] .sandbar { stroke: #b07c49; stroke-width: 29; stroke-linecap: butt; opacity: .85; }
-[data-theme="stay-at-home"] .sandbar-grain { stroke: #5f3d20; stroke-width: 29; stroke-linecap: butt; stroke-dasharray: 1.6 12; opacity: .8; }
-[data-theme="stay-at-home"] .tide-high .sandbar { opacity: .6; }
-[data-theme="stay-at-home"] .tide-high .sandbar-grain { opacity: .6; }
-[data-theme="stay-at-home"] .tide-low .sandbar { opacity: 1; stroke: #6d6a7c; }
-[data-theme="stay-at-home"] .tide-low .is-shoal .felt { fill: #cfc8c4; stroke-dasharray: 3.2 3; }
-[data-theme="stay-at-home"] .flame-mark { color: #2a1e17; }
+[data-theme="stay-at-home"] .space { fill: currentColor; stroke: #3a2a20; stroke-width: 1.5; }
+[data-theme="stay-at-home"] .lane.is-open .space { stroke: #a3200f; stroke-width: 2.8; }
+[data-theme="stay-at-home"] .train { stroke: #2a1e17; stroke-width: 1.8; }
+[data-theme="stay-at-home"] .train-roof { stroke-dasharray: 3 2.4; opacity: .8; }
+[data-theme="stay-at-home"] .log-swept { color: #2b6480; }
 [data-theme="stay-at-home"] .route-line { stroke: #2a1e17; opacity: .75; }
 [data-theme="stay-at-home"] .route-ring { stroke: #a3200f; stroke-width: 4; }
 [data-theme="stay-at-home"] .route-lane { stroke: #a63d1c; opacity: .3; }
@@ -63,7 +50,6 @@
 [data-theme="stay-at-home"] .commission-value { background: #3a2a20; color: #fff8ea; }
 [data-theme="stay-at-home"] .is-done .commission-value { background: #a63d1c; color: #fff8ea; }
 [data-theme="stay-at-home"] .player.is-acting { border-style: dashed; }
-[data-theme="stay-at-home"] .log-tide { color: #2b6480; }
 [data-theme="stay-at-home"] .notice { background: #3a2a20; color: #fff8ea; }
 [data-theme="stay-at-home"] .notice.is-error { background: #ffd0c2; color: #5e1407; }
 [data-theme="stay-at-home"] .modal { border: 2px dashed #c8553d; border-radius: 16px 12px 17px 11px; }

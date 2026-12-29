@@ -142,6 +142,7 @@ select { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var
 .tag { --cargo: var(--open); position: relative; display: grid; justify-items: center; align-content: center; gap: 4px; padding: 14px 2px 6px; border: 0; background: var(--cargo); color: var(--ink); clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%, 0 12px); }
 .tag::before { content: ""; position: absolute; top: 5px; left: 50%; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: var(--panel); }
 .market .tag-name { font-size: 11px; }
+.market .tag-moon .tag-name { font-size: 10px; letter-spacing: -.03em; }
 .tag-name { font-size: 12px; font-weight: 600; line-height: 1.2; }
 .tag-coral { --cargo: var(--coral); } .tag-amber { --cargo: var(--amber); } .tag-kelp { --cargo: var(--kelp); } .tag-azure { --cargo: var(--azure); }
 .tag-pearl { --cargo: var(--pearl); } .tag-plum { --cargo: var(--plum); } .tag-copper { --cargo: var(--copper); } .tag-jet { --cargo: #3a4248; color: #f4f1e8; } .tag-moon { --cargo: #33466f; color: #e8eefc; }

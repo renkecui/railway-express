@@ -21,10 +21,12 @@ export interface Tuning {
   moonSweep: boolean;
   /** Moons in the deck. */
   moonCards: number;
+  /** For bots: what a moon is worth beside a cargo card the plan needs, which is 1. */
+  moonWorth: number;
 }
 export const STANDARD: Tuning = {
   lanterns: 45, startingCards: 4, setupOffer: 3, setupKeep: 2, playOffer: 3, playKeep: 1, endLanterns: 2, pathPoints: 10,
-  twinSeats: 4, moonPlain: false, moonSweep: true, moonCards: 14,
+  twinSeats: 4, moonPlain: false, moonSweep: true, moonCards: 14, moonWorth: 1.5,
 };
 export { LANE_POINTS } from "./chart.ts";
 

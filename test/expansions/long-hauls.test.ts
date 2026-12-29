@@ -16,28 +16,17 @@ describe("long-hauls", () => {
     for (const wild of [false, true]) play({ chart: "italy", addons: ADDONS.map((a) => a.id) }, n, 5, wild);
   });
 
-  it("pays 5 more when joined and costs the plain value when not", () => {
-    const chart = chartOf(on(""));
-    const haul = longHauls.commissions!(chart)[0]!;
+  it("adds seven tickets between far ends of the home map, plain in every other way", () => {
+    const hauls = longHauls.commissions!(chartOf(on("")));
+    expect(hauls).toHaveLength(7);
+    for (const c of hauls) expect(c.value).toBeGreaterThanOrEqual(20);
     const s = createGame(seats(2), 5, on(""));
-    for (const p of s.players) Object.assign(p, { offer: null, commissions: [haul.id] });
-    for (const l of chart.lanes) s.lit[l.id] = "p0";
-    expect(viewFor(s, "p1").extras.status).toContain("5 more");
-    expect(viewFor(s, "p0").extras.status).toBe(null);
+    expect(s.pile.length + s.players.reduce((n, p) => n + p.offer!.length, 0)).toBe(37);
+    for (const p of s.players) Object.assign(p, { offer: null, commissions: [hauls[0]!.id] });
     s.phase = "over";
-    expect(viewFor({ ...s, lit: {} }, "p0").final!.map((f) => f.commissionPoints)).toEqual([-haul.value, -haul.value]);
-    s.lit = {};
-    const path = (at: string, seen: string[]): string[] | null => {
-      if (at === haul.to) return [];
-      for (const l of chart.lanes) {
-        const next = l.from === at ? l.to : l.to === at ? l.from : null;
-        if (!next || seen.includes(next)) continue;
-        const rest = path(next, [...seen, next]);
-        if (rest) return [l.id, ...rest];
-      }
-      return null;
-    };
-    for (const id of path(haul.from, [haul.from])!) s.lit[id] = "p0";
-    expect(viewFor(s, "p0").final!.map((f) => f.commissionPoints)).toEqual([haul.value + 5, -haul.value]);
+    expect(viewFor(s, "p0").final!.map((f) => [f.commissionPoints, f.bonuses])).toEqual(Array(2).fill([-hauls[0]!.value, []]));
+    for (const l of chartOf(on("")).lanes) s.lit[l.id] = "p0";
+    s.phase = "playing"; // the longest path over every route at once would take too long
+    expect(viewFor(s, "p0").commissions[0]).toMatchObject({ done: true, value: hauls[0]!.value });
   });
 });

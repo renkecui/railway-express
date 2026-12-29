@@ -178,27 +178,9 @@ const Landmark = ({ island: { x, y } }: { island: DrawnIsland }) => (
 
 export const stayAtHome: Theme = {
   Defs, Ground, Place, Landmark,
-  Way: ({ lane, lit }) => (
-    <>
-      {lane.tags?.includes("family") && <><path className="family-edge" d={lane.hit} /><path className="family-band" d={lane.hit} /></>}
-      <path className={lit ? "thread is-lit" : "thread"} d={lane.rope} />
-    </>
-  ),
-  Space: ({ lane }) => {
-    const a = lane.spaces[0]!, b = lane.spaces.at(-1)!;
-    const angle = Math.atan2(b.y - a.y, b.x - a.x) * (180 / Math.PI);
-    return <rect className="felt" x="-9" y="-9" width="18" height="18" rx="3" transform={`rotate(${angle.toFixed(0)})`} />;
-  },
-  Lantern: () => (
-    <>
-      <circle r="12.4" fill="currentColor" stroke="#33251c" strokeWidth="2" />
-      <circle r="9" fill="#fff6d8" stroke="#33251c" strokeWidth="1.1" strokeDasharray="2.6 1.9" />
-    </>
-  ),
-  terms: {
-    place: "room", places: "rooms",
-    tide: "hour", tides: { high: "Playtime", falling: "Teatime", low: "Bedtime", rising: "Breakfast" },
-    shoal: "creaky lane", shoals: "creaky lanes",
-    ending: "The night lights are out",
-  },
+  // A pink ribbon under the routes that everyone fills together.
+  Way: ({ lane }) => lane.tags?.includes("family")
+    ? <><path className="family-edge" d={lane.hit} /><path className="family-band" d={lane.hit} /></>
+    : null,
+  terms: { place: "room", places: "rooms", ending: "The night lights are out" },
 };

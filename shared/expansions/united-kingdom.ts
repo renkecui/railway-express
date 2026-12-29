@@ -280,7 +280,7 @@ export const unitedKingdom: Expansion = {
     "There is no bonus for the longest path, except through the Equalising Beam.",
   ],
   players: { min: 2, max: 4 },
-  tuning: { lanterns: 35, setupOffer: 5, setupKeep: 3, pathPoints: 0, twinSeats: 3, moonSweep: false, moonCards: STANDARD.moonCards + EXTRA_LOCOMOTIVES },
+  tuning: { lanterns: 35, setupOffer: 5, setupKeep: 3, pathPoints: 0, twinSeats: 3, moonSweep: false, moonWorth: 3, moonCards: STANDARD.moonCards + EXTRA_LOCOMOTIVES },
   twist,
   chart: chartFrom({
     places: {

@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { ADDONS } from "../../shared/expansions/index.ts";
 import { applyAction, createGame, viewFor, type GameState } from "../../shared/game.ts";
+import type { Action } from "../../shared/types.ts";
 import { play, seats } from "./harness.ts";
 
 const on = (chart: string) => ({ chart, addons: ["mystery-passengers"] });
-interface Data { carries: Record<string, string>; advised: string[]; looking: { player: string; ids: string[] } | null }
+interface Data { beside: Record<string, string>; with: Record<string, string[]>; top: string[]; size: number }
 const dataOf = (s: GameState) => s.twists!["mystery-passengers"] as Data;
 
 function game(n = 3): GameState {
@@ -14,6 +15,9 @@ function game(n = 3): GameState {
   for (const p of s.players) Object.assign(p, { offer: null, commissions: [] });
   return s;
 }
+const act = (s: GameState, player: string, action: Action) => { const r = applyAction(s, player, action); if (!r.ok) throw new Error(r.error); return r.state; };
+const choose = (s: GameState, id: string) => act(s, "p0", { type: "choose", id: `mystery-passengers/${id}` });
+const claimed = (s: GameState, player: string, ...lanes: string[]) => { for (const l of lanes) s.lit[l] = player; };
 const bonus = (s: GameState, i: number) => viewFor({ ...s, phase: "over" }, "p0").final![i]!.bonuses[0]!.points;
 
 describe("mystery-passengers", () => {
@@ -27,42 +31,72 @@ describe("mystery-passengers", () => {
     for (const wild of [false, true]) play({ chart: "", addons: ADDONS.map((a) => a.id) }, n, 5, wild);
   });
 
-  it("deals different passengers and shows each only to its owner", () => {
-    const s = game(5);
-    expect(new Set(Object.values(dataOf(s).carries)).size).toBe(5);
-    Object.assign(dataOf(s).carries, { p0: "hermit", p1: "banker" });
-    expect(viewFor(s, "p0").extras.status).toContain("Hermit");
-    expect(JSON.stringify(viewFor(s, "p0"))).not.toContain("Banker");
+  it("hides five passengers and four short tickets in the pile after the first deal", () => {
+    const s = createGame(seats(3), 11, on(""));
+    const { beside } = dataOf(s);
+    expect(Object.values(beside).sort()).toEqual(["auditor", "magnate", "scout", "scout2", "traveller"]);
+    for (const id of Object.keys(beside)) expect(s.pile).toContain(id);
+    expect([...s.pile, ...s.players.flatMap((p) => p.offer!)].filter((id) => id.startsWith("short:"))).toHaveLength(4);
   });
 
-  it("gives advice once: one of the top five, without using the turn", () => {
+  it("brings the passenger beside a drawn ticket, even if that ticket goes back, and tells only you who", () => {
     const s = game();
-    const top = s.pile.slice(0, 5), size = s.pile.length;
-    const looking = applyAction(s, "p0", { type: "choose", id: "mystery-passengers/advice" });
-    if (!looking.ok) throw new Error(looking.error);
-    expect(viewFor(looking.state, "p0").legal).toMatchObject({ must: true, blind: false });
-    expect(viewFor(looking.state, "p0").legal.choices.map((c) => c.id)).toEqual(top.map((id) => `mystery-passengers/${id}`));
-    expect(viewFor(looking.state, "p1").legal.choices).toEqual([]);
-    const taken = applyAction(looking.state, "p0", { type: "choose", id: `mystery-passengers/${top[2]}` });
-    if (!taken.ok) throw new Error(taken.error);
-    expect(taken.state.players[0]!.commissions).toEqual([top[2]]);
-    expect(taken.state.pile).toHaveLength(size - 1);
-    expect(taken.state.turn).toBe(0);
-    expect(viewFor(taken.state, "p0").legal.choices).toEqual([]);
+    const [a, b, , d] = s.pile as [string, string, string, string];
+    dataOf(s).beside = { [b]: "magnate", [d]: "auditor" };
+    const after = act(act(s, "p0", { type: "commissions" }), "p0", { type: "keep", commissions: [a] });
+    expect(after.pile).toContain(b);
+    expect(dataOf(after)).toMatchObject({ with: { p0: ["magnate"], p1: [] }, beside: { [d]: "auditor" } });
+    expect(viewFor(after, "p0").extras.status).toContain("the Magnate");
+    expect(JSON.stringify(viewFor(after, "p1"))).not.toMatch(/magnate/i);
+    expect(viewFor(after, "p1").extras.tallies).toEqual([{ player: "p0", label: "passengers", value: 1 }]);
+    // Other turns bring nobody.
+    const next = act(act(after, "p1", { type: "blind" }), "p1", { type: "blind" });
+    expect(dataOf(next).with).toEqual(dataOf(after).with);
   });
 
-  it("pays for wishes that come true", () => {
+  it("sends a scout as a whole turn, once, for any ticket in the pile", () => {
+    let s = game();
+    dataOf(s).with.p0 = ["scout"];
+    const size = s.pile.length, want = s.pile.at(-1)!;
+    s = choose(s, "scout");
+    expect(viewFor(s, "p0").legal.must).toBe(true);
+    s = choose(s, `from ${want.split(":").at(-1)!.split(">")[0]}`);
+    s = choose(s, `take ${want}`);
+    expect(s.players[0]!.commissions).toEqual([want]);
+    expect(s.pile).toHaveLength(size - 1);
+    expect(s.turn).toBe(1);
+    expect(dataOf(s).with.p0).toEqual([]);
+  });
+
+  it("pays the traveller 10 for the most places, also when level", () => {
     const s = game();
-    Object.assign(dataOf(s).carries, { p0: "carrier", p1: "engineer", p2: "lamplighter" });
-    expect([0, 1, 2].map((i) => bonus(s, i))).toEqual([0, 0, 6]); // nobody has a lane; everyone is level on lanterns
-    s.lit["fogmere-merrow"] = s.lit["fogmere-brack"] = "p0";
-    s.lit["wrenhaven-merrow"] = "p1";
-    s.players[0]!.lanterns = 25;
-    expect([0, 1, 2].map((i) => bonus(s, i))).toEqual([8, 5, 0]);
-    s.lit["pellin-farrow"] = s.lit["ombry-pellin"] = "p2";
-    expect(bonus(s, 0)).toBe(8); // level
-    Object.assign(dataOf(s).carries, { p0: "hermit" });
-    s.players[0]!.commissions = ["kestrel>brack"];
+    dataOf(s).with.p0 = ["traveller"];
     expect(bonus(s, 0)).toBe(0);
+    claimed(s, "p0", "denver-santafe");
+    claimed(s, "p1", "helena-omaha");
+    expect(bonus(s, 0)).toBe(10);
+    claimed(s, "p1", "duluth-omaha");
+    expect(bonus(s, 0)).toBe(0);
+    expect(bonus(s, 1)).toBe(0);
+  });
+
+  it("pays the magnate 10 for joining a west coast city to an east coast city", () => {
+    const s = game();
+    dataOf(s).with.p0 = ["magnate"];
+    claimed(s, "p0", "seattle-helena", "helena-duluth", "duluth-toronto", "toronto-pittsburgh");
+    expect(bonus(s, 0)).toBe(0);
+    claimed(s, "p0", "newyork-pittsburgh");
+    expect(bonus(s, 0)).toBe(10);
+  });
+
+  it("lets the auditor double the best completed ticket of 10 or less", () => {
+    const s = game();
+    dataOf(s).with.p0 = ["auditor"];
+    s.players[0]!.commissions = ["denver>elpaso", "duluth>elpaso", "denver>pittsburgh"]; // 4, 10, 11
+    expect(bonus(s, 0)).toBe(0);
+    claimed(s, "p0", "denver-santafe", "santafe-elpaso", "denver-omaha", "omaha-chicago", "chicago-pittsburgh");
+    expect(bonus(s, 0)).toBe(4);
+    claimed(s, "p0", "duluth-omaha");
+    expect(bonus(s, 0)).toBe(10);
   });
 });

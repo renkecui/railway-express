@@ -27,13 +27,13 @@ function light(s: GameState, who: number, a: string, b: string): GameState {
 describe("Poland", () => {
   it("has a sound chart", () => expect(chartFaults(chart)).toEqual([]));
 
-  it("gives each neighbour two or three places and never links two neighbours directly", () => {
-    const land = (id: string) => chart.islands.find((i) => i.id === id)!.tags?.[0];
-    const count = new Map<string, number>();
-    for (const i of chart.islands) if (i.tags) count.set(i.tags[0]!, (count.get(i.tags[0]!) ?? 0) + 1);
-    expect(count.size).toBe(7);
-    for (const n of count.values()) expect([2, 3]).toContain(n);
-    for (const l of chart.lanes) if (land(l.from) && land(l.to)) expect(land(l.from)).toBe(land(l.to));
+  it("has seven countries with 20 cards, each one place with a route or more for every card, and no route between two", () => {
+    const { stacks } = data(createGame(seats(2), 7, voyage));
+    const countries = chart.islands.filter((i) => i.tags).map((i) => i.id);
+    expect(countries.sort()).toEqual(Object.keys(stacks).sort());
+    expect(Object.values(stacks).flat()).toHaveLength(20);
+    for (const c of countries) expect(chart.lanes.filter((l) => l.from === c || l.to === c).length).toBeGreaterThanOrEqual(stacks[c]!.length);
+    for (const l of chart.lanes) expect(countries.includes(l.from) && countries.includes(l.to)).toBe(false);
   });
 
   it.each([2, 3, 4])("can be played by %i", { timeout: 60_000 }, (n) => {
@@ -63,17 +63,17 @@ describe("Poland", () => {
     expect(second(2, border, 0)).toBe(false); // never both for one player
   });
 
-  it("pays when a network joins two neighbours, and again for a third", () => {
-    let s = light(started(), 0, "berlin", "szczecin");
-    s = light(s, 0, "berlin", "dresden"); // the same land twice
+  it("pays when a network joins two countries, and again for a third", () => {
+    let s = light(started(), 0, "germany", "gorzow");
+    s = light(s, 0, "gorzow", "zielona");
     expect(data(s).cards.p0).toEqual([]);
-    s = light(s, 0, "berlin", "zielona");
+    s = light(s, 0, "zielona", "czechia");
+    expect([...data(s).cards.p0!].sort((a, b) => a - b)).toEqual([7, 10]);
     s = light(s, 0, "zielona", "wroclaw");
-    s = light(s, 0, "wroclaw", "olomouc");
-    expect(data(s).cards.p0).toEqual([7, 10]);
-    s = light(s, 0, "olomouc", "katowice"); // nothing new
-    expect(data(s).cards.p0).toEqual([7, 10]);
-    s = light(s, 0, "katowice", "zilina"); // a third neighbour: all three give a card
+    s = light(s, 0, "wroclaw", "opole");
+    s = light(s, 0, "opole", "katowice"); // nothing new
+    expect(data(s).cards.p0).toHaveLength(2);
+    s = light(s, 0, "katowice", "slovakia"); // a third country: all three give a card
     expect([...data(s).cards.p0!].sort((a, b) => a - b)).toEqual([4, 6, 7, 7, 10]);
     expect(data(s).stacks).toMatchObject({ germany: [3], czechia: [4, 2], slovakia: [4, 2] });
     const final = viewFor({ ...s, phase: "over" }, "p0").final!;
@@ -83,16 +83,16 @@ describe("Poland", () => {
 
   it("gives nothing for linking networks that have already paid, or from empty stacks", () => {
     let s = started();
-    s = light(light(s, 0, "alytus", "suwalki"), 0, "suwalki", "hrodna");
-    expect(data(s).cards.p0).toEqual([7, 6]);
-    s = light(light(s, 0, "lviv", "rzeszow"), 0, "rzeszow", "kosice");
+    s = light(light(light(s, 0, "lithuania", "suwalki"), 0, "suwalki", "bialystok"), 0, "bialystok", "belarus");
+    expect([...data(s).cards.p0!].sort()).toEqual([6, 7]);
+    s = light(light(light(s, 0, "ukraine", "rzeszow"), 0, "rzeszow", "krakow"), 0, "krakow", "slovakia");
     expect(data(s).cards.p0).toHaveLength(4);
-    s = light(light(s, 0, "suwalki", "bialystok"), 0, "bialystok", "warszawa");
-    s = light(s, 0, "warszawa", "lublin");
+    s = light(light(s, 0, "bialystok", "siedlce"), 0, "siedlce", "lublin");
     s = light(s, 0, "lublin", "rzeszow");
     expect(data(s).cards.p0).toHaveLength(4);
     expect(data(s).stacks.lithuania).toEqual([]);
-    s = light(light(s, 1, "kaunas", "suwalki"), 1, "suwalki", "chernyakhovsk");
+    s.lit["lithuania-suwalki-2"] = "p1";
+    s = light(light(s, 1, "olsztyn", "suwalki"), 1, "olsztyn", "russia");
     expect(data(s).cards.p1).toEqual([7]); // Russia only
   });
 });

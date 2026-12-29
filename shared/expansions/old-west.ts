@@ -59,7 +59,7 @@ const chart = chartFrom({
     "lasvegas saltlake 3 pearl", "lasvegas saltlake 3 amber", "elko lasvegas 3 kelp",
     "elko lasvegas 3 azure", "boise spokane 3 open", "eureka portland 3 open ferry ferry1",
     "elpaso tucson 3 open", "boise pocatello 3 coral", "elpaso santafe 3 kelp",
-    "dodge omaha 3 jet", "moab pocatello 4 open", "billings pocatello 4 pearl",
+    "dodge omaha 3 jet", "moab pocatello 4 copper", "billings pocatello 4 pearl",
     "reno sanfrancisco 4 plum", "eureka reno 3 pearl", "billings deadwood 4 azure",
     "seattle spokane 5 azure", "amarillo fortworth 4 open", "boise helena 5 open",
     "elko fresno 5 open", "durango tucson 5 open", "helena spokane 5 jet",
@@ -208,7 +208,7 @@ const twist = defineTwist<West>({
     t.data.towns[place] = p.id;
     if (kind === "home") t.data.home[p.id] = place;
     for (const card of cards) t.spend(p, card as Card, 1);
-    t.note(p.id, `${kind === "home" ? "starts in" : "took control of"} ${t.island(place).name}`);
+    t.note(p.id, kind === "home" ? `chose ${t.island(place).name} as starting city` : `took control of ${t.island(place).name}`);
     takeToOnly(t, p);
   },
 
@@ -272,7 +272,7 @@ const twist = defineTwist<West>({
     const at = t.island(light.at).name;
     const status = next
       ? (next.id === you ? "Choose your starting city. Your first route must start there." : `${next.name} is choosing a starting city.`)
-      : t.phase === "setup" ? null
+      : t.phase !== "playing" ? null
       : asking?.player === you ? "You may place a marker in a city at either end of your new route."
       : moving === you ? "You captured the alien. Choose which of your cities to take it to."
       : light.holder === you ? `You hold the alien in ${at}, worth ${HOLDER_POINTS} at the end.`

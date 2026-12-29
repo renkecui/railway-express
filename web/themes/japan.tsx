@@ -44,7 +44,7 @@ function Ground() {
         <rect x="-500" y="-400" width="2000" height="1500" fill="url(#jp-washi)" />
       </g>
       <path className="jp-coast" d={land} /> <path className="jp-border" d={borders} />
-      <Print at="636 484" size={0.72}><path className="jp-fuji" d={FUJI} /><path className="jp-snow" d={FUJI_SNOW} /></Print>
+      <Print at="622 499" size={0.62}><path className="jp-fuji" d={FUJI} /><path className="jp-snow" d={FUJI_SNOW} /></Print>
       <Print at="482 410" size={0.8}><path className="jp-ink" d={PAGODA} /></Print>
       <Pine at="850 402" size={0.9} /> <Pine at="736 352" size={0.7} flip /> <Pine at="516 566" size={0.55} />
       <Pine at="318 392" size={0.5} flip /> <Pine at="900 236" size={0.5} />
@@ -105,31 +105,24 @@ export const japan: Theme = {
   ),
   Ground, Place,
   Landmark: ({ island: { id, x, y } }) => <path className="jp-red" transform={`translate(${x} ${y})`} d={LANDMARKS[id]} />,
-  Way: ({ lane, lit }) => (isExpress(lane) ? (
+  Way: ({ lane }) => (isExpress(lane) ? (
     <>
       <path className="jp-express-edge" d={lane.rope} />
       <path className="jp-express-bed" d={lane.rope} />
-      <path className={lit ? "jp-express-line is-lit" : "jp-express-line"} d={lane.rope} />
+      <path className="jp-express-line" d={lane.rope} />
     </>
-  ) : (
-    <>
-      <path className={lit ? "jp-bed is-lit" : "jp-bed"} d={lane.rope} />
-      {lit && <path className="lit-rope" d={lane.rope} />}
-    </>
-  )),
-  Space: ({ lane }) => (isExpress(lane)
-    ? <path className="float" d="M0-10.5 10.5 0 0 10.5-10.5 0Z" />
-    : <rect className="float" x="-8.8" y="-8.8" width="17.6" height="17.6" rx="5.5" />),
-  Lantern: () => (
-    <g className="jp-lantern">
-      <path className="jp-cap" d="M-5-12.5h10v3H-5ZM-5 9.5h10v3H-5Z" />
-      <path d="M-6-10H6C13-5 13 5 6 10H-6C-13 5-13-5-6-10Z" />
-      <path className="jp-ribs" d="M-9.5-6h19M-9.5 6h19" />
-      <circle className="flame" r="6.8" />
-    </g>
-  ),
-  terms: {
-    place: "town", places: "towns", tide: "season", tides: { high: "Spring", falling: "Summer", low: "Winter", rising: "Thaw" },
-    shoal: "mountain path", shoals: "Mountain paths", ending: "The last print is pulled",
+  ) : <path className="jp-bed" d={lane.rope} />),
+  /** Arrows on the express line, and a white express car on each space once it is built: it belongs to everyone. */
+  Sign: ({ lane, lit }) => {
+    if (!isExpress(lane)) return null;
+    const w = lane.size - 1;
+    return lit ? (
+      <g className="jp-car">
+        <rect x={-w / 2} y="-6.2" width={w} height="13.6" rx="4" />
+        <path className="jp-car-stripe" d={`M${-w / 2 + 1} 3.6H${w / 2 - 1}`} />
+        <path className="jp-car-glass" d={`M${-w / 2 + 4} -2H${w / 2 - 4}`} />
+      </g>
+    ) : <path className="jp-arrow" d="M-5-3.4-1.6 0-5 3.4M1-3.4 4.4 0 1 3.4" />;
   },
+  terms: { ending: "The last print is pulled" },
 };

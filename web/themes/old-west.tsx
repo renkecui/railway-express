@@ -1,7 +1,8 @@
 /** A letterpress broadside at dusk: wood type, halftone ink and layered mesas under a violet sky. */
 import type { ReactNode } from "react";
-import type { DrawnIsland } from "../geometry.ts";
+import type { DrawnIsland, DrawnLane } from "../geometry.ts";
 import { borders, lakes, land } from "./old-west-map.ts";
+import { ShapeAt } from "../symbols.tsx";
 import type { Theme } from "./theme.ts";
 import "./old-west.css";
 
@@ -91,6 +92,8 @@ const LANDMARKS: Record<string, string> = {
   sandiego: "M-4-6h8l3 20H-7ZM-5-13H5v5H-5ZM-6-14 0-18 6-14ZM-15-11l8 1v2l-8 1ZM15-11 7-10v2l8 1Z",
 };
 
+const ferrySpaces = (lane: DrawnLane) => (lane.tags?.includes("ferry2") ? 2 : lane.tags?.includes("ferry1") ? 1 : 0);
+
 export const oldWest: Theme = {
   Defs: () => (
     <>
@@ -107,22 +110,15 @@ export const oldWest: Theme = {
   ),
   Ground, Place,
   Landmark: ({ island: { id, x, y } }) => <path className="ow-landmark" transform={`translate(${x} ${y})`} d={LANDMARKS[id]} />,
-  Way: ({ lane, lit }) => (
+  Way: ({ lane }) => (
     <>
-      <path className={lit ? "ow-bed ow-bed-lit" : "ow-bed"} d={lane.rope} />
-      <path className={lit ? "lit-rope" : "rope"} d={lane.rope} />
+      <path className="ow-bed" d={lane.rope} />
+      {ferrySpaces(lane) > 0 && <path className="ow-ferry" d={lane.rope} />}
     </>
   ),
-  Space: () => <path className="float" d="M-6.5-9.5h13l3 3v13l-3 3h-13l-3-3v-13Z" />,
-  Lantern: () => (
-    <g className="ow-lantern">
-      <path className="ow-bail" d="M-6-8a6 5.5 0 0 1 12 0" />
-      <path d="M-8.5-9h17l1.5 3-2 2.5a9.5 9.5 0 0 1 0 10l2 2.5-1.5 3h-17l-1.5-3 2-2.5a9.5 9.5 0 0 1 0-10l-2-2.5Z" />
-      <circle className="flame" r="7" />
-    </g>
-  ),
-  terms: {
-    place: "town", places: "towns", tide: "sky", tides: { high: "Dawn", falling: "Noon", low: "Storm", rising: "Dusk" },
-    shoal: "desert trail", shoals: "Desert trails", ending: "The last wagon is loaded",
-  },
+  /** The spaces of a ferry that take a locomotive each. */
+  Sign: ({ lane, index, lit }) => (!lit && index < ferrySpaces(lane) ? (
+    <g className="ow-sign"><rect x="-10" y="-5.5" width="20" height="11" rx="2" /><ShapeAt card="moon" x={0} y={0} size={11} /></g>
+  ) : null),
+  terms: { ending: "The last wagon is loaded" },
 };

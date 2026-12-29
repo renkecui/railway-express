@@ -5,7 +5,7 @@
   --panel: #fbf3df; --raised: #f3e2bd; --edge: #c9ae7c;
   --ink: #1a1411; --text: #1f1714; --soft: #655243;
   --lamp: #c2183a; --lamp-deep: #9c0f2c; --land: #fbf0d6; --land-edge: #1a1411; --sand: #3f8f4a;
-  --coral: #ff7566; --amber: #fbb829; --kelp: #62c46c; --azure: #55b4f0; --pearl: #fff3dc; --plum: #d796ee; --copper: #ff9436; --jet: #a39c97; --moon: #cdd6f5; --open: #c9beac;
+  --coral: #ee5a4c; --amber: #f8cf2c; --kelp: #55b862; --azure: #4aa6ee; --pearl: #fffaf0; --plum: #f39ac6; --copper: #f58a2c; --jet: #1a1411; --moon: #cdd6f5; --open: #aca69c;
   --serif: "Gill Sans", "Gill Sans Nova", "Trebuchet MS", "Lucida Grande", sans-serif;
 }
 [data-theme="poland"] :is(h1, h2, .title, .wordmark) { font-weight: 700; }
@@ -26,12 +26,12 @@
 [data-theme="poland"] .modal { border: 3px solid #1a1411; border-radius: 4px; box-shadow: 0 0 0 6px #c2183a, 0 0 0 9px #1a1411; }
 [data-theme="poland"] .modal::backdrop { background: #1a1411b0; }
 [data-theme="poland"] .btn { background: #fffaf0; border-color: #8d7450; }
-[data-theme="poland"] .btn:hover:not(:disabled) { background: #f6dfae; border-color: #1a1411; }
-[data-theme="poland"] .btn:disabled { color: #7d6b59; background: transparent; }
+[data-theme="poland"] .btn:hover:not(:disabled, [aria-disabled="true"]) { background: #f6dfae; border-color: #1a1411; }
+[data-theme="poland"] .btn:is(:disabled, [aria-disabled="true"]) { color: #7d6b59; background: transparent; }
 [data-theme="poland"] .btn-primary { background: var(--lamp); border-color: #1a1411; color: #fff8e8; }
-[data-theme="poland"] .btn-primary:hover:not(:disabled) { background: #a01030; border-color: #1a1411; }
+[data-theme="poland"] .btn-primary:hover:not(:disabled, [aria-disabled="true"]) { background: #a01030; border-color: #1a1411; }
 [data-theme="poland"] .btn-quiet { background: transparent; border-color: transparent; }
-[data-theme="poland"] .btn-quiet:hover:not(:disabled) { background: #f6dfae; border-color: transparent; }
+[data-theme="poland"] .btn-quiet:hover:not(:disabled, [aria-disabled="true"]) { background: #f6dfae; border-color: transparent; }
 [data-theme="poland"] .is-yours .turn { color: #fff8e8; }
 [data-theme="poland"] :is(input:not([type="checkbox"], [type="radio"]), select) { background: #fffaf0; border-color: #8d7450; }
 [data-theme="poland"] :is(.seat, .scores th, .scores td, details) { border-color: #dcc79b; }
@@ -42,14 +42,10 @@
 [data-theme="poland"] .notice.is-error { background: #ffd2c8; color: #1a1411; }
 [data-theme="poland"] .form-error { color: #a3102c; }
 [data-theme="poland"] .last-turns { background: #1a1411; color: #ffd45c; }
-[data-theme="poland"] .log-tide { color: #1f6a35; }
 [data-theme="poland"] .tag-moon { --cargo: #24407c; }
 [data-theme="poland"] .tag { clip-path: none; border-radius: 9px 9px 3px 3px; box-shadow: inset 0 0 0 1.5px #1a1411; }
 [data-theme="poland"] .hand .is-none { box-shadow: inset 0 0 0 1px var(--edge); }
 [data-theme="poland"] .market .tag.is-aimed { box-shadow: inset 0 0 0 3px #1a1411, inset 0 0 0 5px #fff; }
-[data-theme="poland"] .tide-water { fill: #2a62a4; }
-[data-theme="poland"] .tide-line { stroke: #1a1411; }
-[data-theme="poland"] .tide-stop { fill: #1a1411; }
 
 /* The chart: sheets of paper */
 [data-theme="poland"] :is(.sea, .shore-chart) { background: #17447a; }
@@ -78,22 +74,8 @@
 [data-theme="poland"] .pl-of-russia { --guest: #b0207a; }
 [data-theme="poland"] .island-name { font: 700 14.5px var(--serif); fill: #1a1411; stroke: #fff6e2; stroke-width: 4.5; }
 [data-theme="poland"] .pl-bed { fill: none; stroke: #1a1411; stroke-width: 3; }
-[data-theme="poland"] .pl-bed.is-lit { stroke-width: 8.5; }
-[data-theme="poland"] .rope { stroke-width: 0; }
-[data-theme="poland"] .lit-rope { stroke-width: 5; }
-[data-theme="poland"] .float { fill: #1a1411; stroke-width: 1.8; paint-order: stroke; }
-[data-theme="poland"] .lane .space { color: inherit; }
 [data-theme="poland"] .lane.is-open .pl-bed { stroke: #c2183a; stroke-width: 8; }
-[data-theme="poland"] .lane.is-open .float { fill: #5b0c1e; stroke-width: 3; }
-[data-theme="poland"] .lane.is-muted { opacity: .55; }
-[data-theme="poland"] .sandbar { stroke: #3f8f4a; opacity: .5; }
-[data-theme="poland"] .sandbar-grain { opacity: .9; }
-[data-theme="poland"] .grains { stroke: #14532a; stroke-width: 1.7; }
-[data-theme="poland"] .tide-high .sandbar { opacity: .32; } [data-theme="poland"] .tide-high .sandbar-grain { opacity: .55; }
-[data-theme="poland"] .tide-low .sandbar { stroke: #8fa9b8; opacity: .85; }
-[data-theme="poland"] .tide-low .is-shoal .float { fill: #40474c; }
-[data-theme="poland"] .pl-lantern path { fill: currentColor; stroke: #1a1411; stroke-width: 1.7; stroke-linejoin: round; }
-[data-theme="poland"] .flame { fill: #fff6e2; }
+[data-theme="poland"] .lane.is-muted { opacity: .72; }
 [data-theme="poland"] :is(.route-line, .route-ring) { stroke: #c2183a; opacity: 1; }
 [data-theme="poland"] .route-ring { stroke-width: 5; }
 [data-theme="poland"] .route-lane { stroke: #c2183a; }
@@ -101,3 +83,6 @@
 [data-theme="poland"] .mark rect { fill: #1a1411; stroke: #f8b71c; }
 [data-theme="poland"] .mark text { fill: #fff6e2; }
 [data-theme="poland"] .market .tag-name { font-size: 10px; }
+[data-theme="poland"] .space { stroke: #1a1411; stroke-width: 1.6; }
+[data-theme="poland"] .train { stroke: #1a1411; stroke-width: 2; }
+[data-theme="poland"] .market .tag-moon .tag-name { font-size: 9px; letter-spacing: -.01em; }

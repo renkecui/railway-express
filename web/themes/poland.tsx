@@ -73,17 +73,17 @@ function Ground() {
       <Bird at="820 582" size={0.8} /> <Bird at="936 582" flip size={0.8} />
       <Flower at="878 584" size={0.85} a="pl-gold" b="pl-black" c="pl-red" />
       <Flower at="954 262" size={0.9} a="pl-red" b="pl-paper" c="pl-gold" />
-      <Flower at="560 622" size={0.6} a="pl-red" b="pl-paper" c="pl-green" />
+      <Flower at="668 612" size={0.6} a="pl-red" b="pl-paper" c="pl-green" />
       <Flower at="960 46" size={0.8} a="pl-paper" b="pl-red" c="pl-gold" />
       <Flower at="28 196" size={0.8} a="pl-paper" b="pl-green" c="pl-red" />
     </>
   );
 }
 
-function Place({ island: { x, y, port, tags } }: { island: DrawnIsland }) {
+function Place({ island: { id, x, y, port, tags } }: { island: DrawnIsland }) {
   if (tags?.length) {
     return (
-      <g transform={`translate(${x} ${y})`} className={`pl-guest pl-of-${tags[0]}`}>
+      <g transform={`translate(${x} ${y})`} className={`pl-guest pl-of-${id}`}>
         <path className="pl-back" d="M0-23 23 0 0 23-23 0Z" /><path className="pl-front" d="M0-18 18 0 0 18-18 0Z" /><path className="pl-heart" d={PETALS_8} />
       </g>
     );
@@ -116,21 +116,6 @@ export const poland: Theme = {
   ),
   Ground, Place,
   Landmark: ({ island: { id, x, y } }) => <path className="pl-black" transform={`translate(${x} ${y})`} d={LANDMARKS[id]} />,
-  Way: ({ lane, lit }) => (
-    <>
-      <path className={lit ? "pl-bed is-lit" : "pl-bed"} d={lane.rope} />
-      <path className={lit ? "lit-rope" : "rope"} d={lane.rope} />
-    </>
-  ),
-  Space: () => <path className="float" d={PETALS_8} transform="scale(.94)" />,
-  Lantern: () => (
-    <g className="pl-lantern">
-      <path d="M0-13 5-8.5 11-9 10.5-3 13 0 10.5 3 11 9 5 8.5 0 13-5 8.5-11 9-10.5 3-13 0-10.5-3-11-9-5-8.5Z" />
-      <circle className="flame" r="7.2" />
-    </g>
-  ),
-  terms: {
-    place: "town", places: "towns", tide: "season", tides: { high: "Spring", falling: "Summer", low: "Winter", rising: "Thaw" },
-    shoal: "forest road", shoals: "Forest roads", ending: "The last sheet of paper is cut",
-  },
+  Way: ({ lane }) => <path className="pl-bed" d={lane.rope} />,
+  terms: { ending: "The last sheet of paper is cut" },
 };

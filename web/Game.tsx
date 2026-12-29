@@ -7,6 +7,7 @@ import { Log } from "./Log.tsx";
 import { Market } from "./Market.tsx";
 import { Players } from "./Players.tsx";
 import { Results } from "./Results.tsx";
+import { navigate } from "./router.ts";
 import { RulesButton } from "./Rules.tsx";
 import { SeaChart, type Route } from "./SeaChart.tsx";
 import { TideGauge } from "./TideGauge.tsx";
@@ -37,7 +38,11 @@ export function Game({ room, game, live, send }: { room: RoomView; game: GameVie
         <h1 className="turn">{turn}</h1>
         <p className="sr" aria-live="polite">{turn}</p>
         <TideGauge tide={game.tide} />
-        <RulesButton />
+        <div className="bar-actions">
+          <RulesButton />
+          <button type="button" className="btn btn-quiet" aria-label="Quit to the lobby" title="Quit to the lobby. Your seat is kept."
+            onClick={() => navigate("/")}>Quit</button>
+        </div>
       </header>
 
       <section className="sea" aria-label="Map">

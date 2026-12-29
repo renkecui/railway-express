@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { ClientMessage, RoomView, ServerMessage } from "../shared/types.ts";
-import { saveSeatToken, seatToken } from "./memory.ts";
+import { forgetGame, rememberGame, saveSeatToken, seatToken } from "./memory.ts";
 
 export type Status =
   | "connecting"
@@ -42,6 +42,12 @@ export function useRoom(code: string, name: string): RoomConnection {
   }, [code, name]);
 
   return { room, status, error, send: (message) => link.current?.send(message) };
+}
+
+/** Keeps the start screen's list of games to return to. */
+function noteGame({ code, you, seats, game }: RoomView) {
+  if (game && game.phase !== "over") rememberGame(code, seats.filter((s) => s.id !== you).map((s) => s.name));
+  else forgetGame(code);
 }
 
 interface Listener {
@@ -123,6 +129,7 @@ function openLink(code: string, name: string, tell: Listener) {
     if (message.t === "room") {
       attempts = 0;
       ready = true;
+      noteGame(message.room);
       tell.room(message.room);
       tell.status("ready");
       return;
@@ -130,6 +137,7 @@ function openLink(code: string, name: string, tell: Listener) {
     window.clearTimeout(errorTimer);
     tell.error(message.message);
     if (message.fatal) {
+      forgetGame(code);
       close();
       tell.status("failed");
     } else if (ready) {

@@ -11,6 +11,8 @@ import { Results } from "./Results.tsx";
 import { navigate } from "./router.ts";
 import { RulesButton } from "./Rules.tsx";
 import { SeaChart, type Route } from "./SeaChart.tsx";
+import { useGameSounds } from "./soundCues.ts";
+import { SoundSwitch } from "./soundSwitch.tsx";
 import { count, describeLane, freshLanes, laneById, latestMove, turnText } from "./words.ts";
 
 export function Game({ room, game, live, send }: { room: RoomView; game: GameView; live: boolean; send: (m: ClientMessage) => void }) {
@@ -25,6 +27,7 @@ export function Game({ room, game, live, send }: { room: RoomView; game: GameVie
   const turn = turnText(game);
   const yours = game.phase !== "over" && (game.offer !== null || game.legal.must || game.current === game.you);
   useTitle(yours ? `${turn} | Railway Express` : "Railway Express");
+  useGameSounds(game);
 
   const pickedLane = picked === null ? undefined : laneById(picked, game.voyage);
   const payments = picked === null ? undefined : game.legal.light[picked];
@@ -46,6 +49,7 @@ export function Game({ room, game, live, send }: { room: RoomView; game: GameVie
         <h1 className="turn">{turn}</h1>
         <p className="sr" aria-live="polite">{turn}</p>
         <div className="bar-actions">
+          <SoundSwitch />
           <RulesButton voyage={game.voyage} />
           <button type="button" className="btn btn-quiet" aria-label="Quit to the lobby" title="Quit to the lobby. Your seat is kept."
             onClick={() => navigate("/")}>Quit</button>

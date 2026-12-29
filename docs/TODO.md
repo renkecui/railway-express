@@ -32,6 +32,6 @@ These pairs are withheld, but each works without the other:
 
 ## After launch
 https://railway-express.pages.dev went live on 2026-12-29 and was checked with full games. Next, in this order:
-- [ ] Delete the old site, the Worker `lantern-tide`. This erases the games saved there for good. The owner has decided this.
+- [x] Delete the old site, the Worker `lantern-tide`. Done on 2026-12-29.
 - [ ] Rename the GitHub repository to `railway-express`, and update the links to it here.
 - [ ] Rename the local folder, once no session or worktree uses it.

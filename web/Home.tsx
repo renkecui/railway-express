@@ -28,7 +28,7 @@ export function Home() {
     setCreating(true);
     setError(null);
     try {
-      navigate(`/r/${await createRoom()}`);
+      navigate(`/${await createRoom()}`);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong. Try again.");
       setCreating(false);
@@ -37,13 +37,13 @@ export function Home() {
 
   function join(event: FormEvent) {
     event.preventDefault();
-    if (CODE_PATTERN.test(code)) navigate(`/r/${code}`);
+    if (CODE_PATTERN.test(code)) navigate(`/${code}`);
     else setError("A table code is six letters and numbers, without I, O, 0 or 1.");
   }
 
   return (
     <Backdrop>
-      <h1 className="title">Lantern Tide</h1>
+      <h1 className="title">Railway Express</h1>
       <p className="lede">Claim railway routes across North America and connect your cities before your rivals do.</p>
       {games.length > 0 && (
         <section>
@@ -55,7 +55,7 @@ export function Home() {
                   <span className="seat-name">Table {code}</span>
                   <span className="seat-note">With {joinWords(others)}</span>
                 </div>
-                <button type="button" className="btn" aria-label={`Return to table ${code}`} onClick={() => navigate(`/r/${code}`)}>Return</button>
+                <button type="button" className="btn" aria-label={`Return to table ${code}`} onClick={() => navigate(`/${code}`)}>Return</button>
               </li>
             ))}
           </ul>

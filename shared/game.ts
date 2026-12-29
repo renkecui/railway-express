@@ -505,7 +505,7 @@ function clone(s: GameState): GameState {
 /** seed may be any safe integer; using all 53 bits makes the deck order impractical to guess. */
 export function createGame(players: { id: PlayerId; name: string }[], seed: number, voyage: Voyage = NO_VOYAGE): GameState {
   const { tuning, twists, commissions } = courseOf(voyage);
-  if (players.length < 2 || players.length > 5) throw new Error("Lantern Tide needs 2 to 5 players");
+  if (players.length < 2 || players.length > 5) throw new Error("Railway Express needs 2 to 5 players");
   if (new Set(players.map((p) => p.id)).size !== players.length) throw new Error("Player ids must be unique");
   const s: GameState = {
     version: RULES_VERSION, phase: "setup", voyage, twists: {}, owed: false,

@@ -1,6 +1,6 @@
 /** A download can fail because the connection is gone, or because a new version of the game has replaced the file. */
 
-const RELOADED = "lantern-tide:reloaded-for";
+const RELOADED = "railway-express:reloaded-for";
 const scriptOf = (page: Document) => page.querySelector('script[type="module"][src]')?.getAttribute("src") ?? null;
 
 /** The script of the version now on the server. Null without a connection. */
@@ -35,7 +35,7 @@ function filesAskedFor(): Set<string> {
 }
 
 /**
- * For a player who tries again. A browser may keep a failed answer, and the server answers for a missing file with the
+ * For a player who tries again. A browser may keep a failed answer, and some servers answer for a missing file with the
  * start page, to be kept for a year. So this asks for the files afresh, then reloads. False without a connection.
  */
 export async function retryByReloading(): Promise<boolean> {

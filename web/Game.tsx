@@ -24,7 +24,7 @@ export function Game({ room, game, live, send }: { room: RoomView; game: GameVie
 
   const turn = turnText(game);
   const yours = game.phase !== "over" && (game.offer !== null || game.legal.must || game.current === game.you);
-  useTitle(yours ? `${turn} | Lantern Tide` : "Lantern Tide");
+  useTitle(yours ? `${turn} | Railway Express` : "Railway Express");
 
   const pickedLane = picked === null ? undefined : laneById(picked, game.voyage);
   const payments = picked === null ? undefined : game.legal.light[picked];
@@ -42,7 +42,7 @@ export function Game({ room, game, live, send }: { room: RoomView; game: GameVie
   return (
     <main className={yours ? "game is-yours" : "game"}>
       <header className="bar">
-        <span className="wordmark">Lantern Tide</span>
+        <span className="wordmark">Railway Express</span>
         <h1 className="turn">{turn}</h1>
         <p className="sr" aria-live="polite">{turn}</p>
         <div className="bar-actions">
@@ -101,6 +101,6 @@ export function Game({ room, game, live, send }: { room: RoomView; game: GameVie
 function useTitle(title: string) {
   useEffect(() => {
     document.title = title;
-    return () => { document.title = "Lantern Tide"; };
+    return () => { document.title = "Railway Express"; };
   }, [title]);
 }

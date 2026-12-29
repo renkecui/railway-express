@@ -38,6 +38,18 @@ export function turnText(game: GameView) {
   return game.current ? `${playerName(game, game.current)} to play` : "";
 }
 
+/** Routes rivals have claimed since you last did anything. */
+export function freshLanes({ log, you }: GameView): string[] {
+  const mine = log.findLastIndex((e) => e.kind !== "swept" && e.player === you);
+  return log.slice(mine + 1).flatMap((e) => (e.kind === "lit" && e.player !== you ? [e.lane] : []));
+}
+
+/** What the last player did, for a line that is always in view. */
+export function latestMove(game: GameView): string {
+  const entry = game.log.findLast((e) => ["took", "blind", "lit", "kept", "passed"].includes(e.kind));
+  return entry && game.phase !== "setup" ? logSentence(game, entry) : "";
+}
+
 export function logSentence(game: GameView, entry: LogEntry) {
   if (entry.kind === "swept") return "Three locomotives were face up, so all five cards were replaced.";
   const who = playerName(game, entry.player);

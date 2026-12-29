@@ -131,7 +131,7 @@ function groupsOf(s: GameState, player: PlayerId): Set<string>[] {
   return groups;
 }
 
-/** Lanterns on the player's longest continuous path. It may pass an island again, but never a lane. */
+/** Lanterns on the player's longest continuous path. It may pass a city again, but never a lane. */
 function longestPath(s: GameState, player: PlayerId): number {
   const lanesAt = new Map<string, Lane[]>();
   const left = new Set(LANES.filter((l) => s.lit[l.id] === player));

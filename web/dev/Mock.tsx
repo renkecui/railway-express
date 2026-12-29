@@ -1,4 +1,4 @@
-/** Every screen without a server: /?mock=lobby, guest, offer, more, game, second, waiting, busy, lost, last, pass, over, error, failed, connecting */
+/** Every screen without a server: /?mock=lobby, guest, offer, more, game, second, waiting, absent, busy, lost, last, pass, over, error, failed, connecting */
 import { useState } from "react";
 import { CARGOES, COMMISSIONS, LANE_POINTS, LANES } from "../../shared/chart.ts";
 import type { CommissionView, FinalScore, GameView, Legal, PaymentOption, RoomView, Seat } from "../../shared/types.ts";
@@ -37,9 +37,9 @@ function legalFor(): Legal {
 
 const playing: GameView = {
   phase: "playing", you: "p0", current: "p0", round: 9, drawn: false,
-  players: names.map((name, i) => ({ id: ids[i]!, name, cards: 13 - i * 2, lanterns: 45 - placed(ids[i]!), commissions: 3 + (i % 2), score: points(ids[i]!), choosing: false })),
+  players: names.map((name, i) => ({ id: ids[i]!, name, cards: 13 - i * 2, lanterns: 45 - placed(ids[i]!), commissions: 4 - (i % 2), score: points(ids[i]!), choosing: false })),
   market: ["coral", "pearl", "coral", "moon", "coral"], deck: 41, commissionPile: 19, hand,
-  commissions: [commission("helena>losangeles"), commission("denver>pittsburgh"), commission("seattle>newyork")],
+  commissions: [commission("helena>losangeles"), commission("denver>pittsburgh"), commission("seattle>newyork"), commission("denver>elpaso")],
   offer: null, lit,
   lastTurns: null, legal: legalFor(), final: null,
   log: [
@@ -72,7 +72,8 @@ const games: Record<string, GameView | null> = {
   lobby: null, guest: null, game: playing, busy: playing, lost: playing, error: playing, offer: setup,
   second: { ...playing, drawn: true, legal: { ...nothing, take: ["coral", "pearl"], blind: true } },
   more: { ...playing, legal: nothing, offer: { commissions: ["boston>miami", "toronto>miami", "winnipeg>houston"].map((id) => commission(id)), min: 1 } },
-  waiting: { ...playing, current: "p2", legal: nothing },
+  waiting: { ...playing, current: "p1", legal: nothing },
+  absent: { ...playing, current: "p2", legal: nothing },
   last: { ...playing, lastTurns: 3, legal: legalFor() },
   pass: { ...playing, market: [], deck: 0, legal: { ...nothing, pass: true } },
   over: { ...playing, phase: "over", current: null, legal: nothing, final },

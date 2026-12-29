@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { FinalScore, GameView, RoomView } from "../shared/types.ts";
 import { Modal } from "./Modal.tsx";
 import { Emblem } from "./symbols.tsx";
+import { navigate } from "./router.ts";
 import { commissionName, joinWords, playerName } from "./words.ts";
 
 export function Results({ room, game, final, live, onRematch }: {
@@ -28,6 +29,7 @@ export function Results({ room, game, final, live, onRematch }: {
           <div className="button-row">
             {rematch}
             <button type="button" className="btn" onClick={() => setOpen(false)}>Look at the map</button>
+            <button type="button" className="btn btn-quiet" onClick={() => navigate("/")}>Leave the table</button>
           </div>
         </Modal>
       )}

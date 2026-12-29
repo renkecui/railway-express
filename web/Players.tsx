@@ -26,7 +26,7 @@ export function Players({ room, game, live, onAutopilot }: {
               </div>
               {away && room.you === room.host && game.phase !== "over" && (
                 <button type="button" className="btn btn-small" disabled={!live} onClick={() => onAutopilot(player.id, !seat.autopilot)}
-                  aria-label={seat.autopilot ? `Stop the bot playing for ${player.name}` : `Let a bot play for ${player.name}`}>
+                  aria-label={seat.autopilot ? `Stop bot for ${player.name}` : `Use bot for ${player.name}`}>
                   {seat.autopilot ? "Stop bot" : "Use bot"}
                 </button>
               )}

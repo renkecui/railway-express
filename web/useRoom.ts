@@ -21,6 +21,7 @@ export interface RoomConnection {
 
 const REPLY_TIMEOUT = 10_000;
 const PING_EVERY = 20_000;
+const ERROR_SHOWN = 7_000;
 const SILENCE_LIMIT = 60_000;
 const retryDelay = (attempt: number) => Math.min(10_000, 500 * 2 ** attempt) * (0.75 + Math.random() / 2);
 
@@ -64,6 +65,7 @@ function openLink(code: string, name: string, tell: Listener) {
   let retryTimer: number | undefined;
   let replyTimer: number | undefined;
   let heartbeat: number | undefined;
+  let errorTimer: number | undefined;
   let lastHeard = 0;
 
   function connect() {
@@ -132,6 +134,7 @@ function openLink(code: string, name: string, tell: Listener) {
       tell.status("ready");
       return;
     }
+    window.clearTimeout(errorTimer);
     tell.error(message.message);
     if (message.fatal) {
       forgetGame(code);
@@ -139,6 +142,7 @@ function openLink(code: string, name: string, tell: Listener) {
       tell.status("failed");
     } else if (ready) {
       tell.status("ready");
+      errorTimer = window.setTimeout(() => tell.error(null), ERROR_SHOWN);
     }
   }
 
@@ -159,6 +163,7 @@ function openLink(code: string, name: string, tell: Listener) {
   function close() {
     finished = true;
     window.clearTimeout(retryTimer);
+    window.clearTimeout(errorTimer);
     window.removeEventListener("online", connect);
     document.removeEventListener("visibilitychange", wake);
     dropSocket();

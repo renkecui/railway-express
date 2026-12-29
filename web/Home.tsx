@@ -1,8 +1,10 @@
 import { useState, type FormEvent } from "react";
 import { CODE_PATTERN } from "../shared/types.ts";
 import { Backdrop } from "./Backdrop.tsx";
+import { activeGames } from "./memory.ts";
 import { navigate } from "./router.ts";
 import { RulesButton } from "./Rules.tsx";
+import { joinWords } from "./words.ts";
 
 async function createRoom(): Promise<string> {
   let response: Response;
@@ -17,6 +19,7 @@ async function createRoom(): Promise<string> {
 }
 
 export function Home() {
+  const [games] = useState(activeGames);
   const [code, setCode] = useState("");
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -42,6 +45,22 @@ export function Home() {
     <Backdrop>
       <h1 className="title">Lantern Tide</h1>
       <p className="lede">The archipelago has gone dark. String lanterns along its sea lanes before your rivals do.</p>
+      {games.length > 0 && (
+        <section>
+          <h2>{games.length === 1 ? "Your active game" : "Your active games"}</h2>
+          <ul className="active-games">
+            {games.map(({ code, others }) => (
+              <li key={code} className="seat">
+                <div className="active-game">
+                  <span className="seat-name">Table {code}</span>
+                  <span className="seat-note">With {joinWords(others)}</span>
+                </div>
+                <button type="button" className="btn" aria-label={`Return to table ${code}`} onClick={() => navigate(`/r/${code}`)}>Return</button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <button type="button" className="btn btn-primary btn-large" disabled={creating} onClick={create}>
         {creating ? "Setting up a table" : "Create a table"}
       </button>

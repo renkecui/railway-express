@@ -1,6 +1,6 @@
 import { CARGOES, LANE_POINTS, type Cargo, type Lane } from "../chart.ts";
 import { chartFrom } from "../charting.ts";
-import { defineTwist, type Expansion, type Table } from "../expansion.ts";
+import { defineTwist, STANDARD, type Expansion, type Table } from "../expansion.ts";
 import type { PlayerState } from "../state.ts";
 import { CARD_NAMES, type Card, type Choice, type Hand, type PaymentOption, type PlayerId } from "../types.ts";
 import { cheapestWay, isJoined, joinedCount, stillFree, twinOf } from "./france-ways.ts";
@@ -31,6 +31,8 @@ export const TECHNOLOGIES: readonly Technology[] = [
 /** The deck has this many more locomotives than usual. */
 const EXTRA_LOCOMOTIVES = 6;
 const SWAP = "swap";
+/** Not for sale once the deck has been shuffled again. */
+const GAMBLES: ReadonlySet<TechId> = new Set(["risky", "beam"]);
 const tech = (id: TechId) => TECHNOLOGIES.find((x) => x.id === id)!;
 const LANDS = ["wales", "ireland", "scotland"] as const;
 
@@ -189,12 +191,6 @@ function worthOf(t: T, p: PlayerState, id: TechId, want: Map<TechId, number>, pa
 const twist = defineTwist<Data>({
   setup(t) {
     for (const p of t.players) t.gain(p, "moon");
-    // Turn the deck over, add the further locomotives and let it be shuffled again.
-    const deck: Card[] = [];
-    for (let card = t.draw(); card; card = t.draw()) deck.push(card);
-    for (const card of deck) t.discard(card);
-    t.discard("moon", EXTRA_LOCOMOTIVES);
-    t.discard(t.draw()!);
     return { owned: Object.fromEntries(t.players.map((p) => [p.id, []])), bought: false, twice: null, rights: {} };
   },
   blocked(t, p, lane) {
@@ -220,6 +216,7 @@ const twist = defineTwist<Data>({
     const want = wanted(t, p);
     const taken = Object.values(t.data.owned).flat();
     return [...TECHNOLOGIES.flatMap(({ id, name, cost, copies, does }) => {
+      if (t.reshuffled && GAMBLES.has(id)) return [];
       if (id === "right" || has(t, p.id, id) || taken.filter((o) => o === id).length >= copies) return [];
       const pay = price(t, p, cost);
       return pay ? [{ id, label: name, detail: `${does} You pay ${listed(pay)}.`, group: "Buy a technology card", endsTurn: false, worth: worthOf(t, p, id, want, pay) }] : [];
@@ -277,12 +274,13 @@ export const unitedKingdom: Expansion = {
     "Any 4 cards count as a locomotive, both for technology cards and for routes. The cards of the colours you hold fewest of go first; the button says what you pay. For routes this is offered when you cannot pay otherwise.",
     "Ferries are the routes with a locomotive on one space: one of the cards you pay must be a locomotive.",
     ...TECHNOLOGIES.map((x) => `${x.name}, ${x.cost} locomotive${x.cost === 1 ? "" : "s"}: ${x.does[0]!.toLowerCase()}${x.does.slice(1)}${x.copies < 4 ? ` ${x.copies === 1 ? "There is only 1." : `There are only ${x.copies}.`}` : ""}`),
-    `Everyone has 35 trains and starts with a locomotive as well as 4 cards. The deck holds ${EXTRA_LOCOMOTIVES} more locomotives than usual.`,
+    `Everyone has 35 trains and starts with a locomotive as well as 4 cards. The deck holds ${EXTRA_LOCOMOTIVES} more locomotives than usual, and three face-up locomotives stay where they are.`,
+    "Risky Contracts and the Equalising Beam cannot be bought once the deck has run out and been shuffled again.",
     "You are dealt 5 tickets and keep at least 3. With 3 or 4 players both routes of a double can be claimed.",
     "There is no bonus for the longest path, except through the Equalising Beam.",
   ],
   players: { min: 2, max: 4 },
-  tuning: { lanterns: 35, setupOffer: 5, setupKeep: 3, pathPoints: 0, twinSeats: 3 },
+  tuning: { lanterns: 35, setupOffer: 5, setupKeep: 3, pathPoints: 0, twinSeats: 3, moonSweep: false, moonCards: STANDARD.moonCards + EXTRA_LOCOMOTIVES },
   twist,
   chart: chartFrom({
     places: {

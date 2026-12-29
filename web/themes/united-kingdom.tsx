@@ -1,3 +1,4 @@
+import { ShapeAt } from "../symbols.tsx";
 import type { DrawnIsland, DrawnLane } from "../geometry.ts";
 import { borders, land, lines, rivers } from "./united-kingdom-map.ts";
 import type { Theme } from "./theme.ts";
@@ -123,44 +124,16 @@ const Landmark = ({ island: { id, x, y } }: { island: DrawnIsland }) => (
   <g transform={`translate(${x} ${y}) scale(.88)`}><path className="uk-sight" fillRule="evenodd" d={SIGHTS[id] ?? SIGHTS.aberdeen} />{id === "london" && <circle className="uk-clock" cy="-10.5" r="2.4" />}</g>
 );
 
-/** Iron rails on sleepers; a chain across the sea, where one space asks for moonlight. */
-const Way = ({ lane, lit }: { lane: DrawnLane; lit: boolean }) => {
-  const ferry = lane.tags?.includes("ferry"), first = lane.spaces[0]!;
-  if (ferry) return (
-    <>
-      <path className={lit ? "uk-chain is-lit" : "uk-chain"} d={lane.rope} />
-      {!lit && <g transform={`translate(${first.x} ${first.y})`}><circle className="uk-moon-disc" r="14.5" /><path className="uk-moon" d="M3-21A7 7 0 1 0 10-12 6 6 0 0 1 3-21Z" /></g>}
-    </>
-  );
-  return (
-    <>
-      <path className="uk-sleepers" d={lane.rope} />
-      <path className={lit ? "uk-bed is-lit" : "uk-bed"} d={lane.rope} />
-      {!lit && <path className="uk-rails" d={lane.rope} />}
-    </>
-  );
-};
+/** Iron rails on sleepers, and a chain across the sea. */
+const Way = ({ lane, lit }: { lane: DrawnLane; lit: boolean }) => (lane.tags?.includes("ferry")
+  ? <path className={lit ? "uk-chain is-lit" : "uk-chain"} d={lane.rope} />
+  : <><path className="uk-sleepers" d={lane.rope} /><path className={lit ? "uk-bed is-lit" : "uk-bed"} d={lane.rope} /></>);
 
-/** A riveted plate; ferries have portholes. */
-const Space = ({ lane }: { lane: DrawnLane }) => (lane.tags?.includes("ferry")
-  ? <circle className="uk-plate" r="9.4" />
-  : <><path className="uk-plate" d="M-6-9H6L9-6V6L6 9H-6L-9 6V-6Z" /><path className="uk-rivets" d="M-6.3-6.3h0M6.3-6.3h0M-6.3 6.3h0M6.3 6.3h0" /></>);
-
-/** A railway hand lamp seen from the front: carrying ring, vented top and a round lens. */
-const Lantern = () => (
-  <>
-    <path className="uk-ring" d="M-4-10A4 3 0 0 1 4-10" />
-    <path className="uk-lamp" d="M-6-11H6L8-8H11V9L9 12H-9L-11 9V-8H-8Z" />
-    <circle className="uk-lens" r="7.8" />
-  </>
-);
+/** A locomotive on the first space of a ferry: one of the cards must be a locomotive. */
+const Sign = ({ lane, index, lit }: { lane: DrawnLane; index: number; lit: boolean }) => (lit || index > 0 || !lane.tags?.includes("ferry") ? null
+  : <g className="uk-loco"><rect x={-lane.size / 2 + 1} y="-5.5" width={lane.size - 2} height="11" rx="2" /><ShapeAt card="moon" x={0} y={0} size={11} /></g>);
 
 export const unitedKingdom: Theme = {
-  Defs, Ground, Place, Landmark, Way, Space, Lantern,
-  terms: {
-    place: "city", places: "cities",
-    tide: "pressure", tides: { high: "High", falling: "Falling", low: "Low", rising: "Rising" },
-    shoal: "incline", shoals: "inclines",
-    ending: "The fires are banked",
-  },
+  Defs, Ground, Place, Landmark, Way, Sign,
+  terms: { place: "city", places: "cities", ending: "The fires are banked" },
 };

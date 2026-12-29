@@ -38,7 +38,7 @@ const Crane = (p: Spot) => (
 const Turtle = (p: Spot) => <At {...p}><path className="ko-nacre" d="M-20 6Q-18-14 0-14 18-14 20 6ZM20 2Q30-6 33 1 31 7 20 6ZM-14 8h8l-3 7h-7ZM7 8h8l2 7h-7ZM-20 3l-8 5 8 0Z" /><path className="ko-gap" d="M-8-12-11-3-5 5H5L11-3 8-12M-11-3H-19M11-3H19M0-14V-14" /></At>;
 const Boat = (p: Spot) => <At {...p}><path className="ko-nacre" d="M-24 6H24L17 15H-17ZM-3-24V4H-19Q-17-14-3-24ZM2-19Q15-12 16 4H2Z" /><path className="ko-gap" d="M-16-4H-3M-13-11H-3M2-4H15M2-11H12" /></At>;
 
-const NAMES: [string, number, number][] = [["Gyeonggi", 270, 66], ["Gangwon", 462, 58], ["Chungcheong", 498, 290], ["Jeolla", 354, 476], ["Gyeongbuk", 698, 342], ["Gyeongnam", 624, 564]];
+const NAMES: [string, number, number][] = [["Gyeonggi", 250, 30], ["Gangwon", 415, 32], ["Chungbuk", 588, 230], ["Chungnam", 235, 376], ["Jeonbuk", 58, 438], ["Jeonnam", 285, 573], ["Gyeongbuk", 698, 342], ["Gyeongnam", 624, 564]];
 
 const Ground = () => (
   <>
@@ -54,10 +54,10 @@ const Ground = () => (
     </g>
     <path className="ko-coast" d={home} />
     <path className="ko-river" clipPath="url(#south-korea-home)" d="M100 130Q160 120 190 130T270 178 350 190 380 240 460 262 540 190M700 250Q620 250 560 330T530 420 500 440 560 460 640 500 690 560M470 300Q380 310 380 350T260 370 160 440" />
-    <Peaks x={492} y={96} s={.85} /><Peaks x={600} y={190} /><Peaks x={672} y={248} s={.75} /><Peaks x={385} y={425} s={.85} /><Peaks x={520} y={330} s={.8} /><Peaks x={232} y={622} s={.62} />
+    <Peaks x={492} y={96} s={.85} /><Peaks x={672} y={248} s={.75} /><Peaks x={385} y={425} s={.85} /><Peaks x={520} y={330} s={.8} /><Peaks x={232} y={622} s={.62} />
     <Pine x={655} y={470} s={.7} /><Pine x={330} y={300} s={.7} /><Pine x={150} y={505} s={.65} />
     <Crane x={842} y={118} s={.85} /><Crane x={945} y={310} s={.7} /><Crane x={50} y={70} s={.8} flip /><Cloud x={760} y={80} /><Cloud x={930} y={420} s={1.1} flip /><Cloud x={30} y={235} s={.8} /><Cloud x={620} y={625} s={.9} />
-    <Turtle x={890} y={545} s={1.05} /><Turtle x={35} y={470} s={.8} flip /><Boat x={45} y={365} s={.9} /><Boat x={855} y={600} s={.8} flip />
+    <Turtle x={890} y={545} s={1.05} /><Turtle x={30} y={500} s={.8} flip /><Boat x={45} y={365} s={.9} /><Boat x={855} y={600} s={.8} flip />
     {NAMES.map(([name, x, y]) => <text key={name} className="ko-name" x={x} y={y} textAnchor="middle">{name}</text>)}
   </>
 );
@@ -76,16 +76,11 @@ const Landmark = ({ island: { x, y } }: { island: DrawnIsland }) => (
 );
 
 const Way = ({ lane, lit }: { lane: DrawnLane; lit: boolean }) => <><path className={lit ? "ko-way is-lit" : "ko-way"} d={lane.rope} /><path className={lit ? "ko-way-in is-lit" : "ko-way-in"} d={lane.rope} /></>;
-const Space = () => <circle className="ko-space" r="9.4" />;
-/** A gauze lantern on its hoop, with a tassel. */
-const Lantern = () => <><path className="ko-lamp" d="M-4-13H4V-11Q12.5-8 12.5 0T4 10.5V13H-4V10.5Q-12.5 8-12.5 0T-4-11Z" /><circle className="ko-flame" r="7.6" /></>;
 
 export const southKorea: Theme = {
-  Defs, Ground, Place, Landmark, Way, Space, Lantern,
+  Defs, Ground, Place, Landmark, Way,
   terms: {
     place: "city", places: "cities",
-    tide: "moon", tides: { high: "Full", falling: "Waning", low: "New", rising: "Waxing" },
-    shoal: "coast road", shoals: "coast roads",
     ending: "The night is nearly over",
   },
 };

@@ -142,7 +142,7 @@ export const pennsylvania: Expansion = {
   twist,
   chart: chartFrom({
     places: {
-      ontariowest: "Ontario West @ 65,50", ontarioeast: "Ontario East @ 190,48", erie: "Erie @ 130,130", buffalo: "Buffalo @ 300,55 port", warren: "Warren @ 262,182", bradford: "Bradford @ 365,148",
+      ontariowest: "Ontario West @ 65,50 end", ontarioeast: "Ontario East @ 190,48 end", erie: "Erie @ 130,130", buffalo: "Buffalo @ 300,55 port", warren: "Warren @ 262,182", bradford: "Bradford @ 365,148",
       coudersport: "Coudersport @ 455,205", elmira: "Elmira @ 585,100", binghamton: "Binghamton @ 730,75", towanda: "Towanda @ 645,185",
       scranton: "Scranton @ 750,235", stroudsburg: "Stroudsburg @ 818,323", williamsport: "Williamsport @ 555,290", oilcity: "Oil City @ 195,265",
       youngstown: "Youngstown @ 70,335", dubois: "DuBois @ 330,300", lewistown: "Lewistown @ 470,385", altoona: "Altoona @ 378,440",
@@ -181,7 +181,7 @@ export const pennsylvania: Expansion = {
       "newyork portjervis 4 open lakes", "newyork portjervis 4 copper lakes", "atlanticcity philadelphia 3 plum keystone shore",
       "atlanticcity philadelphia 3 pearl shore", "atlanticcity wilmington 4 open keystone potomac", "atlanticcity newyork 6 plum",
       "portjervis stroudsburg 3 open lakes", "portjervis scranton 3 jet lakes susquehanna", "erie ontariowest 2 open ferry",
-      "erie ontariowest 2 open ferry", "buffalo ontarioeast 2 open ferry", "buffalo ontarioeast 2 open ferry",
+      "buffalo ontarioeast 2 open ferry",
     ],
     trips: [
       "harrisburg wilmington", "binghamton scranton", "philadelphia reading", "allentown scranton", "dubois oilcity", "cumberland pittsburgh",

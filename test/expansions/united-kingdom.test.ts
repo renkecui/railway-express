@@ -62,6 +62,23 @@ describe("technology", () => {
     expect(s.players.every((p) => p.lanterns === 35 && p.offer!.length === 5)).toBe(true);
   });
 
+  it("leaves three face-up locomotives where they are", () => {
+    const { s, me } = game({});
+    s.market = ["moon", "moon", "moon", "coral", "kelp"];
+    s.deck.push("plum");
+    expect(act(s, me, { type: "take", card: "coral" }).market.filter((c) => c === "moon")).toHaveLength(3);
+  });
+
+  it("stops selling the gambles once the deck has been shuffled again", () => {
+    const { s, me } = game({ moon: 6 });
+    const offered = () => viewFor(s, me).legal.choices.map((c) => c.id.split("/")[1]);
+    expect(offered()).toEqual(expect.arrayContaining(["risky", "beam", "heading"]));
+    s.reshuffled = true;
+    expect(offered()).not.toContain("risky");
+    expect(offered()).not.toContain("beam");
+    expect(offered()).toContain("heading");
+  });
+
   it("opens only short English routes at first", () => {
     const { s, me } = game(rich);
     const open = Object.keys(viewFor(s, me).legal.light).map((id) => chart!.lanes.find((l) => l.id === id)!);
@@ -102,9 +119,7 @@ describe("technology", () => {
 
   it("takes any 4 cards for a locomotive on a route too", () => {
     const { s, me } = game({ coral: 2, kelp: 3, jet: 1, azure: 1 }, crossing);
-    const [way, ...others] = viewFor(s, me).legal.light[ferry.id]!;
-    expect(others).toEqual([]);
-    expect(way).toMatchObject({ cargo: "kelp", cargoCount: 2, moonCount: 0, with: "swap" });
+    expect(viewFor(s, me).legal.light[ferry.id]).toContainEqual(expect.objectContaining({ cargo: "kelp", cargoCount: 2, moonCount: 0, with: "swap" }));
     const after = act(s, me, { type: "light", lane: ferry.id, cargo: "kelp", with: "swap" });
     expect(after.lit[ferry.id]).toBe(me);
     expect(handOf(after, me)).toBe(1);

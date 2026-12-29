@@ -1,4 +1,5 @@
 import type { DrawnIsland, DrawnLane } from "../geometry.ts";
+import { ShapeAt } from "../symbols.tsx";
 import { borders, home, land } from "./iberia-map.ts";
 import type { Theme } from "./theme.ts";
 import "./iberia.css";
@@ -66,7 +67,7 @@ const Ground = () => (
     <path className="ib-land" d={home} /><path fill="url(#iberia-land)" d={home} />
     <path className="ib-border" d={borders} />
     <path className="ib-river" d="M345 170Q300 190 250 178T180 205 98 220M470 285Q440 330 350 322T220 350 150 380 80 398M430 440Q380 420 320 452T262 500 222 562M470 110Q540 160 590 182T680 240 712 262M330 400Q270 385 205 400T165 470 190 520" />
-    {[[618, 96, .8], [664, 108, 1], [712, 104, 1.1], [764, 106, 1], [815, 98, .8], [208, 82, .8], [230, 290, .75], [490, 548, .85], [440, 556, .65], [300, 425, .8]].map(([x, y, s]) => <Peak key={x} x={x!} y={y!} s={s} />)}
+    {[[618, 96, .8], [664, 108, 1], [815, 98, .8], [208, 82, .8], [230, 290, .75], [490, 548, .85], [440, 556, .65], [300, 425, .8]].map(([x, y, s]) => <Peak key={x} x={x!} y={y!} s={s} />)}
     <Mill x={468} y={375} s={.95} /><Mill x={448} y={438} s={.75} /><Olive x={300} y={510} /><Olive x={318} y={520} s={.8} /><Olive x={400} y={522} s={.8} /><Olive x={160} y={470} s={.8} />
     <Orange x={690} y={425} s={.8} /><Orange x={598} y={352} s={.9} /><Orange x={210} y={125} s={.8} />
     <Caravel x={22} y={165} s={.95} /><Caravel x={895} y={505} s={1.1} flip /><Sardine x={20} y={300} /><Sardine x={5} y={325} s={.8} /><Sardine x={738} y={330} /><Sardine x={730} y={540} s={1.1} flip /><Sardine x={770} y={560} s={.8} flip /><Sardine x={60} y={600} s={.9} />
@@ -97,16 +98,19 @@ const Landmark = ({ island: { id, x, y } }: { island: DrawnIsland }) => (
 );
 
 const Way = ({ lane, lit }: { lane: DrawnLane; lit: boolean }) => <><path className={lit ? "ib-way is-lit" : "ib-way"} d={lane.rope} />{!lit && <path className="ib-way-in" d={lane.rope} />}</>;
-const Space = () => <path className="ib-space" d="M0-10.5 7.4-7.4 10.5 0 7.4 7.4 0 10.5-7.4 7.4-10.5 0-7.4-7.4Z" />;
-/** A pleated paper lantern. */
-const Lantern = () => <><path className="ib-lamp" d="M-4-13h8v2.5Q13-8 13 0T4 10.5V13h-8v-2.5Q-13 8-13 0T-4-10.5Z" /><circle className="ib-flame" r="7.5" /></>;
+
+/** Ferries show a locomotive on each space that needs one; those lie in the middle. */
+const Sign = ({ lane, index, lit }: { lane: DrawnLane; index: number; lit: boolean }) => {
+  const engines = Number(lane.tags?.find((t) => t.startsWith("engines-"))?.slice("engines-".length) ?? 0);
+  const first = Math.floor((lane.length - engines) / 2);
+  if (lit || index < first || index >= first + engines) return null;
+  return <><rect className="ib-engine" x={-lane.size / 2 + 0.8} y="-4.9" width={lane.size - 1.6} height="9.8" rx="1.5" /><g className="ib-engine-mark"><ShapeAt card="moon" x={0} y={0} size={10} /></g></>;
+};
 
 export const iberia: Theme = {
-  Defs, Ground, Place, Landmark, Way, Space, Lantern,
+  Defs, Ground, Place, Landmark, Way, Sign,
   terms: {
     place: "city", places: "cities",
-    tide: "season", tides: { high: "Summer", falling: "Autumn", low: "Winter", rising: "Spring" },
-    shoal: "coast road", shoals: "coast roads",
     ending: "The last garland is up",
   },
 };

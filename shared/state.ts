@@ -36,6 +36,8 @@ export interface GameState {
   lit: Record<string, PlayerId>;
   /** Where the current player drew a first card from; another draw must follow. */
   drawn: Source | null;
+  /** The deck has run out and been shuffled again. */
+  reshuffled: boolean;
   lastTurns: number | null;
   passes: number;
   log: (LogEntry & { n: number })[];

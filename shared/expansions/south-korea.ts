@@ -338,7 +338,9 @@ export const southKorea: Expansion = {
       board: Object.fromEntries(PROVINCES.map((name) => [name, Array<null>(SLOTS).fill(null)])),
       drawing: null, claim: null,
     }),
-    waiting: ({ data: { draft, claim } }) => (draft ? draftWaiting(draft) : claim ? [claim.player] : []),
+    waiting: ({ data: { draft, claim }, phase, current }) =>
+      // Tickets drawn with an express card are a turn like any other, over once some are kept.
+      (draft ? draftWaiting(draft) : claim ? [claim.player] : phase === "playing" && current.offer ? [current.id] : []),
     blocked: (t, p) => (t.data.drawing && t.current.id === p.id ? { why: "You used an express card to draw cards this turn." } : null),
     payments: (t, p, lane, options) => (p.lanterns > lane.length ? options.flatMap((o) => [o, ...overpaid(t, p, lane, o)]) : options),
     lit(t, p, lane, payment) {
@@ -356,12 +358,12 @@ export const southKorea: Expansion = {
       return [
         ...express[p.id]!.map((value) => ({
           id: `draw-${value}`, label: `Use express +${value} to draw ${value} more ${value === 1 ? "card" : "cards"}`,
-          detail: "Then draw cards as usual. You can do nothing else this turn.",
+          detail: "You must then draw cards as usual.",
           group: "Express cards", endsTurn: false, worth: value === 1 && held <= 2 ? 0.5 : -1,
         })),
         ...(t.pile.length > t.tuning.playOffer ? express[p.id]! : []).map((value) => ({
           id: `tickets-${value}`, label: `Use express +${value} to draw ${Math.min(t.pile.length, EXTRA_TICKETS + value)} tickets`,
-          detail: "Keep at least one. This is your turn.", group: "Express cards", endsTurn: false, worth: -1,
+          detail: "Keep at least one.", group: "Express cards", endsTurn: true, worth: -1,
         })),
       ];
     },

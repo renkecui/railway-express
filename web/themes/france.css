@@ -3,7 +3,7 @@
   color-scheme: light;
   --deep: #a5bfaa; --panel: #fbf4e3; --raised: #f3dcd3; --edge: #b99a57; --contour: #b99a57;
   --ink: #2c2430; --text: #33283a; --soft: #665865; --lamp: #96425a; --lamp-deep: #7a3047; --land: #f8edd8; --land-edge: #7a6432; --sand: #8b9b6a;
-  --coral: #f28169; --amber: #e9ae31; --kelp: #79bb72; --azure: #6fb0e4; --pearl: #f6ead2; --plum: #c995dd; --moon: #cdd6ee; --open: #b9ada0;
+  --coral: #e96a58; --amber: #eec53c; --kelp: #74b96d; --azure: #64abe4; --pearl: #f8efdb; --plum: #ee9cc0; --copper: #ee9040; --jet: #2a2430; --moon: #cdd6ee; --open: #b5aba0;
   --serif: "Cochin", "Hoefler Text", "Palatino Linotype", Palatino, Georgia, serif; --sans: "Optima", "Candara", "Avenir Next", "Segoe UI", sans-serif;
 }
 [data-theme="france"] body { background: var(--panel); }
@@ -14,19 +14,19 @@
 [data-theme="france"] :is(.side, .shore-panel) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='260' fill='none' stroke='%236f9484' stroke-width='2.4' stroke-linecap='round'%3E%3Cg opacity='.3'%3E%3Cpath d='M216 260C200 180 120 200 130 130S220 60 190 24 140 30 156 52M210 220C160 200 90 250 60 214S70 160 88 176M136 150C100 140 70 120 84 94S120 84 110 104'/%3E%3Cpath stroke='%2396425a' d='M190 24c-12-6-14-16-12-24 12 4 16 14 12 24zM60 214c-14-2-20-10-20-18 12 0 20 8 20 18z'/%3E%3C/g%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right bottom; }
 [data-theme="france"] .btn { border-radius: 18px 5px; background: #fffaf0; }
 [data-theme="france"] :is(.turn, .notice) { border-radius: 18px 5px; } [data-theme="france"] :is(.commission, .payment, .offer-choice, .player, .lane-note) { border-radius: 12px 4px; }
-[data-theme="france"] .btn:hover:not(:disabled) { background: #f3dcd3; border-color: #96425a; }
-[data-theme="france"] .btn:disabled { color: #7b6d74; background: transparent; }
+[data-theme="france"] .btn:hover:not(:disabled, [aria-disabled="true"]) { background: #f3dcd3; border-color: #96425a; }
+[data-theme="france"] .btn:is(:disabled, [aria-disabled="true"]) { color: #7b6d74; background: transparent; }
 [data-theme="france"] .btn-quiet { background: transparent; border-color: transparent; }
 [data-theme="france"] :is(.btn-primary, .is-yours .turn) { background: #96425a; border-color: #96425a; color: #fff8ea; }
-[data-theme="france"] .btn-primary:hover:not(:disabled) { background: #ad536c; border-color: #ad536c; }
-[data-theme="france"] .btn-primary:disabled { background: transparent; border-color: var(--edge); color: #7b6d74; }
+[data-theme="france"] .btn-primary:hover:not(:disabled, [aria-disabled="true"]) { background: #ad536c; border-color: #ad536c; }
+[data-theme="france"] .btn-primary:is(:disabled, [aria-disabled="true"]) { background: transparent; border-color: var(--edge); color: #7b6d74; }
 [data-theme="france"] .is-yours .sea::after { border-color: #96425a; }
 [data-theme="france"] :is(input:not([type="checkbox"], [type="radio"]), select) { background: #fffdf6; border-color: #94793d; border-radius: 12px 4px; }
 [data-theme="france"] .form-error { color: #92200f; }
 [data-theme="france"] :is(.seat, details, .scores th, .scores td) { border-color: #dfcba0; }
 [data-theme="france"] .modal { border: 3px solid #b99a57; border-radius: 34px 10px; box-shadow: inset 0 0 0 4px #fbf4e3, inset 0 0 0 5px #6f9484; }
 [data-theme="france"] .modal::backdrop { background: #2f4840b3; }
-[data-theme="france"] .last-turns { background: #96425a; } [data-theme="france"] .log-tide { color: #3c6a59; }
+[data-theme="france"] .last-turns { background: #96425a; }
 [data-theme="france"] .lane-note { background: #33283a; color: #fbf4e3; } [data-theme="france"] .notice { background: #33283a; color: #fbf4e3; } [data-theme="france"] .notice.is-error { background: #ffd3c8; color: #5e150b; }
 [data-theme="france"] .commission-value { border-radius: 9px 3px; color: #fff8ea; background: #4b6d60; } [data-theme="france"] .is-done .commission-value { background: #96425a; }
 [data-theme="france"] :is(.commission, .offer-choice, .payment):hover, [data-theme="france"] .commission[aria-pressed="true"] { border-color: #96425a; }
@@ -35,9 +35,7 @@
 [data-theme="france"] .tag::before { background: #2c243055; width: 5px; height: 5px; margin-left: -2.5px; } [data-theme="france"] .hand .is-none::before { background: none; }
 [data-theme="france"] .hand .is-none { box-shadow: inset 0 0 0 1px #c9b27c; }
 [data-theme="france"] .tag-moon { --cargo: #46557f; }
-[data-theme="france"] .market .tag:is(.is-aimed, :focus-visible) { box-shadow: inset 0 0 0 3px #2c2430, inset 0 0 0 6px #fff; }
 [data-theme="france"] .chip { border-radius: 9px 9px 3px 3px; box-shadow: inset 0 0 0 1px #2c243077; }
-[data-theme="france"] .tide-water { fill: #a5bfaa; } [data-theme="france"] .tide-line { stroke: #4b6d60; } [data-theme="france"] .tide-stop { fill: #4b6d60; }
 
 [data-theme="france"] .fr-wave { fill: none; stroke: #f4ead0; stroke-width: 3; stroke-linecap: round; opacity: .55; }
 [data-theme="france"] :is(.fr-shore-1, .fr-shore-2, .fr-shore-3) { fill: none; stroke-linejoin: round; stroke: #a9c1a9; stroke-width: 10; }
@@ -56,12 +54,13 @@
 [data-theme="france"] .fr-vine { fill: none; stroke: #33283a; stroke-width: 5; } [data-theme="france"] .fr-thread { fill: none; stroke: #e2c27a; stroke-width: 1.8; }
 [data-theme="france"] .fr-vine.is-lit { stroke-width: 9; } [data-theme="france"] .fr-thread.is-lit { stroke: currentColor; stroke-width: 5; }
 [data-theme="france"] .fr-pencil { fill: none; stroke: #75645e; stroke-width: 1.6; stroke-dasharray: 5 5; }
-[data-theme="france"] .fr-blank { fill: #fdf8ea; stroke: #75645e; stroke-width: 1.6; stroke-dasharray: 3.2 2.8; }
-[data-theme="france"] .fr-enamel { fill: #33283a; stroke: currentColor; stroke-width: 2.6; } [data-theme="france"] .fr-clasp { fill: #4b6d60; stroke: #33283a; stroke-width: 1; }
-[data-theme="france"] .lane.is-muted { opacity: .78; }
-[data-theme="france"] .lane.is-open .fr-vine { stroke: #a3224a; stroke-width: 12; } [data-theme="france"] .lane.is-open .fr-thread { stroke: #ffe28f; stroke-width: 4; } [data-theme="france"] .lane.is-open .fr-enamel { fill: #6d1231; stroke-width: 3; }
-[data-theme="france"] .fr-shade { fill: currentColor; stroke: #33283a; stroke-width: 1.8; stroke-linejoin: round; } [data-theme="france"] .fr-lead { fill: none; stroke: #33283a; stroke-width: 1; } [data-theme="france"] .fr-light { fill: #fff4cf; stroke: #33283a; stroke-width: 1; }
-[data-theme="france"] .sandbar { stroke: #7d9668; stroke-width: 25; opacity: .32; } [data-theme="france"] .sandbar-grain { stroke: none; } [data-theme="france"] .tide-high .sandbar { opacity: .24; } [data-theme="france"] .tide-low .sandbar { stroke: #8d9cb0; opacity: .6; } [data-theme="france"] .tide-low .is-shoal .fr-enamel { stroke-dasharray: 3 3; }
 [data-theme="france"] .island-name { font: 700 15px var(--serif); fill: #33283a; stroke: #fffaf0; stroke-width: 4.4; }
 [data-theme="france"] .route-ring { stroke: #a3224a; } [data-theme="france"] .route-line { stroke: #a3224a; } [data-theme="france"] .route-lane { stroke: #a3224a; opacity: .4; }
 [data-theme="france"] .market .tag-name { font-size: 10.5px; }
+[data-theme="france"] .log-swept { color: #3c6a59; }
+[data-theme="france"] .market .tag:focus-visible { box-shadow: inset 0 0 0 3px #2c2430, inset 0 0 0 6px #fff; }
+[data-theme="france"] .tag-jet { --cargo: #2a2430; } [data-theme="france"] .tag-jet::before { background: #f8efdb88; }
+[data-theme="france"] .space { fill: currentColor; stroke: #33283a; stroke-width: 1.5; } [data-theme="france"] .train { stroke: #fffaf0; stroke-width: 2; }
+[data-theme="france"] .lane.is-open .space { stroke: #96425a; stroke-width: 2.6; } [data-theme="france"] .lane.is-open .fr-vine { stroke: #ffe28f; stroke-width: 15; } [data-theme="france"] .lane.is-open .fr-thread { stroke: none; } [data-theme="france"] .lane.is-muted { opacity: .8; }
+[data-theme="france"] .fr-paper { fill: #f6ead5; } [data-theme="france"] .fr-blank { fill: #fffaf0; stroke: #6b5a56; stroke-width: 1.4; stroke-dasharray: 3.4 2.6; }
+[data-theme="france"] .market .tag-moon .tag-name { font-size: 9px; letter-spacing: -.02em; }

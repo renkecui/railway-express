@@ -14,7 +14,6 @@ import type {
 export { RULES_VERSION, type GameState } from "./state.ts";
 
 const CARDS_PER_CARGO = 12;
-const MOON_CARDS = 14;
 const MARKET_SIZE = 5;
 /** This many face-up moons sweep the market away. */
 const TOO_MANY_MOONS = 3;
@@ -89,6 +88,7 @@ function tableFor(s: GameState, id: string): Table {
     get players() { return s.players; },
     get current() { return s.players[s.turn]!; },
     get round() { return s.round; },
+    get reshuffled() { return s.reshuffled; },
     get pile() { return s.pile; },
     get lit() { return s.lit; },
     get market() { return s.market; },
@@ -141,6 +141,7 @@ function draw(s: GameState): Card | undefined {
   if (s.deck.length === 0 && s.discards.length > 0) {
     s.deck = shuffle(s, s.discards);
     s.discards = [];
+    s.reshuffled = true;
   }
   return s.deck.pop();
 }
@@ -161,7 +162,7 @@ function refillMarket(s: GameState): void {
     }
     const moons = s.market.filter((c) => c === "moon").length;
     const others = [...s.market, ...s.deck, ...s.discards].filter((c) => c !== "moon").length;
-    if (moons < TOO_MANY_MOONS || others <= MARKET_SIZE - TOO_MANY_MOONS) return;
+    if (!course(s).tuning.moonSweep || moons < TOO_MANY_MOONS || others <= MARKET_SIZE - TOO_MANY_MOONS) return;
     s.discards.push(...s.market);
     s.market = [];
     if (!swept) record(s, { kind: "swept" }); // once is enough, however often it takes
@@ -512,12 +513,12 @@ export function createGame(players: { id: PlayerId; name: string }[], seed: numb
       lanterns: tuning.lanterns, commissions: [], offer: null, lanePoints: 0,
     })),
     first: 0, turn: 0, round: 1,
-    deck: [], discards: [], market: [], pile: [],
+    deck: [], discards: [], market: [], pile: [], reshuffled: false,
     lit: {}, drawn: null, lastTurns: null, passes: 0, log: [], logCount: 0,
   };
   for (let i = 0; i < 12; i++) random(s); // mix the seed in
   s.first = s.turn = Math.floor(random(s) * players.length);
-  s.deck = shuffle(s, CARDS.flatMap((c) => Array<Card>(c === "moon" ? MOON_CARDS : CARDS_PER_CARGO).fill(c)));
+  s.deck = shuffle(s, CARDS.flatMap((c) => Array<Card>(c === "moon" ? tuning.moonCards : CARDS_PER_CARGO).fill(c)));
   s.pile = shuffle(s, [...commissions.keys()]);
   for (const p of s.players) {
     for (let i = 0; i < tuning.startingCards; i++) p.hand[draw(s)!]++;

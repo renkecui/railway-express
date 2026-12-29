@@ -3,7 +3,8 @@
   color-scheme: dark;
   --deep: #0b090b; --panel: #151013; --raised: #2b2126; --edge: #5b4c55; --contour: #5b4c55;
   --ink: #140d11; --text: #f4eeea; --soft: #bfb1b6; --lamp: #a9dcc6; --lamp-deep: #7fc0a5; --land: #251b20; --land-edge: #b9e3dc; --sand: #a9d0ea;
-  --coral: #ff8674; --amber: #f7c04a; --kelp: #74cf8c; --azure: #6fb6f7; --pearl: #f6ecdf; --plum: #d79cf0; --moon: #cddbf2; --open: #a59aa4;
+  --sea-1: #0b090b; --sea-2: #110d10; --sea-3: #171216; --sea-4: #211a1e;
+  --coral: #ee5d50; --amber: #f5cd3f; --kelp: #5fbf74; --azure: #5eabf2; --pearl: #f8f2e8; --plum: #f09ccb; --copper: #f4913a; --jet: #0e0c10; --moon: #cddbf2; --open: #a59aa4;
   --serif: "Nanum Myeongjo", "AppleMyungjo", "Batang", "Hoefler Text", Georgia, serif;
 }
 [data-theme="south-korea"] body { background: var(--panel); }
@@ -14,31 +15,29 @@
 [data-theme="south-korea"] :is(.btn, .turn) { border-radius: 20px; }
 [data-theme="south-korea"] .btn { background: #211a1e; }
 [data-theme="south-korea"] .choice { border-radius: 8px; }
-[data-theme="south-korea"] .btn:hover:not(:disabled) { background: #372b31; border-color: #b9e3dc; }
-[data-theme="south-korea"] .btn:disabled { color: #9a8b91; background: transparent; }
+[data-theme="south-korea"] .btn:hover:not(:disabled, [aria-disabled="true"]) { background: #372b31; border-color: #b9e3dc; }
+[data-theme="south-korea"] .btn:is(:disabled, [aria-disabled="true"]) { color: #9a8b91; background: transparent; }
 [data-theme="south-korea"] .btn-quiet { background: transparent; border-color: transparent; }
 [data-theme="south-korea"] :is(.btn-primary, .is-yours .turn) { background: #a9dcc6; border-color: #a9dcc6; color: #140d11; }
-[data-theme="south-korea"] .btn-primary:hover:not(:disabled) { background: #c6ecdb; border-color: #c6ecdb; }
-[data-theme="south-korea"] .btn-primary:disabled { background: transparent; border-color: var(--edge); color: #9a8b91; }
+[data-theme="south-korea"] .btn-primary:hover:not(:disabled, [aria-disabled="true"]) { background: #c6ecdb; border-color: #c6ecdb; }
+[data-theme="south-korea"] .btn-primary:is(:disabled, [aria-disabled="true"]) { background: transparent; border-color: var(--edge); color: #9a8b91; }
 [data-theme="south-korea"] :is(input:not([type="checkbox"], [type="radio"]), select) { background: #0b090b; border-color: #8a7781; }
 [data-theme="south-korea"] :is(.seat, details, .scores th, .scores td) { border-color: #3a2e34; }
 [data-theme="south-korea"] .modal { border: 2px solid; border-color: #b9e3dc #e9d6f1 #a9d0ea #f5e9d2; border-radius: 4px; }
 [data-theme="south-korea"] .modal::backdrop { background: #050405c4; }
 [data-theme="south-korea"] .last-turns { background: #a83a2e; color: #fff; }
-[data-theme="south-korea"] .log-tide { color: #a9d0ea; }
 [data-theme="south-korea"] .tag { clip-path: none; border-radius: 26px 26px 5px 5px; }
 [data-theme="south-korea"] .hand .tag { border-radius: 14px 14px 4px 4px; }
 [data-theme="south-korea"] .tag::before { display: none; }
 [data-theme="south-korea"] .tag-moon { --cargo: #3b3f6b; }
-[data-theme="south-korea"] .tide-water { fill: #2a2f4e; } [data-theme="south-korea"] .tide-line { stroke: #a9d0ea; } [data-theme="south-korea"] .tide-stop { fill: #a9d0ea; } [data-theme="south-korea"] .tide-now { fill: #fffefa; }
 
 [data-theme="south-korea"] .ko-lacquer { fill: #0b090b; }
 [data-theme="south-korea"] .ko-ripple { fill: none; stroke: #7fa3ad; stroke-width: 1; opacity: .3; }
 [data-theme="south-korea"] .ko-moon { fill: url(#south-korea-nacre); opacity: .85; } [data-theme="south-korea"] .ko-moon-mark { fill: none; stroke: #0b090b; stroke-width: 1.4; opacity: .35; }
 [data-theme="south-korea"] .ko-halo { fill: none; stroke: #0b090b; stroke-width: 14; stroke-linejoin: round; } [data-theme="south-korea"] .ko-abroad { fill: #171216; stroke: #55474f; stroke-width: 1.2; }
 [data-theme="south-korea"] .ko-land { fill: #2b1c21; }
-[data-theme="south-korea"] .ko-area { opacity: .2; } [data-theme="south-korea"] .ko-Gyeonggi { fill: #d8cdbd; } [data-theme="south-korea"] .ko-Gangwon { fill: #3f7fc4; } [data-theme="south-korea"] .ko-Chungcheong { fill: #c08a22; }
-[data-theme="south-korea"] .ko-Jeolla { fill: #2f9a62; } [data-theme="south-korea"] .ko-Gyeongbuk { fill: #9a56bd; } [data-theme="south-korea"] .ko-Gyeongnam { fill: #cf4a38; } [data-theme="south-korea"] .ko-Jeju { fill: #6d8f92; }
+[data-theme="south-korea"] .ko-area { opacity: .2; } [data-theme="south-korea"] .ko-Gyeonggi { fill: #e8dfd2; } [data-theme="south-korea"] .ko-Gangwon { fill: #3f7fc4; } [data-theme="south-korea"] .ko-Chungbuk { fill: #d9762a; } [data-theme="south-korea"] .ko-Chungnam { fill: #d3ad25; }
+[data-theme="south-korea"] .ko-Jeonbuk { fill: #000; opacity: .55; } [data-theme="south-korea"] .ko-Jeonnam { fill: #2f9a62; } [data-theme="south-korea"] .ko-Gyeongbuk { fill: #d0609c; } [data-theme="south-korea"] .ko-Gyeongnam { fill: #cf4a38; } [data-theme="south-korea"] .ko-Jeju { fill: #6d8f92; }
 [data-theme="south-korea"] .ko-shell { fill: none; stroke: #e6d6de; stroke-width: 1; opacity: .13; }
 [data-theme="south-korea"] .ko-seam { fill: none; stroke: url(#south-korea-nacre); stroke-width: 2.4; stroke-dasharray: 1 6; stroke-linecap: round; opacity: .9; }
 [data-theme="south-korea"] .ko-coast { fill: none; stroke: url(#south-korea-nacre); stroke-width: 2.6; stroke-linejoin: round; }
@@ -53,13 +52,10 @@
 [data-theme="south-korea"] .ko-stone { fill: #d8d0c8; } [data-theme="south-korea"] .ko-red { fill: #d2493a; } [data-theme="south-korea"] .ko-green { fill: #2f9a7c; } [data-theme="south-korea"] .ko-roof { fill: #5d7fa8; stroke: #f4eeea; stroke-width: .9; } [data-theme="south-korea"] .ko-ridge { stroke: #f4eeea; stroke-width: 2.4; stroke-linecap: round; }
 [data-theme="south-korea"] .ko-way { fill: none; stroke: #0b090b; stroke-width: 6; opacity: .85; } [data-theme="south-korea"] .ko-way-in { fill: none; stroke: currentColor; stroke-width: 1.8; opacity: .85; }
 [data-theme="south-korea"] .ko-way.is-lit { stroke-width: 10; opacity: 1; } [data-theme="south-korea"] .ko-way-in.is-lit { stroke-width: 5; opacity: 1; }
-[data-theme="south-korea"] .ko-space { fill: #0b090b; stroke: currentColor; stroke-width: 2.2; }
-[data-theme="south-korea"] .lane.is-open .ko-way { stroke: #a9dcc6; stroke-width: 9; opacity: 1; } [data-theme="south-korea"] .lane.is-open .ko-way-in { stroke: #0b090b; stroke-width: 3; opacity: 1; }
-[data-theme="south-korea"] .lane.is-open .ko-space { fill: #17483b; stroke-width: 3; }
-[data-theme="south-korea"] .lane.is-muted { opacity: .74; }
-[data-theme="south-korea"] .ko-lamp { fill: currentColor; stroke: #0b090b; stroke-width: 1.6; stroke-linejoin: round; } [data-theme="south-korea"] .ko-flame { fill: #fff4d9; }
-[data-theme="south-korea"] .sandbar { stroke: #7fa3ad; opacity: .3; } [data-theme="south-korea"] .grains { stroke: #cfe6ea; }
-[data-theme="south-korea"] .tide-low .is-shoal .ko-space { stroke-dasharray: 3 3; }
+[data-theme="south-korea"] .lane.is-open .ko-way { stroke: #a9dcc6; stroke-width: 7; opacity: 1; } [data-theme="south-korea"] .lane.is-open .ko-way-in { stroke: #0b090b; stroke-width: 3; opacity: 1; }
+[data-theme="south-korea"] .lane.is-muted { opacity: .76; }
 [data-theme="south-korea"] .island-name { fill: #fbf6f1; stroke: #0b090b; stroke-width: 4; }
 [data-theme="south-korea"] .mark rect { fill: #0b090b; }
-[data-theme="south-korea"] .market .tag-name { font-size: 10.5px; letter-spacing: -.01em; }
+[data-theme="south-korea"] .market .tag { padding-inline: 0; } [data-theme="south-korea"] .market .tag-name { font-size: 10.5px; letter-spacing: -.01em; } [data-theme="south-korea"] .market .tag-moon .tag-name, [data-theme="south-korea"] .hand .tag-moon .tag-name { font-size: 9.4px; letter-spacing: -.03em; }
+[data-theme="south-korea"] .log-swept { color: #a9d0ea; } [data-theme="south-korea"] .tag-jet { --cargo: #3b343b; box-shadow: inset 0 0 0 1px #8a7781; }
+[data-theme="south-korea"] .space { fill: currentColor; stroke: #0b090b; stroke-width: 1.4; } [data-theme="south-korea"] .tag-lane-Jeonbuk .space { stroke: #b9adb8; } [data-theme="south-korea"] .lane.is-open .space { stroke: #d5fbea; stroke-width: 2.2; } [data-theme="south-korea"] .train { stroke: #f7f1ea; }

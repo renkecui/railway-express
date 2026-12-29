@@ -4,7 +4,7 @@ import type { Table } from "../expansion.ts";
 import type { PlayerId } from "../types.ts";
 
 /** The dark lanes on the player's cheapest way between two places; empty if joined already, null if there is no way left. */
-export function cheapestWay(t: Pick<Table, "lanesAt" | "lit">, player: PlayerId, from: string, to: string): Lane[] | null {
+export function cheapestWay(t: Pick<Table, "island" | "lanesAt" | "lit">, player: PlayerId, from: string, to: string): Lane[] | null {
   const far = new Map([[from, 0]]);
   const via = new Map<string, { back: string; lane: Lane }>();
   const settled = new Set<string>();
@@ -14,6 +14,7 @@ export function cheapestWay(t: Pick<Table, "lanesAt" | "lit">, player: PlayerId,
     if (here === undefined) return null;
     if (here === to) break;
     settled.add(here);
+    if (here !== from && t.island(here).deadEnd) continue;
     for (const lane of t.lanesAt(here)) {
       const owner = t.lit[lane.id];
       if (owner !== undefined && owner !== player) continue;

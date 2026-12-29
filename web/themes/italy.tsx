@@ -86,7 +86,7 @@ const Ground = () => (
     <path fill="url(#italy-stone)" d={land} />
     <path className="it-coast" d={home} />
     <path className="it-river" clipPath="url(#italy-home)" d="M20 150Q90 170 130 140T230 122 330 142 430 160 490 175M440 262Q428 330 470 372T462 420" />
-    {[[30, 72, .8], [82, 44, 1], [138, 8, 1.1], [215, 12, .9], [345, 22, 1.1], [520, 12, 1], [580, 34, .8], [22, 190, .8]].map(([x, y, s]) => <Alp key={x} x={x!} y={y!} s={s} />)}
+    {[[138, 8, 1.1], [215, 12, .9], [345, 22, 1.1], [520, 12, 1], [580, 34, .8], [22, 190, .8]].map(([x, y, s]) => <Alp key={x} x={x!} y={y!} s={s} />)}
     <Cypress x={432} y={336} /><Cypress x={443} y={341} s={.8} /><Cypress x={322} y={312} s={.8} /><Cypress x={331} y={315} />
     <Olive x={780} y={426} /><Olive x={798} y={432} s={.8} /><Olive x={902} y={452} s={.8} /><Olive x={172} y={505} /><Olive x={748} y={540} s={.9} />
     <Volcano x={658} y={428} s={.62} /><Volcano x={572} y={584} s={.85} />
@@ -116,33 +116,25 @@ const Landmark = ({ island: { id, x, y } }: { island: DrawnIsland }) => (
   <g transform={`translate(${x} ${y})`}><circle className="it-ring" r="22" /><circle className="it-dash" r="19" /><path className="it-sight" fillRule="evenodd" d={SIGHTS[id] ?? SIGHTS.roma} /></g>
 );
 
-/** How many of the lane's spaces are sea; they lie in the middle. */
+/** How many of the route's spaces are sea; they lie in the middle. */
 const seaOf = (lane: DrawnLane) => Number(lane.tags?.find((t) => t.startsWith("sea-spaces-"))?.slice(11) ?? 0);
 
 const Way = ({ lane, lit }: { lane: DrawnLane; lit: boolean }) => {
-  const sea = seaOf(lane), first = Math.floor((lane.length - sea) / 2);
-  return (
-    <>
-      <path className={`it-way${lit ? " is-lit" : ""}${sea ? " is-ferry" : ""}`} d={lane.rope} />
-      {!lit && <path className={`it-way-in${sea ? " is-ferry" : ""}`} d={lane.rope} />}
-      {!lit && lane.spaces.slice(first, first + sea).map((p) => (
-        <g key={p.x} transform={`translate(${p.x} ${p.y})`}><circle className="it-swell" r="13.4" /><path className="it-crest" d="M-13-9Q-9-19-1-17 6-15 3-9 1-13-3-12-6-11-5-7Z" /></g>
-      ))}
-    </>
-  );
+  const ferry = seaOf(lane) > 0 ? " is-ferry" : "";
+  return <><path className={`it-way${ferry}`} d={lane.rope} />{!lit && <path className={`it-way-in${ferry}`} d={lane.rope} />}</>;
 };
 
-const Space = ({ lane }: { lane: DrawnLane }) => <rect className="it-space" x="-8.6" y="-8.6" width="17.2" height="17.2" rx={lane.tags?.includes("ferry") ? 8.6 : 1.5} />;
-
-/** An oil lamp seen from above, with its spout and handle. */
-const Lantern = () => <><path className="it-lamp" d="M-4-12.5h8L6-9Q12-6 12 1 11 10 0 12-11 10-12 1-12-6-6-9Z" /><circle className="it-flame" cy=".5" r="7.6" /></>;
+/** A wave on every sea space. */
+const Sign = ({ lane, index, lit }: { lane: DrawnLane; index: number; lit: boolean }) => {
+  const sea = seaOf(lane), first = Math.floor((lane.length - sea) / 2);
+  if (lit || index < first || index >= first + sea) return null;
+  return <><rect className="it-swell" x={-lane.size / 2 + 1} y="-4.8" width={lane.size - 2} height="9.6" rx="1.5" /><path className="it-crest" d="M-8.5 2.6Q-6.5-3.5-2.6-2.6-.6-1.9-1.9-.3-3-.8-3.2.9-2.5 2.6 0 2.6 2-3.5 5.9-2.6 7.9-1.9 6.6-.3 5.5-.8 5.300.9 6 2.6 8.5 2.6" /></>;
+};
 
 export const italy: Theme = {
-  Defs, Ground, Place, Landmark, Way, Space, Lantern,
+  Defs, Ground, Place, Landmark, Way, Sign,
   terms: {
     place: "city", places: "cities",
-    tide: "wind", tides: { high: "Maestrale", falling: "Libeccio", low: "Scirocco", rising: "Tramontana" },
-    shoal: "coast road", shoals: "coast roads",
     ending: "The lamps have burned down",
   },
 };

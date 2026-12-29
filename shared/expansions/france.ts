@@ -18,7 +18,7 @@ interface Data {
 }
 type T = Table<Data>;
 
-const isMarkerLane = (lane: Lane) => lane.tags?.includes("marker-lane") ?? false;
+const isTrackBed = (lane: Lane) => lane.tags?.includes("track-bed") ?? false;
 
 export function markersLeft(t: Pick<T, "data" | "lit" | "lane">, cargo: Cargo, length: number): number {
   const out = Object.entries(t.data.charted).filter(([id, c]) => c === cargo && t.lit[id] === undefined && t.lane(id).length === length);
@@ -32,7 +32,7 @@ const shutByTwin = (t: T, lane: Lane): boolean => {
 };
 
 function chartable(t: T): { lane: Lane; cargoes: Cargo[] }[] {
-  const free = t.chart.lanes.filter((l) => isMarkerLane(l) && t.data.charted[l.id] === undefined && t.lit[l.id] === undefined && !shutByTwin(t, l));
+  const free = t.chart.lanes.filter((l) => isTrackBed(l) && t.data.charted[l.id] === undefined && t.lit[l.id] === undefined && !shutByTwin(t, l));
   const left = new Map<number, Cargo[]>();
   return free.flatMap((lane) => {
     if (!left.has(lane.length)) left.set(lane.length, CARGOES.filter((c) => markersLeft(t, c, lane.length) > 0));
@@ -50,7 +50,7 @@ function ideas(t: T, p: PlayerState): Idea[] {
   for (const id of p.commissions) {
     const c = t.commission(id);
     if (isJoined(t, p.id, c)) continue;
-    const way = cheapestWay(t, c.from, c.to, (l) => (t.lit[l.id] === p.id ? 0 : stillFree(t, p.id, l) && !(isMarkerLane(l) && !t.data.charted[l.id] && shutByTwin(t, l)) ? l.length + 0.6 : Infinity));
+    const way = cheapestWay(t, c.from, c.to, (l) => (t.lit[l.id] === p.id ? 0 : stillFree(t, p.id, l) && !(isTrackBed(l) && !t.data.charted[l.id] && shutByTwin(t, l)) ? l.length + 0.6 : Infinity));
     if (!way || way.cost > p.lanterns + 4) continue;
     for (const l of way.lanes) {
       if (t.lit[l.id] === p.id) continue;
@@ -95,7 +95,7 @@ const twist = defineTwist<Data>({
   setup: () => ({ charted: {}, owing: null, page: 0 }),
   cargo: (t, lane) => t.data.charted[lane.id],
   blocked(t, _p, lane) {
-    if (!isMarkerLane(lane) || t.data.charted[lane.id]) return null;
+    if (!isTrackBed(lane) || t.data.charted[lane.id]) return null;
     return shutByTwin(t, lane) ? { why: "With 2 or 3 players only one route of a double can be built.", forever: true } : { why: "Nobody has built that track yet." };
   },
   drew(t, p) {
@@ -158,25 +158,25 @@ export const france: Expansion = {
       toulouse: "Toulouse @ 468,580", montpellier: "Montpellier @ 655,570", marseille: "Marseille @ 768,590 port", nice: "Nice @ 910,570",
     },
     lanes: [
-      "calais rouen 2 open marker-lane", "calais lille 3 pearl", "calais lehavre 4 open marker-lane", "lille reims 2 amber", "amiens rouen 1 pearl",
+      "calais rouen 2 open track-bed", "calais lille 3 pearl", "calais lehavre 4 open track-bed", "lille reims 2 amber", "amiens rouen 1 pearl",
       "amiens paris 1 azure", "amiens lille 2 open", "amiens calais 2 kelp", "lehavre rouen 2 open", "cherbourg saintmalo 2 open",
-      "cherbourg lehavre 2 open marker-lane", "brest lorient 2 jet", "brest saintmalo 4 open marker-lane", "brest cherbourg 6 open marker-lane",
-      "rennes saintmalo 2 amber", "lorient saintmalo 2 plum", "lorient rennes 3 azure", "lorient nantes 3 open marker-lane",
-      "nantes tours 3 open marker-lane", "nantes rennes 2 open marker-lane", "lemans paris 3 open marker-lane", "lemans paris 3 open marker-lane",
-      "lemans tours 2 open marker-lane", "lemans rennes 2 open marker-lane", "lemans orleans 3 open marker-lane", "paris troyes 3 open marker-lane",
-      "paris troyes 3 open marker-lane", "paris reims 3 open marker-lane", "paris reims 3 open marker-lane", "paris rouen 2 open marker-lane",
-      "paris rouen 2 open marker-lane", "reims troyes 2 open", "metz reims 3 open marker-lane", "metz strasbourg 3 open marker-lane",
-      "metz mulhouse 4 open marker-lane", "orleans paris 2 open marker-lane", "orleans paris 2 open marker-lane", "orleans tours 3 open marker-lane",
-      "orleans tours 3 open marker-lane", "dijon lyon 2 open marker-lane", "dijon lyon 2 open marker-lane", "dijon troyes 3 open marker-lane",
-      "dijon mulhouse 3 open marker-lane", "mulhouse strasbourg 2 coral", "geneve grenoble 2 open", "geneve mulhouse 2 open marker-lane",
-      "geneve lyon 3 open marker-lane", "bourges dijon 4 open marker-lane", "bourges clermont 2 open marker-lane",
-      "bourges orleans 2 open marker-lane", "bourges troyes 3 open marker-lane", "poitiers tours 1 open", "larochelle nantes 2 kelp",
-      "larochelle poitiers 3 open marker-lane", "limoges poitiers 2 copper", "limoges toulouse 2 open", "clermont lyon 3 open marker-lane",
-      "clermont lyon 3 open marker-lane", "clermont montpellier 2 open", "clermont limoges 2 jet", "lyon marseille 3 open marker-lane",
-      "grenoble marseille 2 copper", "grenoble lyon 2 open marker-lane", "grenoble nice 2 open marker-lane", "bordeaux limoges 4 open marker-lane",
-      "bordeaux larochelle 2 coral", "bordeaux poitiers 2 open marker-lane", "bordeaux toulouse 3 open marker-lane", "bayonne bordeaux 2 plum",
-      "bayonne larochelle 3 open marker-lane", "bayonne nantes 5 open marker-lane", "montpellier toulouse 5 open marker-lane",
-      "marseille montpellier 2 open marker-lane", "marseille montpellier 2 open marker-lane", "marseille nice 4 open marker-lane",
+      "cherbourg lehavre 2 open track-bed", "brest lorient 2 jet", "brest saintmalo 4 open track-bed", "brest cherbourg 6 open track-bed",
+      "rennes saintmalo 2 amber", "lorient saintmalo 2 plum", "lorient rennes 3 azure", "lorient nantes 3 open track-bed",
+      "nantes tours 3 open track-bed", "nantes rennes 2 open track-bed", "lemans paris 3 open track-bed", "lemans paris 3 open track-bed",
+      "lemans tours 2 open track-bed", "lemans rennes 2 open track-bed", "lemans orleans 3 open track-bed", "paris troyes 3 open track-bed",
+      "paris troyes 3 open track-bed", "paris reims 3 open track-bed", "paris reims 3 open track-bed", "paris rouen 2 open track-bed",
+      "paris rouen 2 open track-bed", "reims troyes 2 open", "metz reims 3 open track-bed", "metz strasbourg 3 open track-bed",
+      "metz mulhouse 4 open track-bed", "orleans paris 2 open track-bed", "orleans paris 2 open track-bed", "orleans tours 3 open track-bed",
+      "orleans tours 3 open track-bed", "dijon lyon 2 open track-bed", "dijon lyon 2 open track-bed", "dijon troyes 3 open track-bed",
+      "dijon mulhouse 3 open track-bed", "mulhouse strasbourg 2 coral", "geneve grenoble 2 open", "geneve mulhouse 2 open track-bed",
+      "geneve lyon 3 open track-bed", "bourges dijon 4 open track-bed", "bourges clermont 2 open track-bed",
+      "bourges orleans 2 open track-bed", "bourges troyes 3 open track-bed", "poitiers tours 1 open", "larochelle nantes 2 kelp",
+      "larochelle poitiers 3 open track-bed", "limoges poitiers 2 copper", "limoges toulouse 2 open", "clermont lyon 3 open track-bed",
+      "clermont lyon 3 open track-bed", "clermont montpellier 2 open", "clermont limoges 2 jet", "lyon marseille 3 open track-bed",
+      "grenoble marseille 2 copper", "grenoble lyon 2 open track-bed", "grenoble nice 2 open track-bed", "bordeaux limoges 4 open track-bed",
+      "bordeaux larochelle 2 coral", "bordeaux poitiers 2 open track-bed", "bordeaux toulouse 3 open track-bed", "bayonne bordeaux 2 plum",
+      "bayonne larochelle 3 open track-bed", "bayonne nantes 5 open track-bed", "montpellier toulouse 5 open track-bed",
+      "marseille montpellier 2 open track-bed", "marseille montpellier 2 open track-bed", "marseille nice 4 open track-bed",
     ],
     trips: [
       "nantes poitiers", "lehavre paris", "rennes tours", "clermont toulouse", "marseille nice", "brest saintmalo", "metz mulhouse", "orleans rouen",

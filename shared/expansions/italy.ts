@@ -41,9 +41,9 @@ const chart = chartFrom({
     sassari: "Sassari @ 125,425 Sardegna",
     olbia: "Olbia @ 225,440 Sardegna",
     cagliari: "Cagliari @ 175,585 Sardegna",
-    francia: "Francia @ 41,46 abroad",
-    monaco: "Monaco @ 62,285 abroad",
-    slovenia: "Slovenia @ 712,68 abroad",
+    francia: "Francia @ 41,46 end abroad",
+    monaco: "Monaco @ 62,285 end abroad",
+    slovenia: "Slovenia @ 712,68 end abroad",
   },
   lanes: [
     "torino milano 3 jet",
@@ -208,7 +208,7 @@ const chart = chartFrom({
   ],
 });
 
-/** Neighbours belong to no region. Each has one double route and nothing else, so for every player it is a dead end, as published. */
+/** Neighbours belong to no region, and routes only end there, as published. */
 const ABROAD = "abroad";
 const MOST_FERRIES = 2;
 /** Sea spaces that one ferry card covers. */
@@ -243,7 +243,7 @@ export const seaSpaces = (lane: Lane) => Number(lane.tags?.find((tag) => tag.sta
 /** What the lane would add to the player's points for regions, with something for getting nearer to the next step. */
 function regionGain(t: Table<Data>, p: PlayerState, lane: Lane): number {
   const groups = t.groups(p.id);
-  const touching = groups.filter((g) => g.has(lane.from) || g.has(lane.to));
+  const touching = groups.filter((g) => [lane.from, lane.to].some((id) => g.has(id) && !t.island(id).deadEnd));
   const joined = new Set([lane.from, lane.to, ...touching.flatMap((g) => [...g])]);
   const after = [...groups.filter((g) => !touching.includes(g)), joined];
   return totalPoints(after) - totalPoints(groups) + 0.5 * Math.max(0, mostRegions(after) - mostRegions(groups));
@@ -285,7 +285,7 @@ export const italy: Expansion = {
     "You start with 5 destination tickets and keep at least 3. Later you draw 4 and keep at least 1.",
     `Every Italian city belongs to a region. At the end each of your networks scores for the regions it touches: ${REGION_POINTS.flatMap((points, n) => (points > 0 ? [`${n}${n === REGION_POINTS.length - 1 ? " or more" : ""} regions ${points}`] : [])).join(", ")}. Fewer than 5 score nothing. Separate networks score separately.`,
     `${DOUBLE.slice(0, -1).join(", ")} and ${DOUBLE.at(-1)} count as two regions for a network that has all their cities.`,
-    "Francia, Monaco and Slovenia are neighbours. They count for tickets but belong to no region, and each is a dead end.",
+    "Francia, Monaco and Slovenia are neighbours. They count for tickets but belong to no region, and routes only end there: they never run through.",
     "There are no points for the longest continuous path.",
     `The ${REGIONS.size} regions: ${[...REGIONS.keys()].map((r) => `${r} (${namesIn(r)})`).join("; ")}.`,
   ],

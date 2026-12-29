@@ -1,3 +1,4 @@
+import { ShapeAt } from "../symbols.tsx";
 import type { DrawnIsland, DrawnLane } from "../geometry.ts";
 import { borders, lakes, land, lines, rivers, state } from "./pennsylvania-map.ts";
 import type { Theme } from "./theme.ts";
@@ -72,7 +73,7 @@ const Ground = () => (
     {([[438, 128, 1], [462, 140, .8], [518, 150, .9], [540, 162, .7], [250, 250, .8], [270, 262, .9], [650, 60, .9], [670, 72, .7], [846, 250, .8], [388, 214, .8], [868, 90, .9], [890, 100, .7], [120, 230, .7]] as Spot[]).map(Pine)}
     {([[108, 208, .9], [140, 236, .6]] as Spot[]).map(Derrick)}
     {Breaker([652, 262, .85])}{Mill([268, 392, .75])}{Bridge([532, 580, .85])}{Engine([460, 60, 1])}
-    {Ship([110, 60, .9])}{Ship([1000, 556, .7])}
+    {Ship([60, 185, .7])}{Ship([1000, 556, .7])}
     <Rosette x={988} y={486} s={.6} text="100" /><Rosette x={62} y={612} s={.72} text="8" />
   </>
 );
@@ -101,7 +102,7 @@ const SIGHTS: Record<string, string> = {
 };
 const Landmark = ({ island: { id, x, y } }: { island: DrawnIsland }) => <path className="pa-sight" fillRule="evenodd" transform={`translate(${x} ${y}) scale(.92)`} d={SIGHTS[id] ?? SIGHTS.baltimore} />;
 
-/** The company tags of the rules, as they are stamped on the lanes. */
+/** The company tags of the rules, as they are stamped on the routes. */
 const STAMPS: Record<string, string> = { keystone: "K", potomac: "P", lakes: "L", anthracite: "A", susquehanna: "Su", northern: "N", mountain: "M", shore: "Sh", oil: "O" };
 
 const Way = ({ lane, lit }: { lane: DrawnLane; lit: boolean }) => {
@@ -126,19 +127,11 @@ const Way = ({ lane, lit }: { lane: DrawnLane; lit: boolean }) => {
   );
 };
 
-/** A coupon with notched corners. */
-const Space = () => <path className="pa-coupon" d="M-6-9H6Q6-6 9-6V6Q6 6 6 9H-6Q-6 6-9 6V-6Q-6-6-6-9Z" />;
-
-/** A minted medal round a flame. */
-const COIN = scallop(12, 11.4, 3.2);
-const Lantern = () => <><path className="pa-medal" d={COIN} /><circle className="pa-medal-ring" r="9.4" /><circle className="pa-medal-face" r="7.6" /></>;
+/** A locomotive on the first space of a ferry: one of the cards must be a locomotive. */
+const Sign = ({ lane, index, lit }: { lane: DrawnLane; index: number; lit: boolean }) => (lit || index > 0 || !lane.tags?.includes("ferry") ? null
+  : <g className="pa-loco"><rect x={-lane.size / 2 + 1} y="-5.5" width={lane.size - 2} height="11" rx="2" /><ShapeAt card="moon" x={0} y={0} size={11} /></g>);
 
 export const pennsylvania: Theme = {
-  Defs, Ground, Place, Landmark, Way, Space, Lantern,
-  terms: {
-    place: "city", places: "cities",
-    tide: "trade", tides: { high: "Booming", falling: "Easing", low: "Slumping", rising: "Rallying" },
-    shoal: "branch line", shoals: "branch lines",
-    ending: "The books are closing",
-  },
+  Defs, Ground, Place, Landmark, Way, Sign,
+  terms: { place: "city", places: "cities", ending: "The books are closed" },
 };

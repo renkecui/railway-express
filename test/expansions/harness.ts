@@ -74,7 +74,7 @@ export function chartFaults({ islands, lanes, commissions }: Chart): string[] {
     if (i.x < 40 || i.x > 960 || i.y < 45 || i.y > 605) faults.push(`${i.id} is too near the edge`);
     for (const j of islands) if (i.id < j.id && gap(i.id, j.id) < 78) faults.push(`${i.id} and ${j.id} are ${gap(i.id, j.id).toFixed(0)} apart; want 78`);
     const ends = lanes.filter((l) => l.from === i.id || l.to === i.id).length;
-    if (ends < 2) faults.push(`${i.id} has only ${ends} lane`);
+    if (ends < (i.deadEnd ? 1 : 2)) faults.push(`${i.id} has only ${ends} lane`);
     if (!Number.isFinite(wayLength(lanes, islands[0]!.id, i.id))) faults.push(`${i.id} cannot be reached`);
   }
   if (new Set(lanes.map((l) => l.id)).size !== lanes.length) faults.push("lane ids repeat");

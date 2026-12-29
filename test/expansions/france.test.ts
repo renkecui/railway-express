@@ -43,7 +43,7 @@ function joinAll(s: GameState, me: string) {
 
 describe("charting", () => {
   const lanes = france.chart!.lanes;
-  const blank = lanes.filter((l) => l.tags?.includes("marker-lane"));
+  const blank = lanes.filter((l) => l.tags?.includes("track-bed"));
   interface Data { charted: Record<string, string>; owing: string | null; page: number }
   const data = (s: GameState) => s.twists.france as Data;
 

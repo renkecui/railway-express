@@ -3,7 +3,8 @@
   color-scheme: light;
   --deep: #f3f1e8; --panel: #fdfcf7; --raised: #e3ebf8; --edge: #8ea9d6; --contour: #8ea9d6;
   --ink: #10224a; --text: #14284f; --soft: #465a85; --lamp: #c21f34; --lamp-deep: #9c1527; --land: #2453a6; --land-edge: #f6c02c; --sand: #f6c02c;
-  --coral: #ff8d78; --amber: #f9c42f; --kelp: #7fcf78; --azure: #7cc4fa; --pearl: #fdf6e6; --plum: #d9a2f0; --moon: #d5def5; --open: #b9c3d6;
+  --sea-1: #f7f5ec; --sea-2: #eef0ea; --sea-3: #c9d6ec; --sea-4: #a9c0e6;
+  --coral: #ee5a50; --amber: #f8cf2e; --kelp: #69c265; --azure: #6cbcf8; --pearl: #fffdf6; --plum: #f59ccb; --copper: #f78f33; --jet: #151a26; --moon: #d5def5; --open: #b9c3d6;
   --serif: "Baskerville", "Hoefler Text", "Palatino Linotype", Georgia, serif;
 }
 [data-theme="iberia"] body { background: var(--panel); }
@@ -14,12 +15,12 @@
 [data-theme="iberia"] .bar { border-bottom: 3px solid #2453a6; }
 [data-theme="iberia"] :is(.btn, .turn) { border-radius: 9px; }
 [data-theme="iberia"] .btn { background: #fff; border: 1.5px solid #5f82bf; }
-[data-theme="iberia"] .btn:hover:not(:disabled) { background: #e3ebf8; border-color: #2453a6; }
-[data-theme="iberia"] .btn:disabled { color: #62739a; background: transparent; border-color: #b4c3de; }
+[data-theme="iberia"] .btn:hover:not(:disabled, [aria-disabled="true"]) { background: #e3ebf8; border-color: #2453a6; }
+[data-theme="iberia"] .btn:is(:disabled, [aria-disabled="true"]) { color: #62739a; background: transparent; border-color: #b4c3de; }
 [data-theme="iberia"] .btn-quiet { background: transparent; border-color: transparent; }
 [data-theme="iberia"] :is(.btn-primary, .is-yours .turn) { background: #c21f34; border-color: #c21f34; color: #fff; }
-[data-theme="iberia"] .btn-primary:hover:not(:disabled) { background: #d62d43; border-color: #d62d43; }
-[data-theme="iberia"] .btn-primary:disabled { background: transparent; color: #62739a; }
+[data-theme="iberia"] .btn-primary:hover:not(:disabled, [aria-disabled="true"]) { background: #d62d43; border-color: #d62d43; }
+[data-theme="iberia"] .btn-primary:is(:disabled, [aria-disabled="true"]) { background: transparent; color: #62739a; }
 [data-theme="iberia"] .is-yours .sea::after { border-color: #c21f34; }
 [data-theme="iberia"] :is(input:not([type="checkbox"], [type="radio"]), select) { background: #fff; border-color: #5f82bf; }
 [data-theme="iberia"] .form-error { color: #a01528; }
@@ -27,7 +28,6 @@
 [data-theme="iberia"] .modal { border: 4px solid #2453a6; border-radius: 12px; box-shadow: inset 0 0 0 3px #f6c02c; }
 [data-theme="iberia"] .modal::backdrop { background: #10224ab8; }
 [data-theme="iberia"] .last-turns { background: #c21f34; color: #fff; }
-[data-theme="iberia"] .log-tide { color: #1e56a8; }
 [data-theme="iberia"] :is(.lane-note, .notice) { background: #10224a; color: #fff; }
 [data-theme="iberia"] .notice.is-error { background: #ffd3d3; color: #6d0c1a; }
 [data-theme="iberia"] .commission-value { color: #fff; } [data-theme="iberia"] .is-done .commission-value { color: #fff; }
@@ -38,7 +38,6 @@
 [data-theme="iberia"] .tag-moon { --cargo: #22407f; }
 [data-theme="iberia"] .chip { box-shadow: inset 0 0 0 1px #10224a66; }
 [data-theme="iberia"] .market .tag:is(.is-aimed, :focus-visible) { box-shadow: inset 0 0 0 3px #10224a, inset 0 0 0 6px #fff; }
-[data-theme="iberia"] .tide-water { fill: #a9c3ec; } [data-theme="iberia"] .tide-line { stroke: #2453a6; } [data-theme="iberia"] .tide-stop { fill: #2453a6; } [data-theme="iberia"] .tide-now { fill: #f6c02c; }
 
 [data-theme="iberia"] .ib-sea { fill: #f7f5ec; }
 [data-theme="iberia"] .ib-motif { fill: none; stroke: #a9c0e6; stroke-width: 1.8; } [data-theme="iberia"] .ib-motif-fill { fill: #f3dc94; } [data-theme="iberia"] .ib-joint { fill: none; stroke: #d5d3c4; stroke-width: 1.4; }
@@ -62,14 +61,12 @@
 [data-theme="iberia"] .ib-sight { fill: #2453a6; }
 [data-theme="iberia"] .ib-way { fill: none; stroke: #10224a; stroke-width: 5.5; opacity: .9; } [data-theme="iberia"] .ib-way-in { fill: none; stroke: #fff; stroke-width: 2; }
 [data-theme="iberia"] .ib-way.is-lit { stroke: #10224a; stroke-width: 8; opacity: 1; }
-[data-theme="iberia"] .ib-space { fill: #10224a; stroke: currentColor; stroke-width: 2.3; stroke-linejoin: round; }
-[data-theme="iberia"] .lane.is-open .ib-way { stroke: #c21f34; stroke-width: 11; opacity: 1; } [data-theme="iberia"] .lane.is-open .ib-way-in { stroke: #ffe27a; stroke-width: 3.6; }
-[data-theme="iberia"] .lane.is-open .ib-space { fill: #7a0c1c; stroke-width: 3; }
-[data-theme="iberia"] .lane.is-muted { opacity: .68; }
-[data-theme="iberia"] .ib-lamp { fill: currentColor; stroke: #10224a; stroke-width: 1.8; stroke-linejoin: round; } [data-theme="iberia"] .ib-flame { fill: #fff6d6; stroke: #10224a; stroke-width: 1; }
-[data-theme="iberia"] .sandbar { stroke: #f6c02c; opacity: .4; } [data-theme="iberia"] .grains { stroke: #8a6a10; }
-[data-theme="iberia"] .tide-low .is-shoal .ib-space { stroke-dasharray: 3 3; }
+[data-theme="iberia"] .lane.is-open .ib-way { stroke: #c21f34; stroke-width: 15; opacity: 1; } [data-theme="iberia"] .lane.is-open .ib-way-in { stroke: #ffe27a; stroke-width: 3.6; }
+[data-theme="iberia"] .lane.is-muted { opacity: .8; }
 [data-theme="iberia"] .island-name { fill: #10224a; stroke: #fff; stroke-width: 4.4; }
 [data-theme="iberia"] .route-line { stroke: #f6c02c; stroke-width: 3; opacity: 1; } [data-theme="iberia"] .route-ring { stroke: #c21f34; } [data-theme="iberia"] .route-lane { stroke: #f6c02c; opacity: .6; }
 [data-theme="iberia"] .mark rect { fill: #c21f34; stroke: #fff; } [data-theme="iberia"] .mark text { fill: #fff; }
-[data-theme="iberia"] .market .tag-name { font-size: 10.5px; letter-spacing: -.01em; }
+[data-theme="iberia"] .market .tag { padding-inline: 0; } [data-theme="iberia"] .market .tag-name { font-size: 10.5px; letter-spacing: -.01em; } [data-theme="iberia"] .market .tag-moon .tag-name, [data-theme="iberia"] .hand .tag-moon .tag-name { font-size: 9.4px; letter-spacing: -.03em; }
+[data-theme="iberia"] .log-swept { color: #1e56a8; } [data-theme="iberia"] .tag-jet { --cargo: #2b3140; }
+[data-theme="iberia"] .space { fill: currentColor; stroke: #10224a; stroke-width: 1.5; } [data-theme="iberia"] .lane.is-open .space { stroke: #ffe27a; stroke-width: 2; } [data-theme="iberia"] .train { stroke: #fff; }
+[data-theme="iberia"] .ib-engine { fill: #fff6d6; stroke: #10224a; stroke-width: .8; } [data-theme="iberia"] .ib-engine-mark { color: #10224a; }

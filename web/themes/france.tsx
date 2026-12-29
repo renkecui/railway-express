@@ -96,35 +96,19 @@ const SIGHTS: Record<string, string> = {
 };
 const Landmark = ({ island: { id, x, y } }: { island: DrawnIsland }) => <path className="fr-sight" fillRule="evenodd" transform={`translate(${x} ${y + 1}) scale(.86)`} d={SIGHTS[id] ?? SIGHTS.paris} />;
 
-const uncharted = (lane: DrawnLane) => !lane.cargo && lane.tags?.includes("marker-lane");
+/** A track bed: nobody has built its track yet. */
+const unbuilt = (lane: DrawnLane) => !lane.cargo && lane.tags?.includes("track-bed");
 
 const Way = ({ lane, lit }: { lane: DrawnLane; lit: boolean }) => (lit
   ? <><path className="fr-vine is-lit" d={lane.rope} /><path className="fr-thread is-lit" d={lane.rope} /></>
-  : uncharted(lane) ? <path className="fr-pencil" d={lane.rope} />
+  : unbuilt(lane) ? <path className="fr-pencil" d={lane.rope} />
   : <><path className="fr-vine" d={lane.rope} /><path className="fr-thread" d={lane.rope} /></>);
 
-/** A pencilled ring until somebody charts the lane, then an enamel marker held by two leaves. */
-const Space = ({ lane }: { lane: DrawnLane }) => (uncharted(lane)
-  ? <circle className="fr-blank" r="8" />
-  : <>
-      {lane.tags?.includes("marker-lane") && <path className="fr-clasp" d="M-6-7C-12-9-13-3-9 1ZM6 7C12 9 13 3 9-1Z" />}
-      <circle className="fr-enamel" r="9" />
-    </>);
-
-/** A lamp of coloured glass: a tulip shade on an iron cap. */
-const Lantern = () => (
-  <>
-    <path className="fr-shade" d="M0-13C4-9 9-11 11-6 14 0 11 9 5 12H-5C-11 9-14 0-11-6-9-11-4-9 0-13Z" />
-    <path className="fr-lead" d="M-5 12C-9 4-8-4-5-9M5 12C9 4 8-4 5-9" /><circle className="fr-light" r="7.4" />
-  </>
-);
+/** Pencilled outlines on a track bed. */
+const Sign = ({ lane, lit }: { lane: DrawnLane; index: number; lit: boolean }) => (lit || !unbuilt(lane) ? null
+  : <><rect className="fr-paper" x={-lane.size / 2 - 1} y="-6.6" width={lane.size + 2} height="13.2" rx="2.5" /><rect className="fr-blank" x={-lane.size / 2} y="-5.6" width={lane.size} height="11.2" rx="3" /></>);
 
 export const france: Theme = {
-  Defs, Ground, Place, Landmark, Way, Space, Lantern,
-  terms: {
-    place: "city", places: "cities",
-    tide: "season", tides: { high: "Summer", falling: "Autumn", low: "Winter", rising: "Spring" },
-    shoal: "hill road", shoals: "hill roads",
-    ending: "The last lamps are being lit",
-  },
+  Defs, Ground, Place, Landmark, Way, Sign,
+  terms: { place: "city", places: "cities", ending: "The last train is in" },
 };

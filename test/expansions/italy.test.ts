@@ -24,7 +24,7 @@ function after(s: GameState, player: string, action: Action): GameState {
   if (!result.ok) throw new Error(result.error);
   return freeze(result.state);
 }
-const NO_CARDS = { coral: 0, amber: 0, kelp: 0, azure: 0, pearl: 0, plum: 0, moon: 0 };
+const NO_CARDS = { coral: 0, amber: 0, kelp: 0, azure: 0, pearl: 0, plum: 0, copper: 0, jet: 0, moon: 0 };
 
 it("has a sound chart", () => expect(chartFaults(italy.chart!)).toEqual([]));
 it.each([2, 3, 4, 5])("can be played by %i", { timeout: 60_000 }, (n) => {
@@ -35,7 +35,7 @@ const ferries = (s: GameState) => (s.twists!.italy as { ferries: Record<string, 
 const waysFor = (s: GameState, lane: string) => (viewFor(s, "p0").legal.light[lane] ?? []).map((o) => [o.cargo, o.cargoCount, o.moonCount, o.with]);
 
 describe("ferries", () => {
-  it("need moonlight or ferry cards for their sea spaces", () => {
+  it("need locomotives or ferry cards for their sea spaces", () => {
     // Napoli to Palermo: 4 long, 2 of them sea, any cargo.
     const s = ready(2, (g) => { g.players[0]!.hand = { ...NO_CARDS, coral: 4, moon: 2 }; });
     expect(waysFor(s, "napoli-palermo")).toEqual([["coral", 2, 2, undefined]]);
@@ -50,7 +50,7 @@ describe("ferries", () => {
     expect(lit.players[0]!.hand.coral).toBe(2);
     expect(lit.players[0]!.lanterns).toBe(s.players[0]!.lanterns - 4);
   });
-  it("with three sea spaces need two cards, or one and a moonlight", () => {
+  it("with three sea spaces need two cards, or one and a locomotive", () => {
     const s = ready(2, (g) => { g.players[0]!.hand = { ...NO_CARDS, amber: 5, moon: 1 }; ferries(g).p0 = 2; });
     expect(waysFor(s, "roma-olbia")).toEqual([["amber", 2, 1, "ferry-1"], ["amber", 2, 0, "ferry-2"]]);
   });
@@ -66,8 +66,10 @@ describe("ferries", () => {
     expect(viewFor(full, "p0").legal.choices).toEqual([]);
     expect(applyAction(full, "p0", { type: "choose", id: "italy/ferry" }).ok).toBe(false);
   });
-  it("have one to three sea spaces and at least one other", () => {
-    for (const lane of italy.chart!.lanes.filter((l) => l.tags?.includes("ferry"))) {
+  it("are all the grey routes and no others, with one to four sea spaces", () => {
+    for (const lane of italy.chart!.lanes) expect(lane.tags?.includes("ferry") ?? false, lane.id).toBe(lane.cargo === null);
+    for (const lane of italy.chart!.lanes.filter((l) => l.cargo === null)) {
+      expect(seaSpaces(lane)).toBeLessThanOrEqual(4);
       expect(seaSpaces(lane)).toBeGreaterThanOrEqual(1);
       expect(seaSpaces(lane)).toBeLessThan(lane.length);
     }
@@ -82,10 +84,10 @@ describe("regions", () => {
   it("count Sardegna twice only when all of it is joined", () => {
     expect(regionsOf(new Set(["sassari", "olbia"]))).toBe(1);
     expect(regionsOf(new Set(["sassari", "olbia", "cagliari"]))).toBe(2);
-    expect(regionsOf(new Set(["torino", "cuneo"]))).toBe(1);
+    expect(regionsOf(new Set(["francia", "torino"]))).toBe(1);
   });
   it("each network scores on its own, and there is no longest path", () => {
-    const north = ["torino-milano", "milano-genova", "genova-parma", "spezia-parma", "spezia-pisa", "bergamo-parma", "bergamo-verona"]; // 5 regions
+    const north = ["torino-milano", "milano-genova", "genova-parma", "spezia-parma", "spezia-pisa", "bergamo-parma", "bergamo-verona"]; // 6 regions
     const south = ["roma-napoli", "pescara-napoli", "salerno-foggia", "napoli-salerno", "salerno-reggio"]; // 5 regions
     const s = ready(2, (g) => {
       for (const lane of [...north, ...south]) { expect(italy.chart!.lanes.some((l) => l.id === lane), lane).toBe(true); g.lit[lane] = "p0"; }
@@ -98,7 +100,22 @@ describe("regions", () => {
   });
 });
 
-it("deals 5 commissions to keep 3, then 4 to keep 1", () => {
+it("lets routes end at a neighbour but not run through it", () => {
+  const s = ready(2, (g) => {
+    g.players[0]!.commissions = ["slovenia>genova"];
+    g.lit["trieste-slovenia"] = "p0";
+    g.phase = "over";
+  });
+  expect(italy.chart!.islands.filter((i) => i.deadEnd).map((i) => i.name)).toEqual(["Francia", "Monaco", "Slovenia"]);
+  expect(viewFor(s, "p0").commissions[0]!.done).toBe(false);
+  expect(regionsOf(new Set(["trieste", "slovenia"]))).toBe(1);
+});
+
+it("gives 45 trains and 56 tickets", () => {
+  expect([createGame(seats(2), 5, VOYAGE).players[0]!.lanterns, italy.chart!.commissions.length]).toEqual([45, 56]);
+});
+
+it("deals 5 tickets to keep 3, then 4 to keep 1", () => {
   const s = createGame(seats(2), 5, VOYAGE);
   expect([viewFor(s, "p0").offer!.commissions.length, viewFor(s, "p0").offer!.min]).toEqual([5, 3]);
   const later = after(ready(2, () => {}), "p0", { type: "commissions" });

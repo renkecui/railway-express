@@ -3,7 +3,7 @@
   color-scheme: dark;
   --deep: #151413; --panel: #211d1a; --raised: #3a3028; --edge: #7c6238; --contour: #6d6354;
   --ink: #17130f; --text: #f1e6cd; --soft: #c9b793; --lamp: #dda94a; --lamp-deep: #b9852f; --land: #cdba93; --land-edge: #17130f; --sand: #b5552f;
-  --coral: #ff8c74; --amber: #f2b632; --kelp: #86c77a; --azure: #76b9ee; --pearl: #f2ead8; --plum: #cf9ede; --moon: #cfdaf0; --open: #b3ab9b;
+  --coral: #ee6553; --amber: #f2cb3a; --kelp: #7dbd6c; --azure: #68aeea; --pearl: #f2ead8; --plum: #ef9dc4; --copper: #ee8f3a; --jet: #1d1a18; --moon: #cfdaf0; --open: #a89f8e;
   --serif: "Bodoni 72", Didot, "Bodoni MT", "Playfair Display", Georgia, serif; --sans: "Gill Sans", "Gill Sans MT", "Avenir Next", "Segoe UI", sans-serif;
 }
 [data-theme="united-kingdom"] :is(h1, h2, .wordmark) { font-weight: 700; letter-spacing: .01em; }
@@ -14,18 +14,17 @@
 [data-theme="united-kingdom"] :is(.btn, .turn, .notice, .lane-note) { border-radius: 0; }
 [data-theme="united-kingdom"] .btn { clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px); }
 [data-theme="united-kingdom"] .btn:focus-visible { outline-offset: -5px; }
-[data-theme="united-kingdom"] .btn:hover:not(:disabled) { background: #54402f; border-color: #dda94a; }
-[data-theme="united-kingdom"] .btn:disabled { color: #a08e72; }
+[data-theme="united-kingdom"] .btn:hover:not(:disabled, [aria-disabled="true"]) { background: #54402f; border-color: #dda94a; }
+[data-theme="united-kingdom"] .btn:is(:disabled, [aria-disabled="true"]) { color: #a08e72; }
 [data-theme="united-kingdom"] .btn-quiet { background: transparent; clip-path: none; }
 [data-theme="united-kingdom"] :is(.btn-primary, .is-yours .turn) { background: linear-gradient(#edc169, #c98f37); border-color: #f4d493; color: #17130f; }
-[data-theme="united-kingdom"] .btn-primary:hover:not(:disabled) { background: #f4cf83; }
-[data-theme="united-kingdom"] .btn-primary:disabled { background: transparent; border-color: var(--edge); color: #a08e72; }
+[data-theme="united-kingdom"] .btn-primary:hover:not(:disabled, [aria-disabled="true"]) { background: #f4cf83; }
+[data-theme="united-kingdom"] .btn-primary:is(:disabled, [aria-disabled="true"]) { background: transparent; border-color: var(--edge); color: #a08e72; }
 [data-theme="united-kingdom"] :is(input:not([type="checkbox"], [type="radio"]), select) { background: #151413; border-color: #9a7d4b; border-radius: 0; }
 [data-theme="united-kingdom"] :is(.seat, details, .scores th, .scores td) { border-color: #4b3f30; }
 [data-theme="united-kingdom"] .modal { border: 2px solid #dda94a; border-radius: 0; box-shadow: inset 0 0 0 4px #17130f, inset 0 0 0 5px #7c6238; background: #211d1a; }
 [data-theme="united-kingdom"] .modal::backdrop { background: #0c0b0ac0; }
 [data-theme="united-kingdom"] .last-turns { background: #97402a; }
-[data-theme="united-kingdom"] .log-tide { color: #e2b773; }
 [data-theme="united-kingdom"] .is-yours .sea::after { border-color: #dda94a; }
 [data-theme="united-kingdom"] :is(.commission, .offer-choice, .payment, .player) { border-radius: 0; }
 [data-theme="united-kingdom"] .commission-value { border-radius: 0; }
@@ -33,9 +32,7 @@
 [data-theme="united-kingdom"] .tag::before { width: 26px; height: 3px; margin-left: -13px; border-radius: 0; top: 7px; }
 [data-theme="united-kingdom"] .hand .is-none { box-shadow: inset 0 0 0 1px #6b573a; border-radius: 0; }
 [data-theme="united-kingdom"] .tag-moon { --cargo: #3a4a6d; }
-[data-theme="united-kingdom"] .market .tag:is(.is-aimed, :focus-visible) { box-shadow: inset 0 0 0 3px #17130f, inset 0 0 0 6px #fff; }
 [data-theme="united-kingdom"] .chip { border-radius: 0; }
-[data-theme="united-kingdom"] .tide-water { fill: #97402a; } [data-theme="united-kingdom"] .tide-line { stroke: #dda94a; } [data-theme="united-kingdom"] .tide-stop { fill: #dda94a; }
 
 [data-theme="united-kingdom"] .uk-sea { fill: #1b1a19; }
 [data-theme="united-kingdom"] .uk-cut { fill: none; stroke: #57504a; stroke-width: .9; }
@@ -60,16 +57,17 @@
 [data-theme="united-kingdom"] .uk-cog { fill: #d6a044; stroke: #17130f; stroke-width: 1.8; stroke-linejoin: round; } [data-theme="united-kingdom"] .uk-cog-face { fill: #2a231c; stroke: #17130f; stroke-width: 1; } [data-theme="united-kingdom"] .uk-bolt { fill: #edc877; }
 [data-theme="united-kingdom"] .uk-sight { fill: #f3dda8; } [data-theme="united-kingdom"] .uk-clock { fill: #97402a; }
 [data-theme="united-kingdom"] .uk-sleepers { fill: none; stroke: #3b2c20; stroke-width: 13; stroke-dasharray: 3 5; }
-[data-theme="united-kingdom"] .uk-bed { fill: none; stroke: #17130f; stroke-width: 7; } [data-theme="united-kingdom"] .uk-rails { fill: none; stroke: #8f8676; stroke-width: 2.4; }
+[data-theme="united-kingdom"] .uk-bed { fill: none; stroke: #17130f; stroke-width: 7; }
 [data-theme="united-kingdom"] .uk-bed.is-lit { stroke: currentColor; stroke-width: 6; }
 [data-theme="united-kingdom"] .uk-chain { fill: none; stroke: #e6d6b2; stroke-width: 5; stroke-dasharray: 1 9; stroke-linecap: round; } [data-theme="united-kingdom"] .uk-chain.is-lit { stroke: currentColor; stroke-width: 6; }
-[data-theme="united-kingdom"] .uk-moon-disc { fill: #cfdaf0; stroke: #17130f; stroke-width: 1.4; } [data-theme="united-kingdom"] .uk-moon { fill: #e6edfb; stroke: #17130f; stroke-width: 1.3; }
-[data-theme="united-kingdom"] .uk-plate { fill: #211d1a; stroke: currentColor; stroke-width: 2.3; } [data-theme="united-kingdom"] .uk-rivets { stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
-[data-theme="united-kingdom"] .lane.is-muted { opacity: .72; }
-[data-theme="united-kingdom"] .lane.is-open .uk-bed { stroke: #ffcf5e; stroke-width: 13; } [data-theme="united-kingdom"] .lane.is-open .uk-rails { stroke: #17130f; stroke-width: 3; }
-[data-theme="united-kingdom"] .lane.is-open .uk-chain { stroke: #ffcf5e; stroke-width: 9; } [data-theme="united-kingdom"] .lane.is-open .uk-plate { fill: #5c2414; stroke-width: 3; }
-[data-theme="united-kingdom"] .uk-ring { fill: none; stroke: #17130f; stroke-width: 2; } [data-theme="united-kingdom"] .uk-lamp { fill: currentColor; stroke: #17130f; stroke-width: 1.8; stroke-linejoin: round; } [data-theme="united-kingdom"] .uk-lens { fill: #fff0c4; stroke: #17130f; stroke-width: 1.4; }
-[data-theme="united-kingdom"] .sandbar { stroke: #97402a; stroke-width: 25; stroke-dasharray: 3 4; stroke-linecap: butt; opacity: .55; } [data-theme="united-kingdom"] .sandbar-grain { stroke: none; }
-[data-theme="united-kingdom"] .tide-high .sandbar { opacity: .4; } [data-theme="united-kingdom"] .tide-low .sandbar { stroke: #17130f; opacity: .8; } [data-theme="united-kingdom"] .tide-low .is-shoal .uk-plate { stroke-dasharray: 3 3; }
 [data-theme="united-kingdom"] .island-name { font: 700 15px var(--serif); fill: #fff6e0; stroke: #17130f; stroke-width: 4.4; }
 [data-theme="united-kingdom"] .route-ring { stroke: #ffcf5e; }
+[data-theme="united-kingdom"] .log-swept { color: #e2b773; }
+[data-theme="united-kingdom"] .market .tag:focus-visible { box-shadow: inset 0 0 0 3px #17130f, inset 0 0 0 6px #fff; }
+[data-theme="united-kingdom"] .tag-jet { --cargo: #14110f; box-shadow: inset 0 0 0 2px #14110f, inset 0 0 0 3px #f2ead8a0; } [data-theme="united-kingdom"] .tag-jet::before { background: #6d6354; }
+[data-theme="united-kingdom"] .market .tag-name { font-size: 10.5px; }
+[data-theme="united-kingdom"] .space { fill: currentColor; stroke: #17130f; stroke-width: 1.6; } [data-theme="united-kingdom"] .train { stroke: #f7ecd2; }
+[data-theme="united-kingdom"] .lane.is-open .space { stroke: #ffd467; stroke-width: 2.6; } [data-theme="united-kingdom"] .lane.is-open .uk-bed { stroke: #5c2414; stroke-width: 13; }
+[data-theme="united-kingdom"] .lane.is-open .uk-chain { stroke: #ffcf5e; stroke-width: 7; } [data-theme="united-kingdom"] .lane.is-muted { opacity: .76; }
+[data-theme="united-kingdom"] .uk-loco { color: #f3eddd; } [data-theme="united-kingdom"] .uk-loco rect { fill: #3a4a6d; stroke: #cfdaf0; stroke-width: 1; }
+[data-theme="united-kingdom"] .market .tag-moon .tag-name { font-size: 9px; letter-spacing: -.02em; }

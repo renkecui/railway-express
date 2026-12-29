@@ -3,7 +3,8 @@
   color-scheme: light;
   --deep: #1f6f6b; --panel: #efe6d3; --raised: #e2d2b2; --edge: #b39a72; --contour: #b39a72;
   --ink: #2a1a16; --text: #33211b; --soft: #69503f; --lamp: #96281b; --lamp-deep: #741c12; --land: #e8d6b0; --land-edge: #96281b; --sand: #e0b070;
-  --coral: #ff8f74; --amber: #f2bb3e; --kelp: #8ccb70; --azure: #7cc0ee; --pearl: #faf0dc; --plum: #d6a0de; --moon: #cfd8ee; --open: #c9bda6;
+  --sea-1: #1f6f6b; --sea-2: #24756f; --sea-3: #2f8680; --sea-4: #37918a;
+  --coral: #e4574a; --amber: #f0c52c; --kelp: #6dbb5c; --azure: #5fabe8; --pearl: #fdf8ec; --plum: #f19cc6; --copper: #f08a36; --jet: #221b1a; --moon: #cfd8ee; --open: #c9bda6;
   --serif: "Optima", "Candara", "Gill Sans", "Palatino Linotype", Georgia, serif;
 }
 [data-theme="italy"] body { background: var(--panel); }
@@ -14,12 +15,12 @@
 [data-theme="italy"] :is(h1, h2, .wordmark) { letter-spacing: .02em; }
 [data-theme="italy"] :is(.btn, .turn, .payment, .offer-choice, .commission, .player, .lane-note) { border-radius: 1px; }
 [data-theme="italy"] .btn { background: #f8f1e2; }
-[data-theme="italy"] .btn:hover:not(:disabled) { background: #e2d2b2; border-color: #96281b; }
-[data-theme="italy"] .btn:disabled { color: #7a6656; background: transparent; }
+[data-theme="italy"] .btn:hover:not(:disabled, [aria-disabled="true"]) { background: #e2d2b2; border-color: #96281b; }
+[data-theme="italy"] .btn:is(:disabled, [aria-disabled="true"]) { color: #7a6656; background: transparent; }
 [data-theme="italy"] .btn-quiet { background: transparent; }
 [data-theme="italy"] :is(.btn-primary, .is-yours .turn) { background: #96281b; border-color: #96281b; color: #fff3df; }
-[data-theme="italy"] .btn-primary:hover:not(:disabled) { background: #ad3424; border-color: #ad3424; }
-[data-theme="italy"] .btn-primary:disabled { background: transparent; border-color: var(--edge); color: #7a6656; }
+[data-theme="italy"] .btn-primary:hover:not(:disabled, [aria-disabled="true"]) { background: #ad3424; border-color: #ad3424; }
+[data-theme="italy"] .btn-primary:is(:disabled, [aria-disabled="true"]) { background: transparent; border-color: var(--edge); color: #7a6656; }
 [data-theme="italy"] .is-yours .sea::after { border-color: #96281b; }
 [data-theme="italy"] :is(input:not([type="checkbox"], [type="radio"]), select) { background: #fbf6ea; border-color: #8d7350; border-radius: 1px; }
 [data-theme="italy"] .form-error { color: #8a1d12; }
@@ -27,7 +28,6 @@
 [data-theme="italy"] .modal { border: 4px double #96281b; border-radius: 2px; }
 [data-theme="italy"] .modal::backdrop { background: #123f3dc0; }
 [data-theme="italy"] .last-turns { background: #96281b; }
-[data-theme="italy"] .log-tide { color: #1b625e; }
 [data-theme="italy"] :is(.lane-note, .notice) { background: #2a1a16; color: #f6ecd8; }
 [data-theme="italy"] .notice.is-error { background: #ffd0c2; color: #5a130b; }
 [data-theme="italy"] .commission-value { color: #fbf3e2; border-radius: 0; }
@@ -38,7 +38,6 @@
 [data-theme="italy"] .tag-moon { --cargo: #2f4a72; }
 [data-theme="italy"] .chip { border-radius: 0; box-shadow: inset 0 0 0 1px #2a1a1655; }
 [data-theme="italy"] .market .tag:is(.is-aimed, :focus-visible) { box-shadow: inset 0 0 0 3px #2a1a16, inset 0 0 0 6px #fff; }
-[data-theme="italy"] .tide-water { fill: #7dbab0; } [data-theme="italy"] .tide-line { stroke: #1f6f6b; } [data-theme="italy"] .tide-stop { fill: #1f6f6b; } [data-theme="italy"] .tide-now { fill: #f2bb3e; }
 
 [data-theme="italy"] .it-sea { fill: #24756f; }
 [data-theme="italy"] .it-wave-0 { fill: #2f8680; } [data-theme="italy"] .it-wave-1 { fill: #2a7d78; } [data-theme="italy"] .it-wave-2 { fill: #37918a; }
@@ -64,14 +63,11 @@
 [data-theme="italy"] .it-way { fill: none; stroke: #2a1a16; stroke-width: 7; opacity: .82; } [data-theme="italy"] .it-way-in { fill: none; stroke: #f4ead2; stroke-width: 4; stroke-dasharray: 4 1.6; }
 [data-theme="italy"] .it-way.is-ferry { stroke: #f4ead2; stroke-width: 2.6; stroke-dasharray: 7 6; opacity: 1; } [data-theme="italy"] .it-way-in.is-ferry { stroke: none; }
 [data-theme="italy"] .it-way.is-lit { stroke: #2a1a16; stroke-width: 8; stroke-dasharray: none; opacity: 1; }
-[data-theme="italy"] .it-swell { fill: #d7efe8; stroke: #143f3d; stroke-width: 1.4; } [data-theme="italy"] .it-crest { fill: #d7efe8; stroke: #143f3d; stroke-width: 1.4; stroke-linejoin: round; }
-[data-theme="italy"] .it-space { fill: #2a1a16; stroke: currentColor; stroke-width: 2.3; }
-[data-theme="italy"] .lane.is-open .it-way { stroke: #96281b; stroke-width: 12; stroke-dasharray: none; opacity: 1; } [data-theme="italy"] .lane.is-open .it-way-in { stroke: #ffe39a; stroke-width: 5; }
-[data-theme="italy"] .lane.is-open .it-space { fill: #5e130a; stroke-width: 3; }
-[data-theme="italy"] .lane.is-muted { opacity: .66; }
-[data-theme="italy"] .it-lamp { fill: currentColor; stroke: #2a1a16; stroke-width: 1.8; stroke-linejoin: round; } [data-theme="italy"] .it-flame { fill: #fff2cc; stroke: #2a1a16; stroke-width: 1; }
-[data-theme="italy"] .sandbar { stroke: #8cc7ba; opacity: .45; } [data-theme="italy"] .grains { stroke: #1b4f4d; }
-[data-theme="italy"] .tide-low .is-shoal .it-space { stroke-dasharray: 3 3; }
+[data-theme="italy"] .lane.is-open .it-way { stroke: #96281b; stroke-width: 7; stroke-dasharray: none; opacity: 1; } [data-theme="italy"] .lane.is-open .it-way-in { stroke: #ffe39a; stroke-width: 5; }
+[data-theme="italy"] .lane.is-muted { opacity: .78; }
 [data-theme="italy"] .island-name { fill: #2a1a16; stroke: #fbf5e6; stroke-width: 4.2; }
 [data-theme="italy"] .route-line { stroke: #2a1a16; } [data-theme="italy"] .route-ring { stroke: #96281b; } [data-theme="italy"] .route-lane { stroke: #fff; opacity: .6; }
-[data-theme="italy"] .market .tag-name { font-size: 10.5px; letter-spacing: -.01em; }
+[data-theme="italy"] .market .tag { padding-inline: 0; } [data-theme="italy"] .market .tag-name { font-size: 10.5px; letter-spacing: -.01em; } [data-theme="italy"] .market .tag-moon .tag-name, [data-theme="italy"] .hand .tag-moon .tag-name { font-size: 9.4px; letter-spacing: -.03em; }
+[data-theme="italy"] .log-swept { color: #1b625e; } [data-theme="italy"] .tag-jet { --cargo: #3a302d; }
+[data-theme="italy"] .space { fill: currentColor; stroke: #2a1a16; stroke-width: 1.5; } [data-theme="italy"] .lane.is-open .space { stroke: #96281b; stroke-width: 2.4; } [data-theme="italy"] .train { stroke: #fbf3e0; }
+[data-theme="italy"] .it-swell { fill: #1f6f6b; stroke: #0f3f3d; stroke-width: .8; } [data-theme="italy"] .it-crest { fill: #f8f1df; }

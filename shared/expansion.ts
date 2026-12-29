@@ -17,10 +17,14 @@ export interface Tuning {
   twinSeats: number;
   /** A face-up moon counts as an ordinary card: it may be the first or second of two draws. */
   moonPlain: boolean;
+  /** Three face-up moons replace all five cards. */
+  moonSweep: boolean;
+  /** Moons in the deck. */
+  moonCards: number;
 }
 export const STANDARD: Tuning = {
   lanterns: 45, startingCards: 4, setupOffer: 3, setupKeep: 2, playOffer: 3, playKeep: 1, endLanterns: 2, pathPoints: 10,
-  twinSeats: 4, moonPlain: false,
+  twinSeats: 4, moonPlain: false, moonSweep: true, moonCards: 14,
 };
 export { LANE_POINTS } from "./chart.ts";
 
@@ -36,6 +40,8 @@ export interface Table<D = unknown> {
   /** Whose turn it is. */
   readonly current: PlayerState;
   readonly round: number;
+  /** The deck has run out and been shuffled again. */
+  readonly reshuffled: boolean;
   /** The commission pile; the start is the top. Take with splice, return with push. */
   readonly pile: string[];
   /** lane id -> owner. May be changed, for example to take over or free a lane. */

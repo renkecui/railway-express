@@ -10,10 +10,10 @@
 [data-theme="team-asia"] :is(.side, .shore-panel) { border-width: 0 0 0 5px; border-style: solid; border-image: repeating-linear-gradient(180deg, #9c2f2a 0 14px, #f2b03d 14px 20px, #f6e8cc 20px 24px, #3b4f93 24px 38px) 5; }
 [data-theme="team-asia"] .shore-panel { border-width: 0 5px 0 0; }
 [data-theme="team-asia"] :is(.btn, .turn, .commission, .payment, .offer-choice, .player, select, input:not([type="checkbox"], [type="radio"])) { border-radius: 0; }
-[data-theme="team-asia"] .btn:hover:not(:disabled) { background: #3a4a80; border-color: #8c98cf; }
-[data-theme="team-asia"] .btn:disabled { color: #a9a6ae; }
-[data-theme="team-asia"] .btn-primary:hover:not(:disabled) { background: #ffc864; border-color: #ffc864; }
-[data-theme="team-asia"] .btn-quiet:hover:not(:disabled) { background: var(--raised); }
+[data-theme="team-asia"] .btn:hover:not(:disabled, [aria-disabled="true"]) { background: #3a4a80; border-color: #8c98cf; }
+[data-theme="team-asia"] .btn:is(:disabled, [aria-disabled="true"]) { color: #a9a6ae; }
+[data-theme="team-asia"] .btn-primary:hover:not(:disabled, [aria-disabled="true"]) { background: #ffc864; border-color: #ffc864; }
+[data-theme="team-asia"] .btn-quiet:hover:not(:disabled, [aria-disabled="true"]) { background: var(--raised); }
 [data-theme="team-asia"] :is(input:not([type="checkbox"], [type="radio"]), select) { border-color: #6d7ab4; }
 [data-theme="team-asia"] :is(.seat, details, .scores th, .scores td) { border-color: #3b487c; }
 [data-theme="team-asia"] .modal { border: 2px solid var(--lamp); border-radius: 0; box-shadow: 0 0 0 5px #9c2f2a; }

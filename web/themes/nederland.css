@@ -3,11 +3,11 @@
 
 /* Controls */
 [data-theme="nederland"] .btn { border-radius: 3px; background: #fff; }
-[data-theme="nederland"] .btn:hover:not(:disabled) { background: #e1ebf6; border-color: var(--lamp); }
-[data-theme="nederland"] .btn:disabled { color: #64769b; background: transparent; }
-[data-theme="nederland"] .btn-primary, [data-theme="nederland"] .btn-primary:hover:not(:disabled), [data-theme="nederland"] .is-yours .turn, [data-theme="nederland"] .is-done .commission-value { background: var(--lamp); border-color: var(--lamp); color: #fff; }
-[data-theme="nederland"] .btn-primary:hover:not(:disabled) { background: var(--lamp-deep); border-color: var(--lamp-deep); }
-[data-theme="nederland"] .btn-primary:disabled, [data-theme="nederland"] .btn-primary:disabled:hover { background: transparent; border-color: var(--edge); color: #64769b; }
+[data-theme="nederland"] .btn:hover:not(:disabled, [aria-disabled="true"]) { background: #e1ebf6; border-color: var(--lamp); }
+[data-theme="nederland"] .btn:is(:disabled, [aria-disabled="true"]) { color: #64769b; background: transparent; }
+[data-theme="nederland"] .btn-primary, [data-theme="nederland"] .btn-primary:hover:not(:disabled, [aria-disabled="true"]), [data-theme="nederland"] .is-yours .turn, [data-theme="nederland"] .is-done .commission-value { background: var(--lamp); border-color: var(--lamp); color: #fff; }
+[data-theme="nederland"] .btn-primary:hover:not(:disabled, [aria-disabled="true"]) { background: var(--lamp-deep); border-color: var(--lamp-deep); }
+[data-theme="nederland"] .btn-primary:is(:disabled, [aria-disabled="true"]), [data-theme="nederland"] .btn-primary:is(:disabled, [aria-disabled="true"]):hover { background: transparent; border-color: var(--edge); color: #64769b; }
 [data-theme="nederland"] .btn-quiet { background: transparent; border-color: transparent; }
 [data-theme="nederland"] input:not([type="checkbox"], [type="radio"]), [data-theme="nederland"] select { background: #fff; border-color: #4f70aa; color: var(--text); }
 [data-theme="nederland"] .form-error { color: #a82c10; }

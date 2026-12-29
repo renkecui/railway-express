@@ -10,11 +10,11 @@
 [data-theme="legendary-asia"] .tray { border-top: 1px solid #a98a4e; box-shadow: inset 0 4px 0 #1f3330, inset 0 5px 0 #a98a4e80; }
 [data-theme="legendary-asia"] .shore-panel { border-right: 1px solid #a98a4e; }
 [data-theme="legendary-asia"] :is(.btn, .turn, .payment, .offer-choice, .commission) { border-radius: 3px; }
-[data-theme="legendary-asia"] .btn:hover:not(:disabled) { background: #3b5d55; border-color: #83a698; }
-[data-theme="legendary-asia"] .btn:disabled { color: #9db0a5; }
+[data-theme="legendary-asia"] .btn:hover:not(:disabled, [aria-disabled="true"]) { background: #3b5d55; border-color: #83a698; }
+[data-theme="legendary-asia"] .btn:is(:disabled, [aria-disabled="true"]) { color: #9db0a5; }
 [data-theme="legendary-asia"] :is(.btn-primary, .is-yours .turn) { background: #b83a28; border-color: #b83a28; color: #fff6e6; }
-[data-theme="legendary-asia"] .btn-primary:hover:not(:disabled) { background: #cf4a35; border-color: #cf4a35; }
-[data-theme="legendary-asia"] .btn-primary:disabled { background: transparent; border-color: var(--edge); color: #9db0a5; }
+[data-theme="legendary-asia"] .btn-primary:hover:not(:disabled, [aria-disabled="true"]) { background: #cf4a35; border-color: #cf4a35; }
+[data-theme="legendary-asia"] .btn-primary:is(:disabled, [aria-disabled="true"]) { background: transparent; border-color: var(--edge); color: #9db0a5; }
 [data-theme="legendary-asia"] .is-yours .sea::after { border-color: #b83a28; }
 [data-theme="legendary-asia"] :is(input:not([type="checkbox"], [type="radio"]), select) { background: #172825; border-color: #6d9185; }
 [data-theme="legendary-asia"] :is(.seat, details, .scores th, .scores td) { border-color: #3b5a52; }

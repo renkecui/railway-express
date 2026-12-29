@@ -3,11 +3,11 @@
 
 /* Controls */
 [data-theme="heart-of-africa"] .btn { border-radius: 2px; }
-[data-theme="heart-of-africa"] .btn:hover:not(:disabled) { background: #613b25; border-color: var(--lamp); }
-[data-theme="heart-of-africa"] .btn:disabled { color: #b3966f; background: transparent; }
-[data-theme="heart-of-africa"] .btn-primary, [data-theme="heart-of-africa"] .btn-primary:hover:not(:disabled), [data-theme="heart-of-africa"] .is-yours .turn, [data-theme="heart-of-africa"] .is-done .commission-value { background: var(--lamp); border-color: var(--lamp); color: #24140c; }
-[data-theme="heart-of-africa"] .btn-primary:hover:not(:disabled) { background: var(--lamp-deep); border-color: var(--lamp-deep); }
-[data-theme="heart-of-africa"] .btn-primary:disabled, [data-theme="heart-of-africa"] .btn-primary:disabled:hover { background: transparent; border-color: var(--edge); color: #b3966f; }
+[data-theme="heart-of-africa"] .btn:hover:not(:disabled, [aria-disabled="true"]) { background: #613b25; border-color: var(--lamp); }
+[data-theme="heart-of-africa"] .btn:is(:disabled, [aria-disabled="true"]) { color: #b3966f; background: transparent; }
+[data-theme="heart-of-africa"] .btn-primary, [data-theme="heart-of-africa"] .btn-primary:hover:not(:disabled, [aria-disabled="true"]), [data-theme="heart-of-africa"] .is-yours .turn, [data-theme="heart-of-africa"] .is-done .commission-value { background: var(--lamp); border-color: var(--lamp); color: #24140c; }
+[data-theme="heart-of-africa"] .btn-primary:hover:not(:disabled, [aria-disabled="true"]) { background: var(--lamp-deep); border-color: var(--lamp-deep); }
+[data-theme="heart-of-africa"] .btn-primary:is(:disabled, [aria-disabled="true"]), [data-theme="heart-of-africa"] .btn-primary:is(:disabled, [aria-disabled="true"]):hover { background: transparent; border-color: var(--edge); color: #b3966f; }
 [data-theme="heart-of-africa"] .btn-quiet { background: transparent; border-color: transparent; }
 [data-theme="heart-of-africa"] input:not([type="checkbox"], [type="radio"]), [data-theme="heart-of-africa"] select { background: #1b0f0a; border-color: #9b6c42; color: var(--text); }
 [data-theme="heart-of-africa"] .form-error { color: #ffb59b; }

@@ -3,11 +3,11 @@
 
 /* Controls */
 [data-theme="switzerland"] .btn { border-radius: 0; background: #fff; }
-[data-theme="switzerland"] .btn:hover:not(:disabled) { background: #e3edf0; border-color: var(--lamp); }
-[data-theme="switzerland"] .btn:disabled { color: #6f7c84; background: transparent; }
-[data-theme="switzerland"] .btn-primary, [data-theme="switzerland"] .btn-primary:hover:not(:disabled), [data-theme="switzerland"] .is-yours .turn, [data-theme="switzerland"] .is-done .commission-value { background: var(--lamp); border-color: var(--lamp); color: #fff; }
-[data-theme="switzerland"] .btn-primary:hover:not(:disabled) { background: var(--lamp-deep); border-color: var(--lamp-deep); }
-[data-theme="switzerland"] .btn-primary:disabled, [data-theme="switzerland"] .btn-primary:disabled:hover { background: transparent; border-color: var(--edge); color: #6f7c84; }
+[data-theme="switzerland"] .btn:hover:not(:disabled, [aria-disabled="true"]) { background: #e3edf0; border-color: var(--lamp); }
+[data-theme="switzerland"] .btn:is(:disabled, [aria-disabled="true"]) { color: #6f7c84; background: transparent; }
+[data-theme="switzerland"] .btn-primary, [data-theme="switzerland"] .btn-primary:hover:not(:disabled, [aria-disabled="true"]), [data-theme="switzerland"] .is-yours .turn, [data-theme="switzerland"] .is-done .commission-value { background: var(--lamp); border-color: var(--lamp); color: #fff; }
+[data-theme="switzerland"] .btn-primary:hover:not(:disabled, [aria-disabled="true"]) { background: var(--lamp-deep); border-color: var(--lamp-deep); }
+[data-theme="switzerland"] .btn-primary:is(:disabled, [aria-disabled="true"]), [data-theme="switzerland"] .btn-primary:is(:disabled, [aria-disabled="true"]):hover { background: transparent; border-color: var(--edge); color: #6f7c84; }
 [data-theme="switzerland"] .btn-quiet { background: transparent; border-color: transparent; }
 [data-theme="switzerland"] input:not([type="checkbox"], [type="radio"]), [data-theme="switzerland"] select { background: #fff; border-color: #5d7280; color: var(--text); }
 [data-theme="switzerland"] .form-error { color: #a51620; }

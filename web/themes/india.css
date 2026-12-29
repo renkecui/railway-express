@@ -12,12 +12,12 @@
 [data-theme="india"] .shore-panel { border-right: 9px solid; border-image: repeating-linear-gradient(180deg, #a32e22 0 9px, #f9c338 9px 12px, #26407c 12px 21px, #f9c338 21px 24px) 9; }
 [data-theme="india"] :is(.btn, .turn) { border-radius: 14px 4px; }
 [data-theme="india"] .btn { background: #fff8e8; }
-[data-theme="india"] .btn:hover:not(:disabled) { background: #f6dfae; border-color: #a32e22; }
-[data-theme="india"] .btn:disabled { color: #7a6560; background: transparent; }
+[data-theme="india"] .btn:hover:not(:disabled, [aria-disabled="true"]) { background: #f6dfae; border-color: #a32e22; }
+[data-theme="india"] .btn:is(:disabled, [aria-disabled="true"]) { color: #7a6560; background: transparent; }
 [data-theme="india"] .btn-quiet { background: transparent; }
 [data-theme="india"] :is(.btn-primary, .is-yours .turn) { background: #a32e22; border-color: #a32e22; color: #fff6df; }
-[data-theme="india"] .btn-primary:hover:not(:disabled) { background: #bd3c2d; border-color: #bd3c2d; }
-[data-theme="india"] .btn-primary:disabled { background: transparent; border-color: var(--edge); color: #7a6560; }
+[data-theme="india"] .btn-primary:hover:not(:disabled, [aria-disabled="true"]) { background: #bd3c2d; border-color: #bd3c2d; }
+[data-theme="india"] .btn-primary:is(:disabled, [aria-disabled="true"]) { background: transparent; border-color: var(--edge); color: #7a6560; }
 [data-theme="india"] .is-yours .sea::after { border-color: #f9c338; }
 [data-theme="india"] :is(input:not([type="checkbox"], [type="radio"]), select) { background: #fffaf0; border-color: #96703a; }
 [data-theme="india"] .form-error { color: #8e1f14; }

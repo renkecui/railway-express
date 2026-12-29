@@ -24,7 +24,6 @@ These pairs are withheld, but each works without the other:
 - [ ] The last-move note hides a city on Team Asia, France, Japan, Iberia, South Korea and Italy at 1280x800.
 - [ ] Three route spaces select a neighbouring route: Hoorn to Lelystad, Olsztyn to Warszawa and Roma to Napoli.
 - [ ] Browser test for "Play again" on a different map after a finished game.
-- [ ] The limit on new tables hardly works on the live site: 62 requests from one visitor in about half a minute all got a table, although the limit is 10 a minute. The old site did the same. Cloudflare's rate limit is only approximate, so a strict limit needs its own count, for example in a Durable Object. Nothing can be charged, but someone could use up the free daily allowance.
 - [ ] A lobby saved with a map that was withheld later starts on the home map, but can show it in the withheld map's colours: `savedVoyage` returns the old choice once a game has started.
 
 ## Later

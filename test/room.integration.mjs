@@ -1,7 +1,7 @@
 // End-to-end test of the room server over real HTTP and WebSockets.
 // Usage: node test/room.integration.mjs [baseUrl] [--rate-limit] [--expansions]
 // --expansions runs only the checks about expansions.
-// --rate-limit also uses up the room-creation limit, so the next run has to wait a minute.
+// --rate-limit runs only the check of the limit on new tables, which takes a minute. On the live site, open no table in the minute before.
 import assert from "node:assert/strict";
 import { get } from "node:http";
 import { get as getSecure } from "node:https";
@@ -188,6 +188,7 @@ function checkLeaks() {
 
 async function test(name, run) {
   if (args.includes("--expansions") && !/expansion|any frame/.test(name)) return;
+  if (args.includes("--rate-limit") && !/strictly limited/.test(name)) return;
   const start = Date.now();
   await run();
   console.log(`ok  ${name} (${((Date.now() - start) / 1000).toFixed(1)}s)`);
@@ -408,12 +409,26 @@ await test("no tokens, hashes or other players' secrets in any frame", async () 
 });
 
 if (args.includes("--rate-limit")) {
-  await test("room creation is rate limited", async () => {
-    let status = 201;
-    for (let i = 0; i < 40 && status === 201; i++) {
-      status = (await fetch(new URL("/api/rooms", base), { method: "POST" })).status;
+  await test("new tables are strictly limited", async () => {
+    // Cloudflare notes a visitor's address itself and refuses requests that claim one, so only a local server can be told.
+    const local = base.hostname === "localhost";
+    const open = async (address) => {
+      const headers = local ? { "CF-Connecting-IP": address } : {};
+      return (await fetch(new URL("/api/rooms", base), { method: "POST", headers })).status;
+    };
+    const network = `2001:db8:${(Date.now() % 65536).toString(16)}:${process.pid.toString(16).slice(-4)}`;
+    const burst = await Promise.all(Array.from({ length: 30 }, () => open(`${network}::1`)));
+    const last = Date.now();
+    assert.equal(burst.filter((status) => status === 201).length, 10);
+    assert.equal(burst.filter((status) => status === 429).length, 20);
+    if (local) {
+      assert.equal(await open(`${network}:1:2:3:4`), 429, "another address of the same network");
+      assert.equal(await open(`198.51.100.${process.pid % 256}`), 201, "another visitor");
     }
-    assert.equal(status, 429);
+    await sleep(30_000); // Long enough for the object to lose its memory.
+    assert.equal(await open(`${network}::1`), 429, "still counted half a minute later");
+    await sleep(last + 61_000 - Date.now());
+    assert.equal(await open(`${network}::1`), 201, "allowed again after a minute");
   });
 }
 

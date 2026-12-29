@@ -9,6 +9,10 @@
 - A pull request is merged only after the "PR manager" session has approved it, and that session does the squash merge. Do not merge your own, whatever its size. When it asks for fixes, push them to the same branch and reply to it.
 - Merging does not deploy. `npm run deploy` needs the owner's explicit yes.
 
+## Cost
+
+- This project must stay 100% free: use nothing that needs a paid plan.
+
 ## Heavy work
 
 - Always use multiple agents for heavy work: large features, wide investigations, thorough reviews, or anything with several independent parts. The owner has asked for this, so do not ask again. Do small tasks directly.

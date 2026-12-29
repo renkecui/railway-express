@@ -1,5 +1,6 @@
-import { ADDON_LISTINGS, HOME, listing, MAP_LISTINGS, seatsFor, type Listing } from "../shared/catalogue.ts";
+import { ADDON_LISTINGS, HOME, listing, seatsFor, type Listing } from "../shared/catalogue.ts";
 import type { Voyage } from "../shared/types.ts";
+import { clash, OFFERED_ADDONS, OFFERED_MAPS } from "../shared/withheld.ts";
 
 const seatsText = ({ min, max }: { min: number; max: number }) => (min === max ? `${min} players` : `${min} to ${max} players`);
 
@@ -12,14 +13,16 @@ export function VoyagePicker({ voyage, hosting, live, onChange }: {
   const toggle = (addon: Listing) => onChange({
     ...voyage, addons: voyage.addons.includes(addon.id) ? voyage.addons.filter((id) => id !== addon.id) : [...voyage.addons, addon.id],
   });
+  /** Add-ons that do not work on the new map are dropped. */
+  const pick = (chart: string) => onChange({ chart, addons: voyage.addons.filter((id) => !clash(chart, id)) });
   return (
     <section className="voyage" aria-labelledby="voyage-title">
       <h2 id="voyage-title">Map</h2>
       {hosting
         ? (
-          <select aria-labelledby="voyage-title" value={voyage.chart} disabled={!live} onChange={(e) => onChange({ ...voyage, chart: e.target.value })}>
+          <select aria-labelledby="voyage-title" value={voyage.chart} disabled={!live} onChange={(e) => pick(e.target.value)}>
             <option value={HOME}>North America: the original map</option>
-            {MAP_LISTINGS.map((c) => <option key={c.id} value={c.id}>{c.inspiredBy} ({seatsText(c.players)})</option>)}
+            {OFFERED_MAPS.map((c) => <option key={c.id} value={c.id}>{c.inspiredBy} ({seatsText(c.players)})</option>)}
           </select>
         )
         : <p><strong>{own?.inspiredBy ?? "North America: the original map"}</strong></p>}
@@ -28,7 +31,7 @@ export function VoyagePicker({ voyage, hosting, live, onChange }: {
         ? (
           <details>
             <summary>Add-ons{addons.length > 0 && `: ${addons.map((a) => a.inspiredBy).join(", ")}`}</summary>
-            {ADDON_LISTINGS.map((a) => (
+            {OFFERED_ADDONS.filter((a) => !clash(voyage.chart, a.id)).map((a) => (
               <label key={a.id} className="addon">
                 <input type="checkbox" checked={voyage.addons.includes(a.id)} disabled={!live} onChange={() => toggle(a)} />
                 <span><strong>{a.inspiredBy}</strong> <span className="hint">{a.blurb}</span></span>

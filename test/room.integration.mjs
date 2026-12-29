@@ -378,6 +378,9 @@ await test("the host picks expansions, and the game is played to the end", async
   const voyage = { chart: "india", addons: ["storehouses", "grand-ledger"] };
   assert.match(await guest.refusal("guest picks", { t: "voyage", voyage }), /host/);
   assert.match(await host.refusal("no such chart", { t: "voyage", voyage: { chart: "atlantis", addons: [] } }), /no such/);
+  for (const withheld of [{ chart: "pennsylvania", addons: [] }, { chart: "", addons: ["storm-dice"] }, { chart: "iberia", addons: ["storehouses"] }]) {
+    assert.match(await host.refusal("withheld for now", { t: "voyage", voyage: withheld }), /no such/);
+  }
   assert.match(await host.refusal("no voyage", { t: "voyage" }), /no such/);
   host.send({ t: "voyage", voyage: { chart: "team-asia", addons: [] } });
   await guest.until("a four-player chart", (c) => c.room.voyage.chart === "team-asia");

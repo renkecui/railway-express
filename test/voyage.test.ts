@@ -3,15 +3,28 @@ import { applyAction, createGame, viewFor, waitingOn, type GameState } from "../
 import { ADDON_LISTINGS, listing, MAP_LISTINGS, seatsFor } from "../shared/catalogue.ts";
 import { ADDONS, CHARTS, checkVoyage } from "../shared/expansions/index.ts";
 import { definitionOf, download, themeOf } from "../web/expansions.ts";
+import { CLASHES, OFFERED_ADDONS, WITHHELD } from "../shared/withheld.ts";
 import { autoplay } from "../worker/autoplay.ts";
 
 const seats = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `p${i}`, name: `P${i}` }));
 
 describe("checkVoyage", () => {
-  it("accepts what exists, without repeats", () => {
-    const [a, b] = ADDONS;
+  it("accepts what is on offer, without repeats", () => {
+    const [a, b] = OFFERED_ADDONS.map((l) => l.id) as [string, string];
     expect(checkVoyage({ chart: "", addons: [] })).toEqual({ chart: "", addons: [] });
-    expect(checkVoyage({ chart: CHARTS[0]!.id, addons: [b!.id, a!.id, a!.id] })).toEqual({ chart: CHARTS[0]!.id, addons: [a!.id, b!.id] });
+    expect(checkVoyage({ chart: "india", addons: [b, a, a] })).toEqual({ chart: "india", addons: [a, b] });
+  });
+  it("accepts every map with every add-on, except what is withheld", () => {
+    for (const chart of ["", ...CHARTS.map((e) => e.id)]) {
+      expect(checkVoyage({ chart, addons: [] }) !== null, chart).toBe(!(chart in WITHHELD));
+      for (const { id } of ADDONS) {
+        const allowed = !(chart in WITHHELD) && !(id in WITHHELD) && !CLASHES.some((c) => c.chart === chart && c.addon === id);
+        expect(checkVoyage({ chart, addons: [id] }) !== null, `${chart} with ${id}`).toBe(allowed);
+      }
+    }
+  });
+  it("names only things that exist", () => {
+    for (const id of [...Object.keys(WITHHELD), ...CLASHES.flatMap((c) => [c.chart, c.addon])]) expect(listing(id).id).toBe(id);
   });
   it("refuses anything else", () => {
     for (const bad of [undefined, null, 3, "india", [], {}, { chart: "nowhere", addons: [] }, { chart: "__proto__", addons: [] }, { chart: "" }, { chart: "", addons: "x" }, { chart: "", addons: ["india"] }, { chart: "", addons: Array(99).fill(ADDONS[0]!.id) }]) {

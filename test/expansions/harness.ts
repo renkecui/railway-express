@@ -28,6 +28,18 @@ export function freeze<T>(value: T): T {
 
 export const seats = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `p${i}`, name: `Bot ${i}` }));
 
+/** Nobody but those the game waits for may choose anything, even with a hand-written message that names a real choice. */
+function refusesOutOfTurn(s: GameState): void {
+  const waiting = waitingOn(s);
+  const ids = s.players.flatMap((p) => viewFor(s, p.id).legal.choices.map((c) => c.id));
+  const known = [...ids, ...Object.keys(s.twists).flatMap((id) => ["deck", "scout", "roll", "place", "gulper 1", "savanna", "draw-1", "tickets-1"].map((c) => `${id}/${c}`))];
+  for (const p of s.players) {
+    if (waiting.includes(p.id)) continue;
+    expect(viewFor(s, p.id).legal.choices).toEqual([]);
+    for (const id of known) expect(applyAction(s, p.id, { type: "choose", id }).ok, `${p.id} choosing ${id} out of turn`).toBe(false);
+  }
+}
+
 /** Plays a whole game. wild: legal moves at random, with the bot's answer checked at every step. */
 export function play(voyage: Voyage, n: number, seed: number, wild = false, watch?: (s: GameState) => void): GameState {
   let s = freeze(createGame(seats(n), seed, voyage)); // frozen: any change made in place throws
@@ -36,6 +48,7 @@ export function play(voyage: Voyage, n: number, seed: number, wild = false, watc
   for (let moves = 0; waitingOn(s).length > 0; moves++) {
     if (moves > 3000) throw new Error(`Game never ends: ${JSON.stringify(voyage)}, ${n} players, seed ${seed}`);
     const player = waitingOn(s)[0]!;
+    if (moves % 5 === 0) refusesOutOfTurn(s);
     const view = freeze(viewFor(s, player));
     const options = legalActions(view);
     if (options.length === 0 && !view.offer) throw new Error(`Nothing to do for ${player}`);

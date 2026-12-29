@@ -36,6 +36,17 @@ describe("heart of africa", () => {
     for (const seed of [1, 2]) for (const wild of [false, true]) play(voyage, n, seed, wild);
   });
 
+  it("lets nobody draw terrain cards out of turn, or before the first tickets are chosen", () => {
+    const deck = { type: "choose", id: "heart-of-africa/deck" } as const;
+    const s = table({}, "savanna", 1, 1);
+    expect(applyAction(s, "p1", deck).ok).toBe(false);
+    expect(applyAction(s, "p0", deck).ok).toBe(true);
+    const start = createGame(seats(2), 3, voyage);
+    const first = applyAction(start, "p0", { type: "keep", commissions: start.players[0]!.offer! });
+    if (!first.ok) throw new Error(first.error);
+    expect(applyAction(first.state, "p0", deck).ok).toBe(false);
+  });
+
   it("doubles a short lane for 1 terrain card", () => {
     const s = act(table({ amber: short.length }, "savanna", 2, 2), { type: "light", lane: short.id, cargo: "amber", with: "terrain" });
     expect(s.players[0]!.lanePoints).toBe(2 * LANE_POINTS[short.length]!);

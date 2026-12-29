@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { ADDON_LISTINGS, listing, MAP_LISTINGS } from "../shared/catalogue.ts";
+import { OFFERED_ADDONS, OFFERED_MAPS, WITHHELD } from "../shared/withheld.ts";
 import { host, keepCommissions, takeSeat } from "./table.ts";
 
 // These run against the production build, where every expansion is a file of its own.
@@ -67,13 +68,28 @@ test("rules opened in the lobby bring only the expansions chosen", async ({ page
   await host(page, "Ada");
   await pick(page, "italy");
   await page.getByText("Add-ons", { exact: true }).click();
-  await page.getByRole("checkbox", { name: /^Alvin & Dexter/ }).click();
-  await expect(page.getByText("Add-ons: Alvin & Dexter")).toBeVisible();
+  await page.getByRole("checkbox", { name: /^Europa 1912/ }).click();
+  await expect(page.getByText("Add-ons: Europa 1912")).toBeVisible();
   expect([...asked]).toEqual([]);
   await page.getByRole("button", { name: "Rules" }).click();
   await expect(page.getByRole("dialog").getByRole("heading", { name: listing("italy").name })).toBeVisible();
-  await expect(page.getByRole("dialog").getByRole("heading", { name: listing("leviathans").name })).toBeVisible();
-  expect([...asked].sort()).toEqual(["italy", "leviathans"]);
+  await expect(page.getByRole("dialog").getByRole("heading", { name: listing("storehouses").name })).toBeVisible();
+  expect([...asked].sort()).toEqual(["italy", "storehouses"]);
+});
+
+test("the lobby leaves out what is withheld, and drops an add-on that does not work on the new map", async ({ page }) => {
+  await host(page, "Ada");
+  const maps = page.getByRole("combobox", { name: "Map" });
+  expect(await maps.locator("option").evaluateAll((all) => all.map((o) => (o as HTMLOptionElement).value))).toEqual(["", ...OFFERED_MAPS.map((l) => l.id)]);
+  for (const id of Object.keys(WITHHELD)) await expect(page.getByText(listing(id).inspiredBy)).toHaveCount(0);
+  await page.getByText("Add-ons", { exact: true }).click();
+  await expect(page.getByRole("checkbox")).toHaveCount(OFFERED_ADDONS.length);
+  const depots = page.getByRole("checkbox", { name: /^Europa 1912/ });
+  await depots.click();
+  await expect(depots).toBeChecked();
+  await pick(page, "iberia");
+  await expect(depots).toHaveCount(0);
+  await expect(page.getByText("Add-ons", { exact: true })).toBeVisible();
 });
 
 test("a map that does not arrive can be tried again, and the seat is kept", async ({ page }) => {

@@ -102,7 +102,7 @@ export interface Twist<D = unknown> {
   /** The player has finished drawing cards for the turn. from: where each came from, one or two entries. */
   drew?(t: Table<D>, p: PlayerState, from: readonly Source[]): void;
   /**
-   * (read) What the player may do besides the usual, or must choose while `waiting` names them.
+   * (read) What the player may do besides the usual, or must choose while `waiting` names them. Asked only on their turn or while they are waited for.
    * Choices that do not end the turn must run out: a bot takes any with positive worth.
    */
   choices?(t: Table<D>, p: PlayerState): Choice[];

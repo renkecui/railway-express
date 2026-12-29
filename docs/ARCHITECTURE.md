@@ -16,6 +16,8 @@
 - `scripts/maps/`: one file per chart background; run it to redraw the map (`web/homeMap.ts`) after moving or renaming a city.
 
 ## Expansions
+`shared/withheld.ts` lists the maps, add-ons and pairs that players cannot choose yet. The lobby and the server both go by it.
+
 To add an expansion: add its name and seats to `shared/catalogue.ts`, write its file, and list it in `shared/expansions/index.ts` and `web/expansions.ts`. The tests in `test/expansions` then check its chart and play whole games on it.
 
 ## Names in the code

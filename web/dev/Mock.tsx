@@ -121,7 +121,8 @@ const ANSWER_AFTER = 300;
 
 export default function Mock({ name }: { name: string }) {
   const [error, setError] = useState(name === "error" ? "That route is already claimed." : name === "failed" ? "This table is full." : null);
-  const [status, setStatus] = useState<Status>(statuses[name] ?? "ready");
+  // ?status=reconnecting and the like show any screen while the table is out of reach.
+  const [status, setStatus] = useState<Status>(() => (new URLSearchParams(window.location.search).get("status") as Status | null) ?? statuses[name] ?? "ready");
   const [state, setState] = useState(() => (name === "voyage" ? voyageGame() : null));
   const [lobbyVoyage, setLobbyVoyage] = useState(() => ({ chart: new URLSearchParams(window.location.search).get("chart") ?? "", addons: [] as string[] }));
   const voyage = useMemo(() => state && viewFor(state, "p0"), [state]);
@@ -135,6 +136,8 @@ export default function Mock({ name }: { name: string }) {
     console.info("sent", JSON.stringify(message));
     setError(null);
     setStatus("waiting");
+    // Other news can come before the answer, such as a player coming back: here the same game, sent again.
+    if (state) window.setTimeout(() => setState((s) => s && { ...s }), ANSWER_AFTER / 2);
     window.setTimeout(() => {
       if (message.t === "voyage") setLobbyVoyage(message.voyage);
       if (message.t === "act" && state) {

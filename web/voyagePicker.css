@@ -1,0 +1,7 @@
+/*
+ * The map and the add-ons while the table is answering or out of reach. They keep the focus, so they only look
+ * unavailable: muted like an unavailable button, in the colours of any map.
+ */
+.voyage select[aria-disabled="true"] { color: var(--soft); background: transparent; border-style: dashed; cursor: not-allowed; }
+.voyage .addon:has(input[aria-disabled="true"]) { color: var(--soft); cursor: not-allowed; }
+.voyage .addon input[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }

@@ -1,6 +1,7 @@
 import { ADDON_LISTINGS, HOME, listing, seatsFor, type Listing } from "../shared/catalogue.ts";
 import type { Voyage } from "../shared/types.ts";
 import { clash, OFFERED_ADDONS, OFFERED_MAPS } from "../shared/withheld.ts";
+import "./voyagePicker.css";
 
 const seatsText = ({ min, max }: { min: number; max: number }) => (min === max ? `${min} players` : `${min} to ${max} players`);
 

@@ -4,7 +4,7 @@ Drafts of the points marked so are on the local branch `expansions-review-fixes`
 
 ## Wanted by the owner
 Added on 2026-12-29.
-- [ ] Sound effects for the actions in a game, such as drawing cards, claiming a route, drawing tickets and the start of your turn, with a way to turn them off. Only sounds that are free to use.
+- [x] Sound effects for the actions in a game, such as drawing cards, claiming a route, drawing tickets and the start of your turn, with a way to turn them off. Only sounds that are free to use. They are made in code, in `web/sound.ts`, and the switch is in the game's header bar. The emojis' sounds should play through `play` there, which obeys the same switch.
 - [ ] Train cards: make sure the total is right and that a game can go on when players keep drawing and do not play. Today there are 110 cards, spent cards are shuffled back into an empty deck, and a player who can do nothing else may pass. Still to do: test a whole game in which everyone hoards cards, and say on screen why nobody can draw. The deck button also says "0 cards" when the spent cards are about to be shuffled in.
 - [ ] Map: remove the symbols from routes that have no trains, and make those routes lighter and more faded. The symbols also tell the colours apart for colour-blind players; pointing at a route already names its colour in words, so check that this is enough, also on a phone. Keep the locomotive signs on ferries, which are a rule, and check every map, since each has its own colours.
 
@@ -12,7 +12,7 @@ Interface, after the points above:
 - [ ] Map zoom: + and - buttons at the bottom right of the map, and the mouse wheel. No pinch zoom. Dragging moves the map, and zoom stops at a reasonable limit both ways. Today a wide screen always shows the whole map and cannot move it; on small screens the map scrolls, and the "Whole map" button is already at the bottom right. Assumed: out until the whole map fits, in to about three times that size on wide screens and further on phones.
 - [ ] City landmarks: draw each city as a small picture of its own landmark, such as the Space Needle for Seattle. First show the owner a few test pictures, and draw the rest only once those are approved. Today the 36 cities of the home map have no pictures; the other maps have simple ones for their main places only. To decide: only the home map, or every map?
 
-Sound effects, further decisions: sounds for actions in the game and for emojis only, no background sound. Assumed: sound is on at first, one button turns off everything including emojis, and the browser remembers it.
+Sound effects, further decisions: sounds for actions in the game and for emojis only, no background sound. Sound is on at first, one button turns off everything including emojis, and the browser remembers it.
 
 ## Accounts, public games and emojis
 Wanted by the owner, added on 2026-12-29, in this order. "Assumed" marks a default the owner has not confirmed.

@@ -1,0 +1,3 @@
+/* The sound switch: an icon, square enough to hit on a phone. */
+.sound-switch { display: inline-grid; place-items: center; min-width: 40px; }
+.sound-switch[aria-pressed="false"] { color: var(--soft); }

@@ -34,6 +34,7 @@
 [data-theme="switzerland"] .route-line, [data-theme="switzerland"] .route-ring { stroke: #c8202b; } [data-theme="switzerland"] .route-line { stroke-width: 3; opacity: 1; }
 [data-theme="switzerland"] .route-lane { stroke: #c8202b; opacity: .35; }
 [data-theme="switzerland"] .lane-hit:focus-visible .lane-ring { stroke: #c8202b99; }
+[data-theme="switzerland"] .market .tag { padding-inline: 0; } [data-theme="switzerland"] .market .tag-name { font-size: 10px; letter-spacing: -.03em; }
 [data-theme="switzerland"] .ch-car { fill: currentColor; stroke: #13263a; stroke-width: 1.5; }
 [data-theme="switzerland"] .ch-bed { fill: none; stroke: #13263a; stroke-width: 2.4; opacity: .5; }
 [data-theme="switzerland"] .ch-tunnel { fill: none; stroke: #13263a; stroke-width: 21; opacity: .9; }

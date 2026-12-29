@@ -185,7 +185,7 @@ export const stayAtHome: Theme = {
     </>
   ),
   Space: ({ lane }) => {
-    const a = lane.floats[0]!, b = lane.floats.at(-1)!;
+    const a = lane.spaces[0]!, b = lane.spaces.at(-1)!;
     const angle = Math.atan2(b.y - a.y, b.x - a.x) * (180 / Math.PI);
     return <rect className="felt" x="-9" y="-9" width="18" height="18" rx="3" transform={`rotate(${angle.toFixed(0)})`} />;
   },

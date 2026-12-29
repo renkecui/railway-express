@@ -3,8 +3,8 @@
  * An expansion is pure: randomness only through the table, and all its memory in `data`, which must be JSON.
  */
 import type { Cargo, Chart, Commission, Island, Lane } from "./chart.ts";
-import type { PlayerState } from "./state.ts";
-import type { Card, Choice, Extras, PaymentOption, PlayerId, Tide } from "./types.ts";
+import type { PlayerState, Source } from "./state.ts";
+import type { Card, Choice, Extras, PaymentOption, PlayerId } from "./types.ts";
 
 export interface Tuning {
   lanterns: number; startingCards: number;
@@ -13,9 +13,14 @@ export interface Tuning {
   endLanterns: number;
   /** For the longest continuous path; 0 removes the bonus. */
   pathPoints: number;
+  /** From this many players on, both lanes of a pair may be lit (by different players). */
+  twinSeats: number;
+  /** A face-up moon counts as an ordinary card: it may be the first or second of two draws. */
+  moonPlain: boolean;
 }
 export const STANDARD: Tuning = {
-  lanterns: 30, startingCards: 4, setupOffer: 4, setupKeep: 2, playOffer: 3, playKeep: 1, endLanterns: 2, pathPoints: 10,
+  lanterns: 45, startingCards: 4, setupOffer: 3, setupKeep: 2, playOffer: 3, playKeep: 1, endLanterns: 2, pathPoints: 10,
+  twinSeats: 4, moonPlain: false,
 };
 export { LANE_POINTS } from "./chart.ts";
 
@@ -31,12 +36,11 @@ export interface Table<D = unknown> {
   /** Whose turn it is. */
   readonly current: PlayerState;
   readonly round: number;
-  readonly tide: Tide;
   /** The commission pile; the start is the top. Take with splice, return with push. */
   readonly pile: string[];
   /** lane id -> owner. May be changed, for example to take over or free a lane. */
   readonly lit: Record<string, PlayerId>;
-  /** The face-up cards. It is refilled at the end of the turn. */
+  /** The face-up cards. Gaps are filled after every action. */
   readonly market: readonly Card[];
   player(id: PlayerId): PlayerState;
   lane(id: string): Lane;
@@ -86,8 +90,8 @@ export interface Twist<D = unknown> {
   lit?(t: Table<D>, p: PlayerState, lane: Lane, payment: PaymentOption): void;
 
   // ---- The rest of a turn ----
-  /** The player took cards from the market or deck. */
-  drew?(t: Table<D>, p: PlayerState, from: "market" | "deck"): void;
+  /** The player has finished drawing cards for the turn. from: where each came from, one or two entries. */
+  drew?(t: Table<D>, p: PlayerState, from: readonly Source[]): void;
   /**
    * (read) What the player may do besides the usual, or must choose while `waiting` names them.
    * Choices that do not end the turn must run out: a bot takes any with positive worth.
@@ -98,6 +102,8 @@ export interface Twist<D = unknown> {
   /** (read) Players who must choose before the game goes on. Works during setup too. Each must have a choice. */
   waiting?(t: Table<D>): PlayerId[];
   turnEnd?(t: Table<D>, p: PlayerState): void;
+  /** (read) True while the last turns must not begin yet, though somebody is nearly out of lanterns. */
+  delaysEnd?(t: Table<D>): boolean;
 
   // ---- Joining and scoring ----
   /** (read) Lanes lit by others that count as this player's for joining islands. */

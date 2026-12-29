@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { LANE_POINTS, type Lane } from "../shared/chart.ts";
-import type { PaymentOption, Tide, Voyage } from "../shared/types.ts";
+import type { PaymentOption, Voyage } from "../shared/types.ts";
 import { Modal } from "./Modal.tsx";
 import { CardShape } from "./symbols.tsx";
-import { count, describePayment, laneName, tideWords } from "./words.ts";
+import { count, describePayment, laneName } from "./words.ts";
 
 const keyOf = (p: PaymentOption) => `${p.cargo} ${p.with ?? ""}`;
 
-export function LaneDialog({ lane, payments, tide, voyage, lanterns, live, onClose, onLight }: {
-  lane: Lane; payments: PaymentOption[]; tide: Tide; voyage: Voyage; lanterns: number; live: boolean;
+export function LaneDialog({ lane, payments, voyage, lanterns, live, onClose, onLight }: {
+  lane: Lane; payments: PaymentOption[]; voyage: Voyage; lanterns: number; live: boolean;
   onClose: () => void; onLight: (payment: PaymentOption) => void;
 }) {
   const [chosen, setChosen] = useState<string | null>(payments.length === 1 ? keyOf(payments[0]!) : null);
@@ -17,8 +17,7 @@ export function LaneDialog({ lane, payments, tide, voyage, lanterns, live, onClo
   return (
     <Modal title={laneName(lane, voyage)} onClose={onClose}>
       <p>
-        Places {count(lane.length, "lantern")} of your {lanterns} and scores {count(LANE_POINTS[lane.length] ?? 0, "point")}.
-        {lane.shoal && ` ${tideWords(tide, voyage).shoals} at this tide.`}
+        Places {count(lane.length, "train")} of your {lanterns} and scores {count(LANE_POINTS[lane.length] ?? 0, "point")}.
       </p>
       <fieldset className="payments">
         <legend>Pay with</legend>
@@ -35,7 +34,7 @@ export function LaneDialog({ lane, payments, tide, voyage, lanterns, live, onClo
           </label>
         ))}
       </fieldset>
-      <button type="button" className="btn btn-primary btn-large" disabled={!live || !payment} onClick={() => payment && onLight(payment)}>Light this lane</button>
+      <button type="button" className="btn btn-primary btn-large" disabled={!live || !payment} onClick={() => payment && onLight(payment)}>Claim this route</button>
     </Modal>
   );
 }

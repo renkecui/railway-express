@@ -107,7 +107,7 @@ const Way = ({ lane, lit }: { lane: DrawnLane; lit: boolean }) => {
     <>
       <path className={`in-thread${lit ? " is-lit" : ""}${ferry ? " is-ferry" : ""}`} d={lane.rope} />
       {!lit && <path className={`in-stitch${ferry ? " is-ferry" : ""}`} d={lane.rope} />}
-      {!lit && lane.floats.slice(0, moons).map((p) => (
+      {!lit && lane.spaces.slice(0, moons).map((p) => (
         <g key={p.x} transform={`translate(${p.x} ${p.y})`}><circle className="in-moon-disc" r="13" /><path className="in-moon" d="M3-20A8 8 0 1 0 10-10 7 7 0 0 1 3-20Z" /></g>
       ))}
     </>

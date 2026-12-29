@@ -99,7 +99,7 @@ export const nederland: Theme = {
     ? <><path className="nl-quay" d={lane.rope} /><path className="nl-quay-in" d={lane.rope} /></>
     : <>
       <path className="nl-canal" d={lane.rope} /><path className="nl-canal-in" d={lane.rope} />
-      {lane.floats.slice(0, tollOf(lane)).map((p, i) => (
+      {lane.spaces.slice(0, tollOf(lane)).map((p, i) => (
         <path key={i} className="nl-toll" transform={`translate(${p.x} ${p.y}) rotate(${ends(lane).toFixed(1)})`} d="M-6-7L0-13L6-7ZM-6 7L0 13L6 7Z" />
       ))}
     </>,

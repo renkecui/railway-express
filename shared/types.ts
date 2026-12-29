@@ -5,12 +5,16 @@
 import type { Cargo } from "./chart.ts";
 
 export type Card = Cargo | "moon";
-export type Tide = "high" | "falling" | "low" | "rising";
+/** What players call each card. */
+export const CARD_NAMES: Record<Card, string> = {
+  plum: "pink", pearl: "white", azure: "blue", amber: "yellow", copper: "orange", jet: "black", coral: "red", kelp: "green", moon: "locomotive",
+};
 export type PlayerId = string;
 export type Hand = Record<Card, number>;
 
 export type Action =
-  | { type: "sweep"; card: Card }
+  /** Draw one card, face up or from the deck. A turn is two draws; a face-up moon is a whole turn, and never the second draw. */
+  | { type: "take"; card: Card }
   | { type: "blind" }
   /** cargo: which cargo to pay with; "moon" pays entirely in moonlight. The rules work out the exact cards. */
   | { type: "light"; lane: string; cargo: Card; /** Which variant, for options that carry one. */ with?: string }
@@ -43,6 +47,8 @@ export interface Choice {
   at?: string;
   /** False for something done as well as the turn's action. */
   endsTurn: boolean;
+  /** It counts as drawing one card: a whole turn is two draws of any kind. Leave endsTurn true. */
+  draws?: true;
   /** Rough gain in final points, for bots. Below zero: a bot avoids it. */
   worth: number;
 }
@@ -56,12 +62,12 @@ export interface Extras {
   marks: { at: string; text: string; title: string; owner?: PlayerId }[];
 }
 
-/** Which expansions are in play. chart "" is the home archipelago. */
+/** Which expansions are in play. chart "" is the original US board. */
 export interface Voyage { chart: string; addons: string[] }
 
 /** What a given player may do now. Empty/false when it is not their turn. */
 export interface Legal {
-  sweep: Card[];
+  take: Card[];
   blind: boolean;
   /** lane id -> ways to pay. A lane that cannot be lit is absent. */
   light: Record<string, PaymentOption[]>;
@@ -89,12 +95,13 @@ export interface PlayerView {
 }
 
 export type LogEntry =
-  | { kind: "swept"; player: PlayerId; card: Card; count: number; extra: number }
-  | { kind: "blind"; player: PlayerId; count: number }
+  | { kind: "took"; player: PlayerId; card: Card }
+  | { kind: "blind"; player: PlayerId }
+  /** Three face-up moons: the market was replaced. */
+  | { kind: "swept" }
   | { kind: "lit"; player: PlayerId; lane: string; points: number }
   | { kind: "kept"; player: PlayerId; count: number }
   | { kind: "passed"; player: PlayerId }
-  | { kind: "tide"; tide: Tide }
   | { kind: "lastTurns"; player: PlayerId }
   /** From an expansion. text reads on from the player's name: "sails a ferry". Without a player it is a sentence. */
   | { kind: "note"; player: PlayerId | null; text: string };
@@ -117,7 +124,9 @@ export interface GameView {
   voyage: Voyage;
   players: PlayerView[];
   current: PlayerId | null;
-  tide: Tide; round: number;
+  round: number;
+  /** The current player has drawn one card and must draw another. */
+  drawn: boolean;
   market: Card[]; deck: number; commissionPile: number;
   hand: Hand;
   commissions: CommissionView[];

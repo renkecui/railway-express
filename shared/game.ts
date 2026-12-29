@@ -1,22 +1,24 @@
 /**
- * The rules of Lantern Tide. Pure and deterministic: all randomness comes from the RNG held in the state.
+ * The rules: those of the original Ticket to Ride, with a hook wherever an expansion changes them. Names are explained in chart.ts. Pure and deterministic: all randomness comes from the RNG held in the state.
  * Actions arrive from the network, so applyAction treats them as untrusted and never throws.
  */
 import { CARGOES, type Chart, type Commission, type Island, type Lane } from "./chart.ts";
 import { LANE_POINTS, STANDARD, type Blocked, type Expansion, type Table, type Tuning, type Twist } from "./expansion.ts";
 import { HOME, resolve } from "./expansions/index.ts";
-import type { GameState, PlayerState } from "./state.ts";
+import { RULES_VERSION, type GameState, type PlayerState, type Source } from "./state.ts";
+import { CARD_NAMES } from "./types.ts";
 import type {
-  Action, Card, Choice, CommissionView, Extras, FinalScore, GameView, Legal, LogEntry, PaymentOption, PlayerId, Tide, Voyage,
+  Action, Card, Choice, CommissionView, Extras, FinalScore, GameView, Legal, LogEntry, PaymentOption, PlayerId, Voyage,
 } from "./types.ts";
 
-export type { GameState } from "./state.ts";
+export { RULES_VERSION, type GameState } from "./state.ts";
 
-const CARDS_PER_CARGO = 14;
-const MOON_CARDS = 12;
+const CARDS_PER_CARGO = 12;
+const MOON_CARDS = 14;
 const MARKET_SIZE = 5;
+/** This many face-up moons sweep the market away. */
+const TOO_MANY_MOONS = 3;
 const LOG_LIMIT = 40;
-const TIDES: readonly Tide[] = ["high", "falling", "low", "rising"];
 const CARDS: readonly Card[] = [...CARGOES, "moon"];
 
 // ---- The chart and expansions in play ----
@@ -59,7 +61,7 @@ function courseOf(voyage: Voyage): Course {
   return course;
 }
 
-const course = (s: GameState) => courseOf(s.voyage ?? NO_VOYAGE);
+const course = (s: GameState) => courseOf(s.voyage);
 
 /** Every active twist with the table as it sees it. */
 function twistsOf(s: GameState): Active[] {
@@ -80,14 +82,13 @@ function tableFor(s: GameState, id: string): Table {
     return found;
   };
   return {
-    get data() { return s.twists?.[id]; },
-    set data(value) { (s.twists ??= {})[id] = value; },
+    get data() { return s.twists[id]; },
+    set data(value) { s.twists[id] = value; },
     chart: c.chart, tuning: c.tuning,
     get phase() { return s.phase; },
     get players() { return s.players; },
     get current() { return s.players[s.turn]!; },
     get round() { return s.round; },
-    get tide() { return tideOf(s); },
     get pile() { return s.pile; },
     get lit() { return s.lit; },
     get market() { return s.market; },
@@ -144,27 +145,26 @@ function draw(s: GameState): Card | undefined {
   return s.deck.pop();
 }
 
-/** Deals up to n cards into the player's hand and returns how many there were. */
-function drawInto(s: GameState, p: PlayerState, n: number): number {
-  for (let i = 0; i < n; i++) {
-    const card = draw(s);
-    if (!card) return i;
-    p.hand[card]++;
-  }
-  return n;
-}
-
 function spend(s: GameState, p: PlayerState, card: Card, count: number): void {
   if (count > p.hand[card]) throw new Error(`${p.id} does not hold ${count} ${card}`);
   p.hand[card] -= count;
   for (let i = 0; i < count; i++) s.discards.push(card);
 }
 
+/** Fills the market. Three face-up moons send all five cards to the discards, unless too few others are left to help. */
 function refillMarket(s: GameState): void {
-  while (s.market.length < MARKET_SIZE) {
-    const card = draw(s);
-    if (!card) return;
-    s.market.push(card);
+  for (;;) {
+    while (s.market.length < MARKET_SIZE) {
+      const card = draw(s);
+      if (!card) break;
+      s.market.push(card);
+    }
+    const moons = s.market.filter((c) => c === "moon").length;
+    const others = [...s.market, ...s.deck, ...s.discards].filter((c) => c !== "moon").length;
+    if (moons < TOO_MANY_MOONS || others <= MARKET_SIZE - TOO_MANY_MOONS) return;
+    s.discards.push(...s.market);
+    s.market = [];
+    record(s, { kind: "swept" });
   }
 }
 
@@ -235,17 +235,18 @@ function lanternsFor(s: GameState, p: PlayerState, lane: Lane): number {
 
 /** Why this player cannot light the lane whatever they hold, or null. */
 function laneBlocked(s: GameState, p: PlayerState, lane: Lane): Blocked | null {
-  if (s.lit[lane.id] !== undefined) return { why: "That lane is already lit.", forever: true };
+  if (s.lit[lane.id] !== undefined) return { why: "That route is already claimed.", forever: true };
   const twin = course(s).twins.get(lane.id);
   const twinOwner = twin === undefined ? undefined : s.lit[twin];
-  if (twinOwner === p.id) return { why: "You already own the lane beside that one.", forever: true };
-  if (twinOwner !== undefined && s.players.length <= 3) return { why: "With 2 or 3 players only one of those twin lanes can be lit.", forever: true };
+  if (twinOwner === p.id) return { why: "You already own the route beside that one.", forever: true };
+  if (twinOwner !== undefined && s.players.length < course(s).tuning.twinSeats) {
+    return { why: `With fewer than ${course(s).tuning.twinSeats} players only one route of a double can be claimed.`, forever: true };
+  }
   for (const { twist, t } of twistsOf(s)) {
     const blocked = twist.blocked?.(t, p, lane);
     if (blocked) return blocked;
   }
-  if (lane.shoal && tideOf(s) === "low") return { why: "Shoal lanes cannot be lit at low tide." };
-  if (p.lanterns < lanternsFor(s, p, lane)) return { why: "You do not have enough lanterns for that lane.", forever: true };
+  if (p.lanterns < lanternsFor(s, p, lane)) return { why: "You do not have enough trains for that route.", forever: true };
   return null;
 }
 
@@ -258,7 +259,7 @@ function cargoOf(s: GameState, lane: Lane) {
 }
 
 function paymentsFor(s: GameState, p: PlayerState, lane: Lane): PaymentOption[] {
-  const cost = Math.max(1, lane.length - (lane.shoal && tideOf(s) === "high" ? 1 : 0));
+  const cost = lane.length;
   const options: PaymentOption[] = [];
   const wanted = cargoOf(s, lane);
   for (const cargo of wanted ? [wanted] : CARGOES) {
@@ -272,7 +273,7 @@ function paymentsFor(s: GameState, p: PlayerState, lane: Lane): PaymentOption[] 
     .filter((o) => (o.cargo === "moon" ? o.cargoCount + o.moonCount <= p.hand.moon : o.cargoCount <= p.hand[o.cargo] && o.moonCount <= p.hand.moon));
 }
 
-const noLegal = (): Legal => ({ sweep: [], blind: false, light: {}, commissions: false, pass: false, choices: [], must: false });
+const noLegal = (): Legal => ({ take: [], blind: false, light: {}, commissions: false, pass: false, choices: [], must: false });
 
 /** Players whom an expansion is waiting for. */
 const awaited = (s: GameState): PlayerId[] =>
@@ -298,23 +299,22 @@ function legalFor(s: GameState, p: PlayerState): Legal {
   const offered = () => choicesFor(s, p).map(({ run: _, ...choice }) => choice);
   if (waiting.length > 0) return waiting.includes(p.id) ? { ...legal, choices: offered(), must: true } : legal;
   if (s.phase !== "playing" || s.players[s.turn] !== p) return legal;
-  legal.sweep = CARDS.filter((c) => s.market.includes(c));
+  legal.take = CARDS.filter((c) => s.market.includes(c) && !(s.drawn && c === "moon" && !course(s).tuning.moonPlain));
   legal.blind = s.deck.length + s.discards.length > 0;
+  legal.choices = offered().filter((c) => !s.drawn || c.draws);
+  if (s.drawn) return legal;
   legal.commissions = s.pile.length > 0;
-  legal.choices = offered();
   for (const lane of course(s).chart.lanes) {
     if (laneBlocked(s, p, lane)) continue;
     const options = paymentsFor(s, p, lane);
     if (options.length > 0) legal.light[lane.id] = options;
   }
-  legal.pass = !legal.blind && !legal.commissions && legal.sweep.length === 0 && Object.keys(legal.light).length === 0
+  legal.pass = !legal.blind && !legal.commissions && legal.take.length === 0 && Object.keys(legal.light).length === 0
     && !legal.choices.some((c) => c.endsTurn);
   return legal;
 }
 
 // ---- Turn flow ----
-
-const tideOf = (s: GameState): Tide => TIDES[(s.round - 1) % TIDES.length]!;
 
 function record(s: GameState, entry: LogEntry): void {
   s.log.push({ ...entry, n: s.logCount++ });
@@ -337,22 +337,22 @@ function finishSetup(s: GameState): void {
 
 function endTurn(s: GameState): void {
   const p = s.players[s.turn]!;
+  s.drawn = null;
   for (const { twist, t } of twistsOf(s)) twist.turnEnd?.(t, p);
   refillMarket(s);
+  const low = [p, ...s.players].find((q) => q.lanterns <= course(s).tuning.endLanterns);
   if (s.lastTurns !== null) s.lastTurns--;
-  else if (p.lanterns <= course(s).tuning.endLanterns) {
-    s.lastTurns = s.players.length - 1;
-    record(s, { kind: "lastTurns", player: p.id });
+  else if (low && !twistsOf(s).some(({ twist, t }) => twist.delaysEnd?.(t))) {
+    // Everyone gets one more turn, this player last.
+    s.lastTurns = s.players.length;
+    record(s, { kind: "lastTurns", player: low.id });
   }
   if (s.lastTurns === 0 || s.passes >= s.players.length) {
     s.phase = "over";
     return;
   }
   s.turn = (s.turn + 1) % s.players.length;
-  if (s.turn === s.first) {
-    s.round++;
-    record(s, { kind: "tide", tide: tideOf(s) });
-  }
+  if (s.turn === s.first) s.round++;
 }
 
 // ---- Actions ----
@@ -361,14 +361,14 @@ const fail = (error: string): Result => ({ ok: false, error });
 
 function keep(state: GameState, seat: number, chosen: unknown): Result {
   const offer = state.players[seat]!.offer;
-  if (!offer) return fail("You have no commissions to choose from.");
-  if (!Array.isArray(chosen) || chosen.length > offer.length) return fail("Choose from the commissions you were offered.");
+  if (!offer) return fail("You have no tickets to choose from.");
+  if (!Array.isArray(chosen) || chosen.length > offer.length) return fail("Choose from the tickets you were offered.");
   const ids: unknown[] = Array.from(chosen);
   if (!ids.every((id): id is string => typeof id === "string" && offer.includes(id)) || new Set(ids).size !== ids.length) {
-    return fail("Choose from the commissions you were offered.");
+    return fail("Choose from the tickets you were offered.");
   }
   const min = minimumKeep(state, offer);
-  if (ids.length < min) return fail(`Keep at least ${min} commission${min === 1 ? "" : "s"}.`);
+  if (ids.length < min) return fail(`Keep at least ${min} ticket${min === 1 ? "" : "s"}.`);
 
   const s = clone(state);
   const p = s.players[seat]!;
@@ -383,14 +383,14 @@ function keep(state: GameState, seat: number, chosen: unknown): Result {
 
 function light(state: GameState, seat: number, laneId: unknown, cargo: unknown, variant: unknown): Result {
   const lane = typeof laneId === "string" ? course(state).lanes.get(laneId) : undefined;
-  if (!lane) return fail("There is no such lane.");
+  if (!lane) return fail("There is no such route.");
   const blocked = laneBlocked(state, state.players[seat]!, lane);
   if (blocked) return fail(blocked.why);
-  if (!CARDS.includes(cargo as Card)) return fail("There is no such cargo.");
+  if (!CARDS.includes(cargo as Card)) return fail("There is no such colour.");
   const wanted = cargoOf(state, lane);
   const payment = paymentsFor(state, state.players[seat]!, lane).find((o) => o.cargo === cargo && o.with === variant);
   if (!payment) {
-    return fail(wanted && cargo !== "moon" && cargo !== wanted ? `That lane takes ${wanted}.` : "You do not have the cards to pay for that lane that way.");
+    return fail(wanted && cargo !== "moon" && cargo !== wanted ? `That route takes ${CARD_NAMES[wanted]} cards.` : "You do not have the cards to pay for that route that way.");
   }
 
   const s = clone(state);
@@ -410,20 +410,58 @@ function light(state: GameState, seat: number, laneId: unknown, cargo: unknown, 
   p.lanePoints += points;
   record(s, { kind: "lit", player: p.id, lane: lane.id, points });
   for (const { twist, t } of twists) twist.lit?.(t, p, lane, payment);
+  refillMarket(s); // after the deck has run dry, spent cards can fill gaps
   finishTurn(s);
   return { ok: true, state: s };
 }
 
-const drew = (s: GameState, p: PlayerState, from: "market" | "deck") => {
-  for (const { twist, t } of twistsOf(s)) twist.drew?.(t, p, from);
-};
+/** One of the turn's two draws is made. Ends the turn after the second, after a face-up moon, or when nothing is left to draw. */
+function countDraw(s: GameState, p: PlayerState, from: Source, whole: boolean): void {
+  refillMarket(s);
+  s.passes = 0;
+  const sources = s.drawn ? [s.drawn, from] : [from];
+  s.drawn = from;
+  const next = legalFor(s, p);
+  if (sources.length < 2 && !whole && (next.take.length > 0 || next.blind || next.choices.length > 0)) return;
+  s.drawn = null;
+  for (const { twist, t } of twistsOf(s)) twist.drew?.(t, p, sources);
+  finishTurn(s);
+}
+
+/** Draws one card: a face-up one, or the top of the deck if wanted is null. */
+function drawCard(state: GameState, seat: number, wanted: unknown): Result {
+  const { moonPlain } = course(state).tuning;
+  const chosen = CARDS.find((c) => c === wanted);
+  if (wanted === null) {
+    if (state.deck.length + state.discards.length === 0) return fail("There are no cards left to draw.");
+  } else {
+    if (!chosen || !state.market.includes(chosen)) return fail("That card is not face up.");
+    if (state.drawn && chosen === "moon" && !moonPlain) return fail("A face-up locomotive cannot be your second card.");
+  }
+  const s = clone(state);
+  const p = s.players[seat]!;
+  if (chosen) {
+    // The next card fills the gap, so the others stay put.
+    const next = draw(s);
+    s.market.splice(s.market.indexOf(chosen), 1, ...(next ? [next] : []));
+  }
+  p.hand[chosen ?? draw(s)!]++;
+  record(s, chosen ? { kind: "took", player: p.id, card: chosen } : { kind: "blind", player: p.id });
+  countDraw(s, p, chosen ? "market" : "deck", chosen === "moon" && !moonPlain);
+  return { ok: true, state: s };
+}
 
 function choose(state: GameState, seat: number, id: unknown): Result {
   const choice = choicesFor(state, state.players[seat]!).find((c) => c.id === id);
   if (!choice) return fail("That is not one of your choices now.");
   const waited = awaited(state).length > 0;
+  if (state.drawn && !waited && !choice.draws) return fail("Draw your second card first.");
   const s = clone(state);
   choice.run(s);
+  if (choice.draws && !waited) {
+    countDraw(s, s.players[seat]!, "other", false);
+    return { ok: true, state: s };
+  }
   if (s.phase === "setup") finishSetup(s);
   else if (awaited(s).length > 0) s.owed = s.owed || (!waited && choice.endsTurn);
   else if (s.owed || (!waited && choice.endsTurn)) {
@@ -431,27 +469,6 @@ function choose(state: GameState, seat: number, id: unknown): Result {
     s.passes = 0;
     endTurn(s);
   }
-  return { ok: true, state: s };
-}
-
-function sweep(state: GameState, seat: number, wanted: unknown): Result {
-  const card = CARDS.find((c) => c === wanted);
-  if (!card || !state.market.includes(card)) return fail("That cargo is not in the market.");
-  const s = clone(state);
-  const p = s.players[seat]!;
-  let count = 1;
-  let extra = 0;
-  if (card === "moon") s.market.splice(s.market.indexOf(card), 1);
-  else {
-    count = s.market.filter((c) => c === card).length;
-    s.market = s.market.filter((c) => c !== card);
-    if (count === 1) extra = drawInto(s, p, 1);
-  }
-  p.hand[card] += count;
-  record(s, { kind: "swept", player: p.id, card, count, extra });
-  s.passes = 0;
-  drew(s, p, "market");
-  finishTurn(s);
   return { ok: true, state: s };
 }
 
@@ -467,29 +484,27 @@ export function createGame(players: { id: PlayerId; name: string }[], seed: numb
   if (players.length < 2 || players.length > 5) throw new Error("Lantern Tide needs 2 to 5 players");
   if (new Set(players.map((p) => p.id)).size !== players.length) throw new Error("Player ids must be unique");
   const s: GameState = {
-    phase: "setup", voyage, twists: {}, owed: false,
+    version: RULES_VERSION, phase: "setup", voyage, twists: {}, owed: false,
     rng: [seed | 0, Math.floor(seed / 2 ** 32) | 0, 0x1a27e4, 1],
     players: players.map(({ id, name }) => ({
       id, name,
-      hand: { coral: 0, amber: 0, kelp: 0, azure: 0, pearl: 0, plum: 0, moon: 0 },
+      hand: { plum: 0, pearl: 0, azure: 0, amber: 0, copper: 0, jet: 0, coral: 0, kelp: 0, moon: 0 },
       lanterns: tuning.lanterns, commissions: [], offer: null, lanePoints: 0,
     })),
     first: 0, turn: 0, round: 1,
     deck: [], discards: [], market: [], pile: [],
-    lit: {}, lastTurns: null, passes: 0, log: [], logCount: 0,
+    lit: {}, drawn: null, lastTurns: null, passes: 0, log: [], logCount: 0,
   };
   for (let i = 0; i < 12; i++) random(s); // mix the seed in
   s.first = s.turn = Math.floor(random(s) * players.length);
   s.deck = shuffle(s, CARDS.flatMap((c) => Array<Card>(c === "moon" ? MOON_CARDS : CARDS_PER_CARGO).fill(c)));
   s.pile = shuffle(s, [...commissions.keys()]);
-  for (const [seat, p] of s.players.entries()) {
-    // Going later is a handicap, so each place in turn order is worth one more card.
-    const place = (seat - s.first + s.players.length) % s.players.length;
-    drawInto(s, p, tuning.startingCards + place);
+  for (const p of s.players) {
+    for (let i = 0; i < tuning.startingCards; i++) p.hand[draw(s)!]++;
     if (tuning.setupOffer > 0) p.offer = s.pile.splice(0, tuning.setupOffer);
   }
   refillMarket(s);
-  for (const { id, twist } of twists) s.twists![id] = twist.setup?.(tableFor(s, id) as Table<undefined>) ?? null;
+  for (const { id, twist } of twists) s.twists[id] = twist.setup?.(tableFor(s, id) as Table<undefined>) ?? null;
   finishSetup(s);
   return s;
 }
@@ -504,26 +519,20 @@ export function applyAction(state: GameState, player: PlayerId, action: Action):
   const p = state.players[seat]!;
 
   if (move.type === "keep") return keep(state, seat, move.commissions);
-  if (p.offer) return fail("Choose your commissions first.");
+  if (p.offer) return fail("Choose your tickets first.");
   if (move.type === "choose") return choose(state, seat, move.id);
   if (awaited(state).length > 0) return fail(awaited(state).includes(player) ? "Make your choice first." : "Others are still choosing.");
-  if (state.phase === "setup") return fail("Others are still choosing their commissions.");
+  if (state.phase === "setup") return fail("Others are still choosing their tickets.");
   if (state.turn !== seat) return fail("It is not your turn.");
 
+  if (state.drawn && move.type !== "take" && move.type !== "blind") return fail("Draw your second card first.");
+
   switch (move.type) {
-    case "sweep": return sweep(state, seat, move.card);
+    case "take": return move.card === null ? fail("That card is not face up.") : drawCard(state, seat, move.card);
+    case "blind": return drawCard(state, seat, null);
     case "light": return light(state, seat, move.lane, move.cargo, move.with);
-    case "blind": {
-      if (state.deck.length + state.discards.length === 0) return fail("There are no cards left to draw.");
-      const s = clone(state);
-      record(s, { kind: "blind", player, count: drawInto(s, s.players[seat]!, 2) });
-      s.passes = 0;
-      drew(s, s.players[seat]!, "deck");
-      finishTurn(s);
-      return { ok: true, state: s };
-    }
     case "commissions": {
-      if (state.pile.length === 0) return fail("There are no commissions left.");
+      if (state.pile.length === 0) return fail("There are no tickets left.");
       const s = clone(state);
       s.players[seat]!.offer = s.pile.splice(0, course(s).tuning.playOffer);
       s.passes = 0;
@@ -607,7 +616,7 @@ export function viewFor(state: GameState, player: PlayerId): GameView {
   const final = state.phase === "over" ? finalScores(state) : null;
   return {
     phase: state.phase,
-    you: player, voyage: state.voyage ?? NO_VOYAGE,
+    you: player, voyage: state.voyage,
     players: state.players.map((p) => ({
       id: p.id, name: p.name,
       cards: CARDS.reduce((sum, c) => sum + p.hand[c], 0),
@@ -617,7 +626,7 @@ export function viewFor(state: GameState, player: PlayerId): GameView {
       choosing: p.offer !== null || waiting.includes(p.id),
     })),
     current: state.phase === "playing" ? state.players[state.turn]!.id : null,
-    tide: tideOf(state), round: state.round,
+    round: state.round, drawn: state.drawn !== null,
     market: [...state.market], deck: state.deck.length, commissionPile: state.pile.length,
     hand: { ...me.hand },
     commissions: commissionViews(state, player, me.commissions, groups),

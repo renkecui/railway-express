@@ -34,7 +34,7 @@ interface Plan { goals: CommissionView[]; lanes: Lane[]; lanterns: number }
 const isTwin = (a: Lane, b: Lane) =>
   a.id !== b.id && ((a.from === b.from && a.to === b.to) || (a.from === b.to && a.to === b.from));
 
-/** Could I ever light this lane? Ignores the tide, cards and lanterns. */
+/** Could I ever light this lane? Ignores cards and lanterns. */
 function open(view: GameView, lane: Lane): boolean {
   return !view.lit[lane.id] && !view.closed.includes(lane.id);
 }
@@ -159,7 +159,7 @@ function bestLighting(view: GameView, lanes: readonly Lane[], need: Record<Cargo
 
 /** Cards the plan still wants, by cargo. Open-water lanes ask for whatever I hold most of. */
 function needs(view: GameView, lanes: readonly Lane[]): Record<Cargo, number> {
-  const need: Record<Cargo, number> = { coral: 0, amber: 0, kelp: 0, azure: 0, pearl: 0, plum: 0 };
+  const need: Record<Cargo, number> = { plum: 0, pearl: 0, azure: 0, amber: 0, copper: 0, jet: 0, coral: 0, kelp: 0 };
   for (const lane of lanes) { const cargo = cargoOf(view, lane); if (cargo) need[cargo] += lane.length; }
   for (const lane of lanes) {
     if (cargoOf(view, lane)) continue;
@@ -170,26 +170,19 @@ function needs(view: GameView, lanes: readonly Lane[]): Record<Cargo, number> {
   return need;
 }
 
+/** The best single draw towards what the plan still wants. */
 function gather(view: GameView, need: Record<Cargo, number>): Action | null {
-  let best: Action | null = null;
-  let bestScore = -Infinity;
-  const consider = (action: Action, score: number) => {
-    if (score > bestScore) { best = action; bestScore = score; }
-  };
-  const missing = CARGOES.reduce((sum, c) => sum + Math.max(0, need[c] - view.hand[c]), 0);
-  const cardWorth = (c: Card, count: number) => {
-    if (c === "moon") return count;
-    const useful = Math.min(count, Math.max(0, need[c] - view.hand[c]));
-    return useful + 0.3 * (count - useful);
-  };
-  // What an unseen card is worth on average.
-  const unseen = missing === 0 ? 0.35 : 0.125 + CARGOES.reduce((sum, c) => sum + 0.146 * cardWorth(c, 1), 0);
-  for (const card of view.legal.sweep) {
-    if (card === "moon") { consider({ type: "sweep", card }, 1.25); continue; }
-    const count = view.market.filter((m) => m === card).length;
-    consider({ type: "sweep", card }, cardWorth(card, count) + (count === 1 ? unseen : 0));
+  const missing = (c: Cargo) => Math.max(0, need[c] - view.hand[c]);
+  const cardWorth = (c: Cargo) => (missing(c) > 0 ? 1 + 0.05 * missing(c) : 0.3);
+  // What an unseen card is worth on average: 14 moons and 12 of each colour in 110.
+  const unseen = (14 * 1.5 + CARGOES.reduce((sum, c) => sum + 12 * cardWorth(c), 0)) / 110;
+  let best: Action | null = view.legal.blind ? { type: "blind" } : null;
+  let bestScore = view.legal.blind ? unseen : -Infinity;
+  for (const card of view.legal.take) {
+    // A face-up moon also uses up the second draw.
+    const score = card === "moon" ? 1.5 - unseen : cardWorth(card);
+    if (score > bestScore) { best = { type: "take", card }; bestScore = score; }
   }
-  if (view.legal.blind) consider({ type: "blind" }, 2 * unseen);
   return best;
 }
 
@@ -197,11 +190,12 @@ export function chooseAction(view: GameView): Action {
   if (view.offer) return chooseCommissions(view, view.offer.commissions, view.offer.min);
 
   const chosen = view.legal.choices.reduce<Choice | null>((a, b) => (a && a.worth >= b.worth ? a : b), null);
-  if (chosen && (view.legal.must || chosen.worth >= (chosen.endsTurn ? CHOICE_WORTH : 0.01))) return { type: "choose", id: chosen.id };
+  if (chosen && (view.legal.must || chosen.worth >= (!chosen.endsTurn ? 0.01 : view.drawn ? CHOICE_WORTH / 2 : CHOICE_WORTH))) return { type: "choose", id: chosen.id };
 
   const lanterns = reach(view);
   const plan = planFor(view, view.commissions.filter((c) => !c.done), lanterns);
   const need = needs(view, plan.lanes);
+  if (view.drawn) return gather(view, need) ?? (chosen ? { type: "choose", id: chosen.id } : { type: "blind" });
   const affordable = waters(view).lanes.filter((l) => view.legal.light[l.id]);
   const light = ({ lane, pay }: Lighting): Action => ({ type: "light", lane: lane.id, cargo: pay.cargo, ...(pay.with !== undefined && { with: pay.with }) });
 

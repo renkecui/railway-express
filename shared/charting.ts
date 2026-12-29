@@ -2,10 +2,10 @@
 import { CARGOES, type Cargo, type Chart, type Commission, type Island, type Lane } from "./chart.ts";
 
 export interface Draft {
-  /** id: "Name @ x,y" then optional words: "port" for a beacon port, anything else is a tag. The canvas is 1000 x 650. */
+  /** id: "Name @ x,y" then optional words: "port" for a landmark, anything else is a tag. The canvas is 1000 x 650. */
   places: Record<string, string>;
   /**
-   * "from to length cargo", then optional words: "shoal", anything else is a tag. Cargo "open" is any one cargo.
+   * "from to length cargo", then optional tags. Cargo "open" is any one cargo.
    * Naming the same two places twice makes twin lanes.
    */
   lanes: string[];
@@ -24,12 +24,11 @@ export function chartFrom({ places, lanes, trips }: Draft): Chart {
   const known = new Set(islands.map((i) => i.id));
   const pair = (a: string, b: string) => [a, b].sort().join("|");
   const read = lanes.map((text) => {
-    const [from = "", to = "", length, cargo = "", ...words] = text.split(" ");
+    const [from = "", to = "", length, cargo = "", ...tags] = text.split(" ");
     if (!known.has(from) || !known.has(to) || from === to) throw new Error(`Unknown place in lane: ${text}`);
     if (!/^[1-6]$/.test(length ?? "")) throw new Error(`Bad length in lane: ${text}`);
     if (cargo !== "open" && !CARGOES.includes(cargo as Cargo)) throw new Error(`Unknown cargo in lane: ${text}`);
-    const tags = words.filter((w) => w !== "shoal");
-    return { from, to, length: Number(length), cargo: cargo === "open" ? null : cargo as Cargo, shoal: words.includes("shoal"), ...(tags.length > 0 && { tags }) };
+    return { from, to, length: Number(length), cargo: cargo === "open" ? null : cargo as Cargo, ...(tags.length > 0 && { tags }) };
   });
   const built = read.map((lane, i): Lane => {
     const twins = read.filter((o) => pair(o.from, o.to) === pair(lane.from, lane.to));

@@ -19,7 +19,7 @@ function freeze<T>(value: T): T {
 function legalActions(v: GameView): Action[] {
   const { legal } = v;
   return [
-    ...legal.sweep.map((card): Action => ({ type: "sweep", card })),
+    ...legal.take.map((card): Action => ({ type: "take", card })),
     ...(legal.blind ? [{ type: "blind" } as const] : []),
     ...(legal.commissions ? [{ type: "commissions" } as const] : []),
     ...(legal.pass ? [{ type: "pass" } as const] : []),
@@ -29,11 +29,11 @@ function legalActions(v: GameView): Action[] {
 
 function checkInvariants(s: GameState): void {
   const inHands = sum(s.players.map((p) => sum(Object.values(p.hand))));
-  expect(inHands + s.deck.length + s.discards.length + s.market.length).toBe(96);
-  expect(s.pile.length + sum(s.players.map((p) => p.commissions.length + (p.offer?.length ?? 0)))).toBe(38);
+  expect(inHands + s.deck.length + s.discards.length + s.market.length).toBe(110);
+  expect(s.pile.length + sum(s.players.map((p) => p.commissions.length + (p.offer?.length ?? 0)))).toBe(30);
   for (const p of s.players) {
     const placed = sum(LANES.filter((l) => s.lit[l.id] === p.id).map((l) => l.length));
-    expect(p.lanterns + placed).toBe(30);
+    expect(p.lanterns + placed).toBe(45);
     expect(Math.min(p.lanterns, ...Object.values(p.hand))).toBeGreaterThanOrEqual(0);
   }
 }

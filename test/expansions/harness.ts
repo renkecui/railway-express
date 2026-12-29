@@ -8,7 +8,7 @@ import type { Action, GameView, Voyage } from "../../shared/types.ts";
 
 export function legalActions({ legal }: GameView): Action[] {
   return [
-    ...legal.sweep.map((card): Action => ({ type: "sweep", card })),
+    ...legal.take.map((card): Action => ({ type: "take", card })),
     ...(legal.blind ? [{ type: "blind" } as const] : []),
     ...(legal.commissions ? [{ type: "commissions" } as const] : []),
     ...(legal.pass ? [{ type: "pass" } as const] : []),
@@ -66,10 +66,10 @@ export function chartFaults({ islands, lanes, commissions }: Chart): string[] {
   const at = new Map(islands.map((i) => [i.id, i]));
   const gap = (a: string, b: string) => Math.hypot(at.get(a)!.x - at.get(b)!.x, at.get(a)!.y - at.get(b)!.y);
   if (islands.length < 24 || islands.length > 36) faults.push(`${islands.length} places; want 24 to 36`);
-  if (lanes.length < 55 || lanes.length > 90) faults.push(`${lanes.length} lanes; want 55 to 90`);
-  if (commissions.length < 30 || commissions.length > 50) faults.push(`${commissions.length} commissions; want 30 to 50`);
+  if (lanes.length < 60 || lanes.length > 110) faults.push(`${lanes.length} lanes; want 60 to 110`);
+  if (commissions.length < 30 || commissions.length > 60) faults.push(`${commissions.length} commissions; want 30 to 60`);
   const ports = islands.filter((i) => i.port).length;
-  if (ports < 3 || ports > 6) faults.push(`${ports} beacon ports; want 3 to 6`);
+  if (ports < 3 || ports > 6) faults.push(`${ports} landmarks; want 3 to 6`);
   for (const i of islands) {
     if (i.x < 40 || i.x > 960 || i.y < 45 || i.y > 605) faults.push(`${i.id} is too near the edge`);
     for (const j of islands) if (i.id < j.id && gap(i.id, j.id) < 78) faults.push(`${i.id} and ${j.id} are ${gap(i.id, j.id).toFixed(0)} apart; want 78`);

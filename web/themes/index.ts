@@ -1,3 +1,4 @@
+import { WORLD_MAP } from "../WorldMap.tsx";
 import type { Theme } from "./theme.ts";
 import { teamAsia } from "./team-asia.tsx";
 import { legendaryAsia } from "./legendary-asia.tsx";
@@ -34,7 +35,7 @@ const THEMES: Record<string, Theme> = {
   "south-korea": southKorea,
   "stay-at-home": stayAtHome,
 };
-const HOME_THEME: Theme = {};
+const HOME_THEME: Theme = { Ground: () => WORLD_MAP };
 
-/** The look of a chart; the home archipelago uses the plain styles. */
+/** The look of a chart; the home chart uses the plain styles. */
 export const themeOf = (chart: string): Theme => THEMES[chart] ?? HOME_THEME;

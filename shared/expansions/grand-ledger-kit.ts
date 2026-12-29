@@ -84,7 +84,7 @@ export function lanternsLeft(t: AnyTable, player: PlayerId, from: string, to: st
   for (const [i, g] of groups.entries()) for (const id of g) nameOf.set(id, `group ${i}`);
   const spot = (id: string) => nameOf.get(id) ?? id;
   const lanes = t.chart.lanes.filter((l) => t.lit[l.id] === undefined).map((l) => ({ ...l, from: spot(l.from), to: spot(l.to) }));
-  const free = alsoJoined.map(([a, b]) => ({ id: "", from: spot(a), to: spot(b), length: 0, cargo: null, shoal: false }));
+  const free = alsoJoined.map(([a, b]) => ({ id: "", from: spot(a), to: spot(b), length: 0, cargo: null }));
   return wayLength([...lanes, ...free], spot(from), spot(to));
 }
 

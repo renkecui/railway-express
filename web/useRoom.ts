@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { ClientMessage, RoomView, ServerMessage } from "../shared/types.ts";
-import { saveSeatToken, seatToken } from "./memory.ts";
+import { forgetGame, rememberGame, saveSeatToken, seatToken } from "./memory.ts";
 
 export type Status =
   | "connecting"
@@ -21,6 +21,7 @@ export interface RoomConnection {
 
 const REPLY_TIMEOUT = 10_000;
 const PING_EVERY = 20_000;
+const ERROR_SHOWN = 7_000;
 const SILENCE_LIMIT = 60_000;
 const retryDelay = (attempt: number) => Math.min(10_000, 500 * 2 ** attempt) * (0.75 + Math.random() / 2);
 
@@ -43,6 +44,12 @@ export function useRoom(code: string, name: string): RoomConnection {
   return { room, status, error, send: (message) => link.current?.send(message) };
 }
 
+/** Keeps the start screen's list of games to return to. */
+function noteGame({ code, you, seats, game }: RoomView) {
+  if (game && game.phase !== "over") rememberGame(code, seats.filter((s) => s.id !== you).map((s) => s.name));
+  else forgetGame(code);
+}
+
 interface Listener {
   room: (room: RoomView) => void;
   status: (status: Status) => void;
@@ -58,6 +65,7 @@ function openLink(code: string, name: string, tell: Listener) {
   let retryTimer: number | undefined;
   let replyTimer: number | undefined;
   let heartbeat: number | undefined;
+  let errorTimer: number | undefined;
   let lastHeard = 0;
 
   function connect() {
@@ -121,16 +129,20 @@ function openLink(code: string, name: string, tell: Listener) {
     if (message.t === "room") {
       attempts = 0;
       ready = true;
+      noteGame(message.room);
       tell.room(message.room);
       tell.status("ready");
       return;
     }
+    window.clearTimeout(errorTimer);
     tell.error(message.message);
     if (message.fatal) {
+      forgetGame(code);
       close();
       tell.status("failed");
     } else if (ready) {
       tell.status("ready");
+      errorTimer = window.setTimeout(() => tell.error(null), ERROR_SHOWN);
     }
   }
 
@@ -151,6 +163,7 @@ function openLink(code: string, name: string, tell: Listener) {
   function close() {
     finished = true;
     window.clearTimeout(retryTimer);
+    window.clearTimeout(errorTimer);
     window.removeEventListener("online", connect);
     document.removeEventListener("visibilitychange", wake);
     dropSocket();

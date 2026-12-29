@@ -23,12 +23,12 @@ export function Players({ room, game, live, onAutopilot }: {
               <Emblem seat={i} />
               <div className="player-text">
                 <p className="player-name"><strong>{player.name}</strong>{notes && <span>{notes}</span>}</p>
-                <p className="player-stock">{count(player.lanterns, "lantern")}, {count(player.cards, "card")}, {count(player.commissions, "commission")}</p>
+                <p className="player-stock">{count(player.lanterns, "train")}, {count(player.cards, "card")}, {count(player.commissions, "ticket")}</p>
                 {tallies.length > 0 && <p className="player-tallies">{tallies.map((t) => <span key={t.label}>{t.label} <b>{t.value}</b></span>)}</p>}
               </div>
               {away && room.you === room.host && game.phase !== "over" && (
                 <button type="button" className="btn btn-small" disabled={!live} onClick={() => onAutopilot(player.id, !seat.autopilot)}
-                  aria-label={seat.autopilot ? `Stop the bot playing for ${player.name}` : `Let a bot play for ${player.name}`}>
+                  aria-label={seat.autopilot ? `Stop bot for ${player.name}` : `Use bot for ${player.name}`}>
                   {seat.autopilot ? "Stop bot" : "Use bot"}
                 </button>
               )}

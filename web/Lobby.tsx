@@ -41,7 +41,8 @@ export function Lobby({ room, live, send }: { room: RoomView; live: boolean; sen
             <button type="button" className="btn btn-primary" disabled={!live || wrongSeats} onClick={() => send({ t: "start" })}>Start the game</button>
             <button type="button" className="btn" disabled={!live || free === 0} onClick={() => send({ t: "addBot" })}>Add a bot</button>
           </div>
-          {wrongSeats && <p className="hint">{room.seats.length < min ? `You need at least ${min} players. Bots count.` : `This chart seats ${max} at most.`}</p>}
+          {room.seats.some((s) => !s.bot && !s.connected) && <p className="hint">Anyone offline when you start is left out.</p>}
+          {wrongSeats && <p className="hint">{room.seats.length < min ? `You need at least ${min === 2 ? "two" : min} players. Bots count.` : `This map seats ${max} at most.`}</p>}
         </>
       ) : (
         <p role="status">Waiting for {host?.name ?? "the host"} to start the game.</p>

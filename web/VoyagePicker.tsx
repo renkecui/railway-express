@@ -4,7 +4,7 @@ import type { Voyage } from "../shared/types.ts";
 
 const seatsText = ({ min, max }: { min: number; max: number }) => (min === max ? `${min} players` : `${min} to ${max} players`);
 
-/** The host picks a chart and add-ons; everyone else sees what was picked. */
+/** The host picks a map and add-ons; everyone else sees what was picked. */
 export function VoyagePicker({ voyage, hosting, live, onChange }: {
   voyage: Voyage; hosting: boolean; live: boolean; onChange: (voyage: Voyage) => void;
 }) {
@@ -15,29 +15,29 @@ export function VoyagePicker({ voyage, hosting, live, onChange }: {
   });
   return (
     <section className="voyage" aria-labelledby="voyage-title">
-      <h2 id="voyage-title">Chart</h2>
+      <h2 id="voyage-title">Map</h2>
       {hosting
         ? (
           <select aria-labelledby="voyage-title" value={voyage.chart} disabled={!live} onChange={(e) => onChange({ ...voyage, chart: e.target.value })}>
-            <option value={HOME}>The home archipelago</option>
-            {CHARTS.map((c) => <option key={c.id} value={c.id}>{c.name} ({seatsText(c.players)})</option>)}
+            <option value={HOME}>North America: the original map</option>
+            {CHARTS.map((c) => <option key={c.id} value={c.id}>{c.inspiredBy} ({seatsText(c.players)})</option>)}
           </select>
         )
-        : <p><strong>{own?.name ?? "The home archipelago"}</strong></p>}
-      <p className="hint">{own?.blurb ?? "The original chart, with no extra rules."} For {seatsText(seatsFor(voyage))}.</p>
+        : <p><strong>{own?.inspiredBy ?? "North America: the original map"}</strong></p>}
+      <p className="hint">{own ? `${own.name}. ${own.blurb}` : "The original game, with no extra rules."} For {seatsText(seatsFor(voyage))}.</p>
       {hosting
         ? (
           <details>
-            <summary>Add-ons{addons.length > 0 && `: ${addons.map((a) => a.name).join(", ")}`}</summary>
+            <summary>Add-ons{addons.length > 0 && `: ${addons.map((a) => a.inspiredBy).join(", ")}`}</summary>
             {ADDONS.map((a) => (
               <label key={a.id} className="addon">
                 <input type="checkbox" checked={voyage.addons.includes(a.id)} disabled={!live} onChange={() => toggle(a)} />
-                <span><strong>{a.name}</strong> <span className="hint">{a.blurb}</span></span>
+                <span><strong>{a.inspiredBy}</strong> <span className="hint">{a.blurb}</span></span>
               </label>
             ))}
           </details>
         )
-        : addons.length > 0 && <p className="hint">With {addons.map((a) => a.name).join(", ")}.</p>}
+        : addons.length > 0 && <p className="hint">With {addons.map((a) => a.inspiredBy).join(", ")}.</p>}
     </section>
   );
 }

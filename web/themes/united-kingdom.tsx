@@ -125,7 +125,7 @@ const Landmark = ({ island: { id, x, y } }: { island: DrawnIsland }) => (
 
 /** Iron rails on sleepers; a chain across the sea, where one space asks for moonlight. */
 const Way = ({ lane, lit }: { lane: DrawnLane; lit: boolean }) => {
-  const ferry = lane.tags?.includes("ferry"), first = lane.floats[0]!;
+  const ferry = lane.tags?.includes("ferry"), first = lane.spaces[0]!;
   if (ferry) return (
     <>
       <path className={lit ? "uk-chain is-lit" : "uk-chain"} d={lane.rope} />

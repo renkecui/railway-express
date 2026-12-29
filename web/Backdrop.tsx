@@ -3,13 +3,13 @@ import type { Voyage } from "../shared/types.ts";
 import { SeaChart } from "./SeaChart.tsx";
 
 const EVENING = {
-  tide: "falling" as const,
   players: [0, 1, 2, 3, 4].map((i) => ({ id: String(i), name: "" })),
   lit: {
-    "wrenhaven-cinder": "0", "cinder-midwater": "0", "midwater-gannet": "0", "gannet-osprey": "0", "ashby-osprey": "0",
-    "hollowell-nettle": "1", "nettle-varr": "1", "varr-coldharbour": "1", "coldharbour-skerrin": "1", "skerrin-last": "1",
-    "oldtooth-ombry": "2", "ombry-quillon": "2", "thistlay-quillon": "2",
-    "bellwether-ivory": "3", "ivory-rushlight": "3",
+    "seattle-helena": "0", "helena-duluth": "0", "duluth-toronto": "0", "toronto-montreal": "0", "montreal-boston": "0",
+    "losangeles-elpaso": "1", "elpaso-houston": "1", "houston-neworleans": "1", "neworleans-miami": "1",
+    "denver-kansascity": "2", "kansascity-saintlouis": "2", "saintlouis-pittsburgh": "2", "newyork-pittsburgh": "2",
+    "sanfrancisco-saltlake": "3", "saltlake-denver": "3", "denver-oklahoma": "3",
+    "raleigh-nashville": "4", "littlerock-nashville": "4", "dallas-littlerock": "4",
   },
 };
 const nothing = () => {};
@@ -19,7 +19,7 @@ export function Backdrop({ voyage, children }: { voyage?: Voyage; children: Reac
   return (
     <div className="shore-page">
       <div className="shore-chart" aria-hidden="true" inert>
-        <SeaChart state={voyage?.chart ? { ...EVENING, voyage, lit: {} } : EVENING} open={[]} routes={[]} onPick={nothing} onLook={nothing} />
+        <SeaChart still state={voyage?.chart ? { ...EVENING, voyage, lit: {} } : EVENING} fresh={[]} open={[]} routes={[]} onPick={nothing} onLook={nothing} />
       </div>
       <main className="shore-panel">{children}</main>
     </div>

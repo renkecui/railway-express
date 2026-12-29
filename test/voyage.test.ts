@@ -27,14 +27,6 @@ it("ids are unique and seats make sense", () => {
   }
 });
 
-it("carries on with a game stored before there were expansions", () => {
-  const { voyage: _, twists: __, owed: ___, ...old } = createGame(seats(3), 7);
-  let s = JSON.parse(JSON.stringify(old)) as GameState;
-  expect(viewFor(s, "p0").voyage).toEqual({ chart: "", addons: [] });
-  for (let n = 0; n < 1000 && waitingOn(s).length > 0; n++) s = autoplay(s, waitingOn(s)[0]!)!;
-  expect(viewFor(s, "p0").final).toHaveLength(3);
-});
-
 it("refuses choices nobody offered", () => {
   const s = createGame(seats(2), 1);
   for (const id of [undefined, null, {}, "", "india/x", "__proto__"]) {

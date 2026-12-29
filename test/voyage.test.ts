@@ -3,7 +3,7 @@ import { applyAction, createGame, viewFor, waitingOn, type GameState } from "../
 import { ADDON_LISTINGS, listing, MAP_LISTINGS, seatsFor } from "../shared/catalogue.ts";
 import { ADDONS, CHARTS, checkVoyage } from "../shared/expansions/index.ts";
 import { definitionOf, download, themeOf } from "../web/expansions.ts";
-import { CLASHES, OFFERED_ADDONS, WITHHELD } from "../shared/withheld.ts";
+import { CLASHES, OFFERED_ADDONS, savedVoyage, WITHHELD } from "../shared/withheld.ts";
 import { autoplay } from "../worker/autoplay.ts";
 
 const seats = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `p${i}`, name: `P${i}` }));
@@ -25,6 +25,18 @@ describe("checkVoyage", () => {
   });
   it("names only things that exist", () => {
     for (const id of [...Object.keys(WITHHELD), ...CLASHES.flatMap((c) => [c.chart, c.addon])]) expect(listing(id).id).toBe(id);
+  });
+  it("a saved lobby loses a withheld choice, but a saved game goes on", () => {
+    const home = { chart: "", addons: [] }, fine = { chart: "india", addons: ["storehouses"] };
+    expect(savedVoyage(undefined, false)).toEqual(home);
+    expect(savedVoyage(fine, false)).toEqual(fine);
+    for (const old of [{ chart: "pennsylvania", addons: [] }, { chart: "", addons: ["storm-dice"] }, { chart: "stay-at-home", addons: ["storehouses"] }]) {
+      expect(savedVoyage(old, false)).toEqual(home);
+      expect(savedVoyage(old, true)).toEqual(old);
+      const saved = JSON.parse(JSON.stringify(createGame(seats(3), 1, old))) as GameState;
+      expect(viewFor(saved, "p0").voyage).toEqual(old);
+      expect(waitingOn(saved).length).toBeGreaterThan(0);
+    }
   });
   it("refuses anything else", () => {
     for (const bad of [undefined, null, 3, "india", [], {}, { chart: "nowhere", addons: [] }, { chart: "__proto__", addons: [] }, { chart: "" }, { chart: "", addons: "x" }, { chart: "", addons: ["india"] }, { chart: "", addons: Array(99).fill(ADDONS[0]!.id) }]) {

@@ -21,6 +21,7 @@ export const CLASHES: readonly { chart: string; addon: string; why: string }[] =
   { chart: "heart-of-africa", addon: "storehouses", why: "terrain cards fill the storehouses" },
   { chart: "iberia", addon: "storehouses", why: "depots are placed before the first tickets are settled" },
   { chart: "south-korea", addon: "storehouses", why: "depots are placed before the first tickets are settled" },
+  { chart: "stay-at-home", addon: "storehouses", why: "trains on a family route never open a storehouse" },
   { chart: "stay-at-home", addon: "grand-ledger", why: "first tickets that nobody kept come back" },
 ];
 
@@ -33,3 +34,7 @@ export const OFFERED_ADDONS = ADDON_LISTINGS.filter((l) => !isOut(l.id));
 export const isOffered = ({ chart, addons }: Voyage) =>
   (chart === HOME || OFFERED_MAPS.some((l) => l.id === chart))
   && addons.every((id) => OFFERED_ADDONS.some((l) => l.id === id) && !clash(chart, id));
+
+/** The voyage of a saved room. A game keeps what it was started with; a lobby falls back to the home map if its choice is withheld. */
+export const savedVoyage = (saved: Voyage | undefined, started: boolean): Voyage =>
+  saved && (started || isOffered(saved)) ? saved : { chart: HOME, addons: [] };

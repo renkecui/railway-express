@@ -14,6 +14,7 @@ Players cannot choose these until they are fixed. Then delete the line in `share
 These pairs are withheld, but each works without the other:
 - [ ] Heart of Africa with Europa 1912: terrain cards fill storehouses. (drafted)
 - [ ] Iberia or South Korea with Europa 1912: depots are placed before the first tickets are settled. (drafted)
+- [ ] Stay at Home with Europa 1912: placing trains on a family route never offers the storehouse of a depot there.
 - [ ] Stay at Home with USA 1910: first tickets that nobody kept come back, though they should leave the game. (drafted)
 
 ## Smaller points

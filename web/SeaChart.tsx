@@ -1,19 +1,19 @@
 import { useEffect, useRef, type KeyboardEvent } from "react";
 import type { GameView } from "../shared/types.ts";
-import { DRAWN_ISLANDS, DRAWN_LANES, type DrawnIsland, type DrawnLane } from "./geometry.ts";
-import { cargoColour, playerColour, ShapeAt } from "./symbols.tsx";
+import { DRAWN_ISLANDS, DRAWN_LANES, type DrawnLane, type Space } from "./geometry.ts";
+import { cargoColour, inkOn, playerColour, playerInk, ShapeAt } from "./symbols.tsx";
 import { describeLane } from "./words.ts";
 import { WORLD_MAP } from "./WorldMap.tsx";
 
 export interface Route { from: string; to: string }
 
-type ChartState = Pick<GameView, "lit" | "tide"> & { players: { id: string; name: string }[] };
+type ChartState = Pick<GameView, "lit"> & { players: { id: string; name: string }[] };
 
 interface Props {
   state: ChartState;
-  /** Lanes the player may light now. */
+  /** Routes the player may claim now. */
   open: string[];
-  /** Commissions to point out: both cities get a ring. */
+  /** Tickets to point out: both cities get a ring. */
   routes: Route[];
   onPick: (lane: string) => void;
   /** Reports the lane under the pointer or focus, legal or not. */
@@ -58,16 +58,11 @@ export function SeaChart({ state, open, routes, onPick, onLook }: Props) {
 
   return (
     <div className="chart" ref={scroller}>
-      <svg viewBox={`${VIEW.left} 0 ${VIEW.width} 650`} className={`tide-${state.tide}`} role="group" aria-label="Map of North America">
+      <svg viewBox={`${VIEW.left} 0 ${VIEW.width} 650`} role="group" aria-label="Map of North America">
         <defs>
-          <radialGradient id="glow">
-            <stop offset="0" stopColor="#ffd27a" stopOpacity=".62" />
-            <stop offset=".5" stopColor="#ffb347" stopOpacity=".2" />
-            <stop offset="1" stopColor="#ffb347" stopOpacity="0" />
-          </radialGradient>
-          <pattern id="sand" width="9" height="9" patternUnits="userSpaceOnUse">
-            <path className="grains" d="M1.5 2h0M6 1h0M4 5.5h0M8 7h0M1 8h0" />
-          </pattern>
+          <filter id="train-shadow" x="-30%" y="-60%" width="160%" height="240%">
+            <feDropShadow dx="0" dy="1.6" stdDeviation="1" floodColor="#06161c" floodOpacity=".75" />
+          </filter>
         </defs>
         {WORLD_MAP}
         {DRAWN_LANES.map((lane) => {
@@ -77,9 +72,6 @@ export function SeaChart({ state, open, routes, onPick, onLook }: Props) {
             : <LitLane key={lane.id} lane={lane} seat={seatOf(owner)} />;
         })}
         {SHORES}
-        {DRAWN_ISLANDS.filter((i) => i.port).map((i) => (
-          <Lighthouse key={i.id} island={i} />
-        ))}
         {routes.map((r) => <RouteMark key={`${r.from}>${r.to}`} route={r} />)}
         {NAMES}
         {DRAWN_LANES.map((lane) => {
@@ -87,7 +79,7 @@ export function SeaChart({ state, open, routes, onPick, onLook }: Props) {
           const ownerName = state.players[seatOf(state.lit[lane.id])]?.name;
           const pick = isOpen ? {
             role: "button", tabIndex: 0,
-            "aria-label": `Light ${describeLane(lane, state.tide)}`,
+            "aria-label": `Claim ${describeLane(lane)}`,
             onClick: () => onPick(lane.id),
             onFocus: () => onLook(lane.id),
             onBlur: () => onLook(null),
@@ -98,7 +90,7 @@ export function SeaChart({ state, open, routes, onPick, onLook }: Props) {
             },
           } : {
             role: "img",
-            "aria-label": `${describeLane(lane, state.tide)} ${ownerName ? `Lit by ${ownerName}.` : "Dark."}`,
+            "aria-label": `${describeLane(lane)} ${ownerName ? `Claimed by ${ownerName}.` : "Open."}`,
             onClick: () => onLook(lane.id),
           };
           return (
@@ -114,45 +106,34 @@ export function SeaChart({ state, open, routes, onPick, onLook }: Props) {
   );
 }
 
+const place = ({ x, y, angle }: Space) => `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${angle.toFixed(1)})`;
+
+/** Empty spaces in the colour of the cards they cost. */
 function DarkLane({ lane, open, muted }: { lane: DrawnLane; open: boolean; muted: boolean }) {
   return (
-    <g className={`lane${open ? " is-open" : ""}${muted ? " is-muted" : ""}${lane.shoal ? " is-shoal" : ""}`} style={{ color: cargoColour(lane.cargo) }}>
-      {lane.shoal && <path className="sandbar" d={lane.hit} />}
-      {lane.shoal && <path className="sandbar-grain" d={lane.hit} />}
-      <path className="rope" d={lane.rope} />
-      {lane.floats.map((p, i) => (
-        <g key={i}>
-          <circle className="float" cx={p.x} cy={p.y} r="9.6" />
-          {lane.cargo && <ShapeAt card={lane.cargo} x={p.x} y={p.y} size={11} />}
+    <g className={`lane${open ? " is-open" : ""}${muted ? " is-muted" : ""}`} style={{ color: cargoColour(lane.cargo) }}>
+      {lane.spaces.map((space, i) => (
+        <g key={i} transform={place(space)}>
+          <rect className="space" x={-lane.size / 2} y={-5.6} width={lane.size} height={11.2} rx={2} />
+          {lane.cargo && <g style={{ color: inkOn(lane.cargo) }}><ShapeAt card={lane.cargo} x={0} y={0} size={8} /></g>}
         </g>
       ))}
     </g>
   );
 }
 
+/** A plastic train on every space, in its owner's colour. */
 function LitLane({ lane, seat }: { lane: DrawnLane; seat: number }) {
+  const w = lane.size + 1.5;
   return (
-    <g className="lit" style={{ color: playerColour(seat) }}>
-      <path className="lit-rope" d={lane.rope} />
-      {lane.floats.map((p, i) => <circle key={i} cx={p.x} cy={p.y} r="25" fill="url(#glow)" />)}
-      {lane.floats.map((p, i) => (
-        <g key={i}>
-          <path className="lantern" d={`M${p.x - 5} ${p.y - 10.5}h10l5.5 7.5v6l-5.5 7.5h-10l-5.5-7.5v-6Z`} />
-          <circle className="flame" cx={p.x} cy={p.y} r="7.4" />
-          <g className="flame-mark"><ShapeAt seat={seat} x={p.x} y={p.y} size={10.5} /></g>
+    <g className="lit" style={{ color: playerColour(seat) }} filter="url(#train-shadow)">
+      {lane.spaces.map((space, i) => (
+        <g key={i} transform={place(space)}>
+          <rect className="train" x={-w / 2} y={-8} width={w} height={16} rx={3.5} />
+          <path className="train-roof" d={`M${-w / 2 + 4} -5H${w / 2 - 4}`} />
+          <g style={{ color: playerInk(seat) }}><ShapeAt seat={seat} x={0} y={1.2} size={10.5} /></g>
         </g>
       ))}
-    </g>
-  );
-}
-
-/** Marks a port. It is only a landmark. */
-function Lighthouse({ island: { x, y } }: { island: DrawnIsland }) {
-  return (
-    <g>
-      <path className="beams" d={`M${x - 9} ${y - 9}l-10-4.5v9ZM${x + 9} ${y - 9}l10-4.5v9Z`} />
-      <path className="tower" d={`M${x - 4.5} ${y - 4}h9l3 18h-15Z`} />
-      <path className="lamp" d={`M${x - 5} ${y - 13}h10v9h-10ZM${x - 6.5} ${y - 13}L${x} ${y - 19}L${x + 6.5} ${y - 13}Z`} />
     </g>
   );
 }
@@ -163,7 +144,7 @@ function RouteMark({ route }: { route: Route }) {
   return (
     <g className="route-mark">
       <path className="route-line" d={`M${a.x} ${a.y}L${b.x} ${b.y}`} />
-      {[a, b].map((i) => <circle key={i.id} className="route-ring" cx={i.x} cy={i.y} r="30" />)}
+      {[a, b].map((i) => <circle key={i.id} className="route-ring" cx={i.x} cy={i.y} r="20" />)}
     </g>
   );
 }

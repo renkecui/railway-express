@@ -4,6 +4,7 @@ import { drawMap, saveMap } from "../world-map.mjs";
 
 /** Longitude, latitude, and for inland cities how loosely the map follows them. */
 const WHERE = {
+  "Vancouver": [-123.1, 49.3], "Dallas": [-96.8, 32.8, 1], "Pittsburgh": [-80, 40.4, 1], "Washington": [-77, 38.9, 0.1], "Charleston": [-79.9, 32.8],
   "Seattle": [-122.3, 47.6], "Portland": [-122.7, 45.5], "San Francisco": [-122.4, 37.8], "Los Angeles": [-118.2, 34.05],
   "Boston": [-71.1, 42.4], "New York": [-74, 40.7], "Raleigh": [-78.6, 35.8, 0.1], "Miami": [-80.2, 25.8],
   "New Orleans": [-90.1, 30], "Houston": [-95.4, 29.8], "El Paso": [-106.5, 31.8, 0.1],

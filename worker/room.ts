@@ -1,5 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
-import { applyAction, createGame, viewFor, waitingOn, type GameState } from "../shared/game.ts";
+import { applyAction, createGame, RULES_VERSION, viewFor, waitingOn, type GameState } from "../shared/game.ts";
 import { MAX_SEATS, type ClientMessage, type PlayerId, type RoomView, type ServerMessage } from "../shared/types.ts";
 import { autoplay } from "./autoplay.ts";
 import type { Env } from "./index.ts";
@@ -296,7 +296,10 @@ export class Room extends DurableObject<Env> {
   // ---- State ----
 
   private load(): StoredRoom | undefined {
-    return this.ctx.storage.kv.get<StoredRoom>("room");
+    const room = this.ctx.storage.kv.get<StoredRoom>("room");
+    // A game begun under older rules cannot go on: its players return to the lobby.
+    if (room?.game && room.game.version !== RULES_VERSION) room.game = null;
+    return room;
   }
 
   private mustLoad(): StoredRoom {

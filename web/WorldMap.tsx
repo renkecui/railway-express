@@ -1,10 +1,12 @@
 /** The cartoon map under the chart. Fixed, so it is drawn once. */
 import type { ReactNode } from "react";
+import { isBusy } from "./geometry.ts";
 import { borders, lakes, land } from "./homeMap.ts";
 
 type Spot = [x: number, y: number, size?: number];
 
-const scatter = (spots: Spot[], drawing: ReactNode) => spots.map(([x, y, size = 1]) => (
+/** Leaves out whatever would sit under a route. */
+const scatter = (spots: Spot[], drawing: ReactNode) => spots.filter(([x, y, size = 1]) => !isBusy(x, y, 17 * size)).map(([x, y, size = 1]) => (
   <g key={`${x} ${y}`} transform={`translate(${x} ${y}) scale(${size})`}>{drawing}</g>
 ));
 

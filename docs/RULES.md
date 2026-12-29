@@ -1,36 +1,36 @@
 # Lantern Tide: rules
 
-The archipelago has gone dark. 2-5 rival lamplighters string lanterns along its sea lanes.
-Most points when the oil runs out wins.
+The base game follows Ticket to Ride (the US map), checked against the publisher's rulebook.
+2-5 players claim railway routes across North America to connect the cities on their secret destination tickets.
+Most points at the end wins.
 
 ## Setup
-- Each player: 30 lanterns and 4 secret commissions, of which they keep at least 2. Everyone chooses at once.
-- Deck: 14 each of six cargoes plus 12 moonlight (wild) = 96. Five cards lie face up in the market.
-- Tide starts High. Turn order is seat order; the first player is random.
-- The first player starts with 4 cargo cards, the second with 5, the third with 6, and so on, to make up for going later.
+- Each player: 45 trains, 4 train cards and 3 destination tickets, of which they keep at least 2. Everyone chooses at once; the rest go to the bottom of the pile.
+- Train cards: 12 each of eight colours (pink, white, blue, yellow, orange, black, red, green) plus 14 locomotives = 110. Five lie face up.
+- Destination tickets: 30.
+- Turn order is seat order; the first player is random.
 
 ## On your turn, do exactly one thing
-1. **Sweep the market**: take every face-up card of one cargo. If that is only one card, also draw one from the deck. Moonlight is different: take exactly one moonlight and nothing else.
-2. **Draw blind**: two cards from the deck.
-3. **Light a lane**: pay cards of the lane's cargo equal to its cost and place that many lanterns as its length. Open-water lanes take any single cargo. Moonlight substitutes for anything; your real cargo cards are spent first.
-4. **Take commissions**: draw three, keep at least one. Rejected ones go to the bottom of the pile.
+1. **Draw train cards**: two, each either face up or from the deck. A face-up card is replaced at once, so its replacement can be the second card.
+   - A face-up locomotive is the whole turn, and can never be the second card. One drawn from the deck counts as a normal card.
+   - Whenever three of the five face-up cards are locomotives, all five are discarded and replaced.
+   - An empty deck reshuffles the discards. If no second card can be drawn, the turn ends.
+2. **Claim a route**: pay as many cards of the route's colour as it has spaces, and place that many trains. Grey routes take any one colour. Locomotives are wild; your real colour cards are spent first.
+3. **Draw destination tickets**: three (or as many as are left), keep at least one. The rest go to the bottom of the pile.
 
-If none of these is possible, you pass. An empty deck reshuffles the discards.
+If none of these is possible, you pass.
 
-## Lanes
-- One owner per lane. Twin lanes run side by side: one player may never own both, and with 2-3 players only one of the pair can be lit.
-- You need at least as many lanterns as the lane's length.
-
-## The tide
-Turns after each full round: High, Falling, Low, Rising, High...
-Only shoal lanes care. At High they cost one card fewer (you still place full lanterns). At Low they cannot be lit.
+## Routes
+- 78 connections, 22 of them double: 100 routes, 1 to 6 spaces long.
+- One owner per route. One player may never own both routes of a double, and with 2-3 players only one of the two can be claimed.
+- You need at least as many trains as the route has spaces.
 
 ## Scoring
-- Lane length 1/2/3/4/5 scores 1/2/4/7/10 at once. (A length of 6 would score 15.)
-- End: each commission joined by your own lanes scores its value; each one not joined loses it.
-- End: the longest continuous path scores 10. Count its lanterns; it may loop and pass an island again, but uses each lane once. Side branches do not count. Ties all score.
-- Tie-break: more completed commissions, then the longest path, then shared victory.
+- Route length 1/2/3/4/5/6 scores 1/2/4/7/10/15 at once.
+- End: each ticket whose cities are connected by your own routes scores its value; each other one loses it.
+- End: the longest continuous path scores 10. Count its trains; it may loop and pass a city again, but uses each train once. Ties all score.
+- Tie-break: more completed tickets, then the longest path, then shared victory.
 
 ## End
-When a turn ends with a player on 2 or fewer lanterns, every other player gets one last turn.
+When a turn ends with a player on 2 or fewer trains, every player gets one last turn, including that player.
 The game also ends if every player passes in a row.

@@ -1,6 +1,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { applyAction, createGame, viewFor, waitingOn, type GameState } from "../shared/game.ts";
-import { MAX_SEATS, type ClientMessage, type PlayerId, type RoomView, type ServerMessage } from "../shared/types.ts";
+import { MAX_SEATS, type ClientMessage, type PlayerId, type RoomView, type ServerMessage, type Voyage } from "../shared/types.ts";
+import { checkVoyage, HOME, seatsFor } from "../shared/expansions/index.ts";
 import { autoplay } from "./autoplay.ts";
 import type { Env } from "./index.ts";
 import { botName, cleanName, distinctName } from "./names.ts";
@@ -35,6 +36,8 @@ interface StoredRoom {
   host: PlayerId;
   nextSeat: number;
   seats: StoredSeat[];
+  /** Absent in rooms made before there were expansions. */
+  voyage?: Voyage;
   game: GameState | null;
   /** When the next bot action is due, or null. */
   botAt: number | null;
@@ -205,15 +208,26 @@ export class Room extends DurableObject<Env> {
         }
         return;
       }
+      case "voyage": {
+        lobbyOnly();
+        const voyage = checkVoyage(message.voyage);
+        if (!voyage) throw new Refusal("There is no such chart or add-on.");
+        room.voyage = voyage;
+        return;
+      }
       case "start": {
         lobbyOnly();
         const present = room.seats.filter((s) => this.isPresent(s));
         if (present.length < 2) throw new Refusal("You need at least two players.");
+        const { min, max } = seatsFor(voyageOf(room));
+        if (present.length < min || present.length > max) {
+          throw new Refusal(min === max ? `This chart needs exactly ${min} players.` : `This chart is for ${min} to ${max} players.`);
+        }
         room.seats = present;
         // All 53 bits of a safe integer: a smaller seed could be brute-forced from a player's own cards.
         const [high, low] = crypto.getRandomValues(new Uint32Array(2)) as unknown as [number, number];
         const seed = (high >>> 11) * 2 ** 32 + low;
-        room.game = createGame(present.map(({ id, name }) => ({ id, name })), seed);
+        room.game = createGame(present.map(({ id, name }) => ({ id, name })), seed, voyageOf(room));
         return;
       }
       case "autopilot": {
@@ -346,7 +360,7 @@ export class Room extends DurableObject<Env> {
       const sockets = bot ? [] : this.socketsOf(id);
       if (sockets.length === 0) continue;
       const view: RoomView = {
-        code: room.code, host: room.host, you: id, seats, game: room.game && viewFor(room.game, id),
+        code: room.code, host: room.host, you: id, seats, voyage: voyageOf(room), game: room.game && viewFor(room.game, id),
       };
       for (const ws of sockets) send(ws, { t: "room", room: view });
     }
@@ -365,6 +379,8 @@ export class Room extends DurableObject<Env> {
   }
 }
 
+const voyageOf = (room: StoredRoom): Voyage => room.voyage ?? { chart: HOME, addons: [] };
+
 /** The bot or autopiloted player who should act next, if any. */
 function nextAutomatic(room: StoredRoom): PlayerId | undefined {
   if (!room.game) return undefined;
@@ -372,7 +388,7 @@ function nextAutomatic(room: StoredRoom): PlayerId | undefined {
 }
 
 const MESSAGE_TYPES: ReadonlySet<unknown> = new Set<ClientMessage["t"]>([
-  "hello", "addBot", "removeSeat", "start", "act", "autopilot", "rematch",
+  "hello", "addBot", "removeSeat", "voyage", "start", "act", "autopilot", "rematch",
 ]);
 
 /** Checks the frame and the message type only; fields are checked where they are used. */

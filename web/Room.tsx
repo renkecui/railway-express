@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useLayoutEffect, useState, type FormEvent } from "react";
 import { MAX_NAME } from "../shared/types.ts";
 import { Backdrop } from "./Backdrop.tsx";
 import { Game } from "./Game.tsx";
@@ -47,6 +47,11 @@ function Joined({ code, name, onLeaveSeat }: { code: string; name: string; onLea
 /** Whatever the connection is doing, this shows it. */
 export function RoomScreen({ code, connection, onLeaveSeat }: { code: string; connection: RoomConnection; onLeaveSeat: () => void }) {
   const { room, status, error, send } = connection;
+  const chart = room?.voyage.chart ?? "";
+  useLayoutEffect(() => {
+    if (chart) document.documentElement.dataset.theme = chart;
+    return () => { delete document.documentElement.dataset.theme; };
+  }, [chart]);
 
   if (status === "failed") {
     return (

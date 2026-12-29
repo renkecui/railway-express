@@ -1,12 +1,16 @@
-import { useEffect, useRef, type KeyboardEvent } from "react";
-import type { GameView } from "../shared/types.ts";
-import { DRAWN_ISLANDS, DRAWN_LANES, type DrawnIsland, type DrawnLane } from "./geometry.ts";
+import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
+import type { Cargo } from "../shared/chart.ts";
+import { chartOf } from "../shared/expansions/index.ts";
+import type { Extras, GameView, Voyage } from "../shared/types.ts";
+import { drawingOf, type DrawnIsland, type DrawnLane, type Drawing } from "./geometry.ts";
 import { cargoColour, playerColour, ShapeAt } from "./symbols.tsx";
+import { themeOf } from "./themes/index.ts";
+import type { Theme } from "./themes/theme.ts";
 import { describeLane } from "./words.ts";
 
 export interface Route { from: string; to: string }
 
-type ChartState = Pick<GameView, "lit" | "beacons" | "tide"> & { players: { id: string; name: string }[] };
+type ChartState = Pick<GameView, "lit" | "tide"> & Partial<Pick<GameView, "voyage" | "extras" | "cargo">> & { players: { id: string; name: string }[] };
 
 interface Props {
   state: ChartState;
@@ -19,24 +23,45 @@ interface Props {
   onLook: (lane: string | null) => void;
 }
 
-const islandAt = new Map(DRAWN_ISLANDS.map((i) => [i.id, i]));
+/** The parts that never change during a game: React skips them on every later render. */
+interface Scenery { drawing: Drawing; theme: Theme; ground: ReactNode; places: ReactNode; names: ReactNode }
+const sceneries = new Map<string, Scenery>();
 
-// Fixed elements: React skips them on every later render.
-const DEPTHS = [0, 1, 2, 3].map((level) => (
-  <g key={level} className={`depth depth-${level}`}>
-    {DRAWN_ISLANDS.map((i) => <path key={i.id} className="depth-line" d={i.depths[level]} />)}
-    {DRAWN_ISLANDS.map((i) => <path key={i.id} className="depth-fill" d={i.depths[level]} />)}
-  </g>
-));
-const SHORES = DRAWN_ISLANDS.map((i) => <path key={i.id} className="shore" d={i.shore} />);
-const NAMES = DRAWN_ISLANDS.map((i) => (
-  <text key={i.id} className="island-name" x={i.label.x} y={i.label.y} textAnchor="middle">{i.name}</text>
-));
+function sceneryOf(voyage: Voyage): Scenery {
+  let scenery = sceneries.get(voyage.chart);
+  if (!scenery) {
+    const theme = themeOf(voyage.chart);
+    const { Ground, Place, Defs } = theme;
+    const drawing = drawingOf(chartOf(voyage));
+    const { islands } = drawing;
+    scenery = {
+      drawing, theme,
+      ground: <>
+        {Defs && <defs><Defs /></defs>}
+        {Ground ? <g className="ground"><Ground /></g> : [0, 1, 2, 3].map((level) => (
+          <g key={level} className={`depth depth-${level}`}>
+            {islands.map((i) => <path key={i.id} className="depth-line" d={i.depths[level]} />)}
+            {islands.map((i) => <path key={i.id} className="depth-fill" d={i.depths[level]} />)}
+          </g>
+        ))}
+      </>,
+      places: islands.map((i) => (Place ? <Place key={i.id} island={i} /> : <path key={i.id} className="shore" d={i.shore} />)),
+      names: islands.map((i) => <text key={i.id} className="island-name" x={i.label.x} y={i.label.y} textAnchor="middle">{i.name}</text>),
+    };
+    sceneries.set(voyage.chart, scenery);
+  }
+  return scenery;
+}
+
+const AT_HOME: Voyage = { chart: "", addons: [] };
 
 /** Wider than the 1000-unit chart, so that names at the edges fit. */
 const VIEW = { left: -20, width: 1050 };
 
 export function SeaChart({ state, open, routes, onPick, onLook }: Props) {
+  const { voyage = AT_HOME, extras, cargo = {} } = state;
+  const { drawing: { islands, lanes: drawnLanes, islandAt }, theme, ground, places, names } = sceneryOf(voyage);
+  const lanes = drawnLanes.map((l) => (l.id in cargo ? { ...l, cargo: cargo[l.id] as Cargo | null } : l));
   const scroller = useRef<HTMLDivElement>(null);
   const seatOf = (player: string | undefined) => state.players.findIndex((p) => p.id === player);
   const openLanes = new Set(open);
@@ -74,25 +99,26 @@ export function SeaChart({ state, open, routes, onPick, onLook }: Props) {
             <path className="grains" d="M1.5 2h0M6 1h0M4 5.5h0M8 7h0M1 8h0" />
           </pattern>
         </defs>
-        {DEPTHS}
-        {DRAWN_LANES.map((lane) => {
+        {ground}
+        {lanes.map((lane) => {
           const owner = state.lit[lane.id];
           return owner === undefined
-            ? <DarkLane key={lane.id} lane={lane} open={openLanes.has(lane.id)} muted={open.length > 0 && !openLanes.has(lane.id)} />
-            : <LitLane key={lane.id} lane={lane} seat={seatOf(owner)} />;
+            ? <DarkLane key={lane.id} theme={theme} lane={lane} open={openLanes.has(lane.id)} muted={open.length > 0 && !openLanes.has(lane.id)} />
+            : <LitLane key={lane.id} theme={theme} lane={lane} seat={seatOf(owner)} />;
         })}
-        {SHORES}
-        {DRAWN_ISLANDS.filter((i) => i.port).map((i) => (
-          <Beacon key={i.id} island={i} seat={seatOf(state.beacons[i.id])} />
+        {places}
+        {islands.filter((i) => i.port).map((i) => (
+          <Lighthouse key={i.id} theme={theme} island={i} />
         ))}
-        {routes.map((r) => <RouteMark key={`${r.from}>${r.to}`} route={r} />)}
-        {NAMES}
-        {DRAWN_LANES.map((lane) => {
+        {routes.map((r) => <RouteMark key={`${r.from}>${r.to}`} route={r} drawing={drawingOf(chartOf(voyage))} />)}
+        {names}
+        {extras?.marks.map((m) => <Mark key={`${m.at} ${m.text} ${m.title}`} mark={m} seat={seatOf(m.owner)} drawing={drawingOf(chartOf(voyage))} />)}
+        {lanes.map((lane) => {
           const isOpen = openLanes.has(lane.id);
           const ownerName = state.players[seatOf(state.lit[lane.id])]?.name;
           const pick = isOpen ? {
             role: "button", tabIndex: 0,
-            "aria-label": `Light ${describeLane(lane, state.tide)}`,
+            "aria-label": `Light ${describeLane(lane, state.tide, voyage)}`,
             onClick: () => onPick(lane.id),
             onFocus: () => onLook(lane.id),
             onBlur: () => onLook(null),
@@ -103,7 +129,7 @@ export function SeaChart({ state, open, routes, onPick, onLook }: Props) {
             },
           } : {
             role: "img",
-            "aria-label": `${describeLane(lane, state.tide)} ${ownerName ? `Lit by ${ownerName}.` : "Dark."}`,
+            "aria-label": `${describeLane(lane, state.tide, voyage)} ${ownerName ? `Lit by ${ownerName}.` : "Dark."}`,
             onClick: () => onLook(lane.id),
           };
           return (
@@ -119,15 +145,15 @@ export function SeaChart({ state, open, routes, onPick, onLook }: Props) {
   );
 }
 
-function DarkLane({ lane, open, muted }: { lane: DrawnLane; open: boolean; muted: boolean }) {
+function DarkLane({ theme: { Way, Space }, lane, open, muted }: { theme: Theme; lane: DrawnLane; open: boolean; muted: boolean }) {
   return (
-    <g className={`lane${open ? " is-open" : ""}${muted ? " is-muted" : ""}${lane.shoal ? " is-shoal" : ""}`} style={{ color: cargoColour(lane.cargo) }}>
+    <g className={`lane${open ? " is-open" : ""}${muted ? " is-muted" : ""}${lane.shoal ? " is-shoal" : ""}${tagClasses(lane)}`} style={{ color: cargoColour(lane.cargo) }}>
       {lane.shoal && <path className="sandbar" d={lane.hit} />}
       {lane.shoal && <path className="sandbar-grain" d={lane.hit} />}
-      <path className="rope" d={lane.rope} />
+      {Way ? <Way lane={lane} lit={false} /> : <path className="rope" d={lane.rope} />}
       {lane.floats.map((p, i) => (
         <g key={i}>
-          <circle className="float" cx={p.x} cy={p.y} r="9.6" />
+          {Space ? <g className="space" transform={`translate(${p.x} ${p.y})`}><Space lane={lane} /></g> : <circle className="float" cx={p.x} cy={p.y} r="9.6" />}
           {lane.cargo && <ShapeAt card={lane.cargo} x={p.x} y={p.y} size={11} />}
         </g>
       ))}
@@ -135,15 +161,17 @@ function DarkLane({ lane, open, muted }: { lane: DrawnLane; open: boolean; muted
   );
 }
 
-function LitLane({ lane, seat }: { lane: DrawnLane; seat: number }) {
+function LitLane({ theme: { Way, Lantern }, lane, seat }: { theme: Theme; lane: DrawnLane; seat: number }) {
   return (
     <g className="lit" style={{ color: playerColour(seat) }}>
-      <path className="lit-rope" d={lane.rope} />
+      {Way ? <Way lane={lane} lit /> : <path className="lit-rope" d={lane.rope} />}
       {lane.floats.map((p, i) => <circle key={i} cx={p.x} cy={p.y} r="25" fill="url(#glow)" />)}
       {lane.floats.map((p, i) => (
         <g key={i}>
-          <path className="lantern" d={`M${p.x - 5} ${p.y - 10.5}h10l5.5 7.5v6l-5.5 7.5h-10l-5.5-7.5v-6Z`} />
-          <circle className="flame" cx={p.x} cy={p.y} r="7.4" />
+          {Lantern ? <g transform={`translate(${p.x} ${p.y})`}><Lantern /></g> : <>
+            <path className="lantern" d={`M${p.x - 5} ${p.y - 10.5}h10l5.5 7.5v6l-5.5 7.5h-10l-5.5-7.5v-6Z`} />
+            <circle className="flame" cx={p.x} cy={p.y} r="7.4" />
+          </>}
           <g className="flame-mark"><ShapeAt seat={seat} x={p.x} y={p.y} size={10.5} /></g>
         </g>
       ))}
@@ -151,30 +179,46 @@ function LitLane({ lane, seat }: { lane: DrawnLane; seat: number }) {
   );
 }
 
-/** A lighthouse on every beacon port: dark with "3" until someone claims it. */
-function Beacon({ island: { x, y }, seat }: { island: DrawnIsland; seat: number }) {
-  const claimed = seat >= 0;
+/** Marks a port. It is only a landmark. */
+function Lighthouse({ theme: { Landmark }, island }: { theme: Theme; island: DrawnIsland }) {
+  const { x, y } = island;
+  if (Landmark) return <Landmark island={island} />;
   return (
-    <g className={claimed ? "beacon is-claimed" : "beacon"} style={claimed ? { color: playerColour(seat) } : undefined}>
-      {claimed && <circle cx={x} cy={y - 8} r="34" fill="url(#glow)" />}
+    <g>
       <path className="beams" d={`M${x - 9} ${y - 9}l-10-4.5v9ZM${x + 9} ${y - 9}l10-4.5v9Z`} />
       <path className="tower" d={`M${x - 4.5} ${y - 4}h9l3 18h-15Z`} />
       <path className="lamp" d={`M${x - 5} ${y - 13}h10v9h-10ZM${x - 6.5} ${y - 13}L${x} ${y - 19}L${x + 6.5} ${y - 13}Z`} />
-      <circle className="beacon-badge" cx={x + 13} cy={y + 10} r="8.5" />
-      {claimed
-        ? <g className="beacon-mark"><ShapeAt seat={seat} x={x + 13} y={y + 10} size={11} /></g>
-        : <text className="beacon-value" x={x + 13} y={y + 14} textAnchor="middle">3</text>}
     </g>
   );
 }
 
-function RouteMark({ route }: { route: Route }) {
+function RouteMark({ route, drawing: { islandAt, lanes } }: { route: Route; drawing: Drawing }) {
   const a = islandAt.get(route.from), b = islandAt.get(route.to);
+  const lane = lanes.find((l) => l.id === route.from);
+  if (lane) return <g className="route-mark"><path className="route-lane" d={lane.hit} /></g>;
   if (!a || !b) return null;
   return (
     <g className="route-mark">
       <path className="route-line" d={`M${a.x} ${a.y}L${b.x} ${b.y}`} />
-      {[a, b].map((i) => <circle key={i.id} className="route-ring" cx={i.x} cy={i.y} r="30" />)}
+      {[...new Set([a, b])].map((i) => <circle key={i.id} className="route-ring" cx={i.x} cy={i.y} r="30" />)}
+    </g>
+  );
+}
+
+/** A tag "ferry" becomes the class tag-lane-ferry, for themes to style. */
+const tagClasses = (lane: DrawnLane) => (lane.tags ?? []).map((t) => ` tag-lane-${t}`).join("");
+
+/** A badge that an expansion puts beside an island or on a lane. */
+function Mark({ mark, seat, drawing: { islandAt, lanes } }: { mark: Extras["marks"][number]; seat: number; drawing: Drawing }) {
+  const island = islandAt.get(mark.at);
+  const at = island ? { x: island.x - 15, y: island.y - 13 } : lanes.find((l) => l.id === mark.at)?.middle;
+  if (!at) return null;
+  const half = 5 + mark.text.length * 4;
+  return (
+    <g className="mark" style={seat >= 0 ? { color: playerColour(seat) } : undefined}>
+      <title>{mark.title}</title>
+      <rect x={at.x - half} y={at.y - 9} width={half * 2} height="18" rx="9" />
+      <text x={at.x} y={at.y + 4} textAnchor="middle">{mark.text}</text>
     </g>
   );
 }

@@ -37,29 +37,31 @@ export function Results({ room, game, final, live, onRematch }: {
 
 function ScoreTable({ game, final }: { game: GameView; final: FinalScore[] }) {
   const ranked = final.toSorted((a, b) => Number(b.winner) - Number(a.winner) || b.total - a.total);
+  const labels = [...new Set(final.flatMap((s) => s.bonuses.map((b) => b.label)))];
   return (
     <>
       <div className="score-scroll">
         <table className="scores">
           <thead>
-            <tr><th scope="col">Player</th><th scope="col">Lanes</th><th scope="col">Beacons</th><th scope="col">Commissions</th><th scope="col">Network</th><th scope="col">Total</th></tr>
+            <tr><th scope="col">Player</th><th scope="col">Lanes</th><th scope="col">Commissions</th><th scope="col">Longest path</th>{labels.map((l) => <th key={l} scope="col">{l}</th>)}<th scope="col">Total</th></tr>
           </thead>
           <tbody>
             {ranked.map((s) => (
               <tr key={s.player} className={s.winner ? "is-winner" : undefined}>
                 <th scope="row"><Emblem seat={game.players.findIndex((p) => p.id === s.player)} size={24} />{playerName(game, s.player)}</th>
-                <td>{s.lanes}</td><td>{s.beacons}</td><td>{s.commissionPoints}</td><td>{s.networkBonus}</td><td>{s.total}</td>
+                <td>{s.lanes}</td><td>{s.commissionPoints}</td><td>{s.pathBonus}</td>{labels.map((l) => <td key={l}>{s.bonuses.filter((b) => b.label === l).reduce((sum, b) => sum + b.points, 0)}</td>)}<td>{s.total}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <h3>Commissions and networks</h3>
+      {final.some((s) => s.team) && <p className="hint">Partners share one total.</p>}
+      <h3>Commissions and paths</h3>
       <div>{ranked.map((s) => (
         <details key={s.player}>
-          <summary>{playerName(game, s.player)}: {s.commissions.filter((c) => c.done).length} of {s.commissions.length} joined, {s.networkSize} islands connected</summary>
+          <summary>{playerName(game, s.player)}: {s.commissions.filter((c) => c.done).length} of {s.commissions.length} joined, longest path {s.longestPath}</summary>
           <ul>
-            {s.commissions.map((c) => <li key={c.id}>{commissionName(c)}: {c.done ? `joined, plus ${c.value}` : `not joined, minus ${c.value}`}</li>)}
+            {s.commissions.map((c) => <li key={c.id}>{commissionName(c, game.voyage)}: {c.done ? `joined, plus ${c.value}` : `not joined, minus ${c.value}`}</li>)}
           </ul>
         </details>
       ))}</div>

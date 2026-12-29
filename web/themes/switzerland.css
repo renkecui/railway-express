@@ -1,0 +1,56 @@
+/* A mid-century Alpine travel poster: flat facets, lake blue, signal red. */
+[data-theme="switzerland"][data-theme] { color-scheme: light; --deep: #e9e4d4; --sea-1: #dfe5dc; --sea-2: #cfdcd6; --sea-3: #a9cbd8; --sea-4: #5fa3c7; --contour: #b9c8c4; --panel: #fbf7ec; --raised: #e3edf0; --edge: #a9b7ba; --ink: #13263a; --text: #13263a; --soft: #47596a; --lamp: #c8202b; --lamp-deep: #a51620; --land: #fff; --land-edge: #13263a; --sand: #7fb6d3; --coral: #f47a5f; --amber: #f5bb3b; --kelp: #7dbd5a; --azure: #62b0e3; --pearl: #f6ecd6; --plum: #c39ad6; --copper: #ee8a2c; --jet: #8a97a3; --moon: #c8d6f2; --open: #b9c4c6; --serif: "Futura", "Avenir Next", "Century Gothic", "Gill Sans", "Segoe UI", sans-serif; --sans: "Futura", "Avenir Next", "Century Gothic", "Gill Sans", "Segoe UI", sans-serif; background: var(--deep); color: var(--text); }
+
+/* Controls */
+[data-theme="switzerland"] .btn { border-radius: 0; background: #fff; }
+[data-theme="switzerland"] .btn:hover:not(:disabled) { background: #e3edf0; border-color: var(--lamp); }
+[data-theme="switzerland"] .btn:disabled { color: #6f7c84; background: transparent; }
+[data-theme="switzerland"] .btn-primary, [data-theme="switzerland"] .btn-primary:hover:not(:disabled), [data-theme="switzerland"] .is-yours .turn, [data-theme="switzerland"] .is-done .commission-value { background: var(--lamp); border-color: var(--lamp); color: #fff; }
+[data-theme="switzerland"] .btn-primary:hover:not(:disabled) { background: var(--lamp-deep); border-color: var(--lamp-deep); }
+[data-theme="switzerland"] .btn-primary:disabled, [data-theme="switzerland"] .btn-primary:disabled:hover { background: transparent; border-color: var(--edge); color: #6f7c84; }
+[data-theme="switzerland"] .btn-quiet { background: transparent; border-color: transparent; }
+[data-theme="switzerland"] input:not([type="checkbox"], [type="radio"]), [data-theme="switzerland"] select { background: #fff; border-color: #5d7280; color: var(--text); }
+[data-theme="switzerland"] .form-error { color: #a51620; }
+[data-theme="switzerland"] .commission:hover, [data-theme="switzerland"] .commission[aria-pressed="true"], [data-theme="switzerland"] .offer-choice:hover, [data-theme="switzerland"] .payment:hover { border-color: var(--lamp); }
+[data-theme="switzerland"] .commission-value { background: #13263a; color: #fff; }
+[data-theme="switzerland"] .lane-note, [data-theme="switzerland"] .notice { background: #13263a; color: #fff; }
+[data-theme="switzerland"] .notice.is-error { background: #ffd0c4; color: #4a130b; }
+[data-theme="switzerland"] .last-turns { background: #c8202b; color: #fff; }
+[data-theme="switzerland"] .modal { border-color: #5d7280; }
+[data-theme="switzerland"] .modal::backdrop { background: #13263ab3; }
+[data-theme="switzerland"] .seat, [data-theme="switzerland"] .scores th, [data-theme="switzerland"] .scores td, [data-theme="switzerland"] details { border-bottom-color: #d3d6cc; }
+[data-theme="switzerland"] .log-tide { color: #1d6d9c; }
+[data-theme="switzerland"] .tide-water { fill: #a9d3e6; } [data-theme="switzerland"] .tide-line { stroke: #1d6d9c; } [data-theme="switzerland"] .tide-stop { fill: #1d6d9c; }
+
+[data-theme="switzerland"] .market .tag-name, [data-theme="switzerland"] .hand .tag-name { font-size: 10.5px; letter-spacing: -.01em; }
+
+/* Chart */
+[data-theme="switzerland"] .sea, [data-theme="switzerland"] .shore-chart { background: #cfdcd6; }
+[data-theme="switzerland"] .island-name { font: 700 13.5px var(--sans); fill: #13263a; stroke: #fbf7ecee; stroke-width: 4; }
+[data-theme="switzerland"] .lane > g > g:not(.space) { color: #13263a; }
+[data-theme="switzerland"] .lane.is-muted { opacity: .62; }
+[data-theme="switzerland"] .lit > circle { opacity: .55; }
+[data-theme="switzerland"] .flame-mark { color: #13263a; }
+[data-theme="switzerland"] .route-line, [data-theme="switzerland"] .route-ring { stroke: #c8202b; } [data-theme="switzerland"] .route-line { stroke-width: 3; opacity: 1; }
+[data-theme="switzerland"] .route-lane { stroke: #c8202b; opacity: .35; }
+[data-theme="switzerland"] .lane-hit:focus-visible .lane-ring { stroke: #c8202b99; }
+[data-theme="switzerland"] .ch-car { fill: currentColor; stroke: #13263a; stroke-width: 1.5; }
+[data-theme="switzerland"] .ch-bed { fill: none; stroke: #13263a; stroke-width: 2.4; opacity: .5; }
+[data-theme="switzerland"] .ch-tunnel { fill: none; stroke: #13263a; stroke-width: 21; opacity: .9; }
+[data-theme="switzerland"] .ch-tunnel-edge { fill: none; stroke: #fbf7ec; stroke-width: 24.5; }
+[data-theme="switzerland"] .ch-portal { fill: none; stroke: #8fa3b0; stroke-width: 1.2; }
+[data-theme="switzerland"] .lane.is-open .ch-bed { stroke: var(--lamp); stroke-width: 5; opacity: 1; }
+[data-theme="switzerland"] .lane.is-open .ch-tunnel-edge { stroke: var(--lamp); stroke-width: 27; }
+[data-theme="switzerland"] .lane.is-open .ch-car { stroke-width: 2.2; }
+[data-theme="switzerland"] .lit .ch-line { fill: none; stroke: #13263a; stroke-width: 9; } [data-theme="switzerland"] .lit .ch-line-in { fill: none; stroke: currentColor; stroke-width: 5.5; }
+[data-theme="switzerland"] .sandbar { stroke: #4b8f4c; stroke-width: 25; stroke-linecap: butt; stroke-dasharray: 5 4; opacity: .5; } [data-theme="switzerland"] .sandbar-grain { display: none; }
+[data-theme="switzerland"] .tide-high .sandbar { stroke: #63a93f; opacity: .75; } [data-theme="switzerland"] .tide-low .sandbar { stroke: #fff; stroke-dasharray: none; opacity: .95; }
+[data-theme="switzerland"] .tide-low .is-shoal .ch-car { stroke-dasharray: 3 2; }
+
+/* Panels: a red stripe and square corners, like a printed timetable */
+[data-theme="switzerland"] .bar { border-bottom: 5px solid var(--lamp); }
+[data-theme="switzerland"] .shore-panel { border-top: 14px solid var(--lamp); border-right: 0; }
+[data-theme="switzerland"] .title, [data-theme="switzerland"] .wordmark { letter-spacing: -.02em; font-weight: 700; } [data-theme="switzerland"] .wordmark { color: var(--lamp); }
+[data-theme="switzerland"] .side h2, [data-theme="switzerland"] .tray h2 { border-bottom: 2px solid var(--ink); padding-bottom: 1px; }
+[data-theme="switzerland"] .modal, [data-theme="switzerland"] .turn, [data-theme="switzerland"] .player, [data-theme="switzerland"] .payment, [data-theme="switzerland"] .offer-choice, [data-theme="switzerland"] .commission { border-radius: 0; }
+[data-theme="switzerland"] .tag { clip-path: none; border-bottom: 5px solid var(--ink); } [data-theme="switzerland"] .tag::before { display: none; }

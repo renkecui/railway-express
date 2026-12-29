@@ -1,5 +1,5 @@
-import type { Tide } from "../shared/types.ts";
-import { TIDE_WORDS } from "./words.ts";
+import type { Tide, Voyage } from "../shared/types.ts";
+import { termsOf, tideWords } from "./words.ts";
 
 const ORDER: Tide[] = ["high", "falling", "low", "rising"];
 const swellAt = (x: number) => 18 - 10 * Math.cos(((x - 14) / 96) * 2 * Math.PI);
@@ -7,7 +7,7 @@ const SWELL = "M" + Array.from({ length: 25 }, (_, i) => 2 + i * 4).map((x) => `
 const xOf = (i: number) => 14 + i * 24;
 
 /** One swell of the sea, with a lantern riding at the current tide and a ring at the next. */
-export function TideGauge({ tide }: { tide: Tide }) {
+export function TideGauge({ tide, voyage }: { tide: Tide; voyage: Voyage }) {
   const now = ORDER.indexOf(tide);
   const next = ORDER[(now + 1) % 4]!;
   return (
@@ -20,8 +20,8 @@ export function TideGauge({ tide }: { tide: Tide }) {
         ))}
       </svg>
       <p>
-        <strong>{TIDE_WORDS[tide].name} tide</strong>, then {TIDE_WORDS[next].name.toLowerCase()}
-        <span className="tide-shoals">{TIDE_WORDS[tide].shoals}</span>
+        <strong>{tideWords(tide, voyage).name} {termsOf(voyage).tide}</strong>, then {tideWords(next, voyage).name.toLowerCase()}
+        <span className="tide-shoals">{tideWords(tide, voyage).shoals}</span>
       </p>
     </div>
   );

@@ -26,8 +26,9 @@ function* candidates(view: GameView): Generator<() => Action> {
     yield () => ({ type: "keep", commissions: ids.slice(0, min) });
     yield () => ({ type: "keep", commissions: ids });
   }
+  for (const { id } of view.legal.choices) yield () => ({ type: "choose", id });
   for (const [lane, options] of Object.entries(view.legal.light)) {
-    for (const { cargo } of options) yield () => ({ type: "light", lane, cargo });
+    for (const { cargo, with: variant } of options) yield () => ({ type: "light", lane, cargo, ...(variant !== undefined && { with: variant }) });
   }
   for (const card of view.legal.sweep) yield () => ({ type: "sweep", card });
   if (view.legal.blind) yield () => ({ type: "blind" });

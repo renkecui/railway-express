@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { Voyage } from "../shared/types.ts";
 import { SeaChart } from "./SeaChart.tsx";
 
 const EVENING = {
@@ -10,16 +11,15 @@ const EVENING = {
     "oldtooth-ombry": "2", "ombry-quillon": "2", "thistlay-quillon": "2",
     "bellwether-ivory": "3", "ivory-rushlight": "3",
   },
-  beacons: { wrenhaven: "0", midwater: "0", last: "1" },
 };
 const nothing = () => {};
 
 /** Everything before the game: a panel moored beside the chart. */
-export function Backdrop({ children }: { children: ReactNode }) {
+export function Backdrop({ voyage, children }: { voyage?: Voyage; children: ReactNode }) {
   return (
     <div className="shore-page">
       <div className="shore-chart" aria-hidden="true" inert>
-        <SeaChart state={EVENING} open={[]} routes={[]} onPick={nothing} onLook={nothing} />
+        <SeaChart state={voyage?.chart ? { ...EVENING, voyage, lit: {} } : EVENING} open={[]} routes={[]} onPick={nothing} onLook={nothing} />
       </div>
       <main className="shore-panel">{children}</main>
     </div>

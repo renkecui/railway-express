@@ -1,5 +1,5 @@
 /** Where everything on the chart is drawn. Pure and fixed: computed once from the chart data. */
-import { ISLANDS, LANES, type Island, type Lane } from "../shared/chart.ts";
+import { CHART, type Chart, type Island, type Lane } from "../shared/chart.ts";
 
 export interface Point { x: number; y: number }
 export interface DrawnIsland extends Island {
@@ -53,9 +53,7 @@ function coast(island: Island) {
   }));
 }
 
-const islandById = new Map(ISLANDS.map((i) => [i.id, i]));
-
-function drawLane(lane: Lane): DrawnLane {
+function drawLane(lane: Lane, islandById: Map<string, Island>): DrawnLane {
   const a = islandById.get(lane.from)!, b = islandById.get(lane.to)!;
   const distance = Math.hypot(b.x - a.x, b.y - a.y);
   const along = { x: (b.x - a.x) / distance, y: (b.y - a.y) / distance };
@@ -80,16 +78,14 @@ function drawLane(lane: Lane): DrawnLane {
   };
 }
 
-export const DRAWN_LANES: readonly DrawnLane[] = LANES.map(drawLane);
-
 /** Puts a name beside its island, where it covers the fewest floats, ropes and other islands. */
-function placeLabel(island: Island): Point {
+function placeLabel(island: Island, islands: readonly Island[], lanes: readonly DrawnLane[]): Point {
   const halfWidth = island.name.length * 3.5 + 2, halfHeight = 7;
   const radius = island.port ? 26 : 22;
   const gap = (dx: number, dy: number) => Math.hypot(Math.max(Math.abs(dx) - halfWidth, 0), Math.max(Math.abs(dy) - halfHeight, 0));
   const obstacles = [
-    ...DRAWN_LANES.flatMap((l) => l.floats.map((p) => ({ ...p, r: 13 }))),
-    ...ISLANDS.filter((i) => i !== island).map((i) => ({ x: i.x, y: i.y, r: 24 })),
+    ...lanes.flatMap((l) => l.floats.map((p) => ({ ...p, r: 13 }))),
+    ...islands.filter((i) => i !== island).map((i) => ({ x: i.x, y: i.y, r: 24 })),
   ];
   let best = { x: island.x, y: island.y + radius + halfHeight }, bestScore = -Infinity;
   for (let step = 0; step < 32; step++) {
@@ -106,7 +102,23 @@ function placeLabel(island: Island): Point {
   return { x: best.x, y: best.y + 4.5 };
 }
 
-export const DRAWN_ISLANDS: readonly DrawnIsland[] = ISLANDS.map((island) => {
-  const outline = coast(island);
-  return { ...island, shore: outline(0), depths: [58, 36, 18, 6].map(outline), label: placeLabel(island) };
-});
+export interface Drawing { islands: readonly DrawnIsland[]; lanes: readonly DrawnLane[]; islandAt: Map<string, DrawnIsland> }
+const drawings = new WeakMap<Chart, Drawing>();
+
+/** Drawn once per chart. */
+export function drawingOf(chart: Chart): Drawing {
+  let drawing = drawings.get(chart);
+  if (!drawing) {
+    const byId = new Map(chart.islands.map((i) => [i.id, i]));
+    const lanes = chart.lanes.map((l) => drawLane(l, byId));
+    const islands = chart.islands.map((island): DrawnIsland => {
+      const outline = coast(island);
+      return { ...island, shore: outline(0), depths: [58, 36, 18, 6].map(outline), label: placeLabel(island, chart.islands, lanes) };
+    });
+    drawing = { islands, lanes, islandAt: new Map(islands.map((i) => [i.id, i])) };
+    drawings.set(chart, drawing);
+  }
+  return drawing;
+}
+
+export const { islands: DRAWN_ISLANDS, lanes: DRAWN_LANES } = drawingOf(CHART);

@@ -1,12 +1,12 @@
 import { useState } from "react";
-import type { CommissionView, GameView } from "../shared/types.ts";
+import type { CommissionView, GameView, Voyage } from "../shared/types.ts";
 import type { Route } from "./SeaChart.tsx";
 import { commissionName, count } from "./words.ts";
 
 type Mark = (routes: Route[]) => void;
 
 /** Point or focus to see a commission on the chart; press to keep it marked. */
-export function Commissions({ commissions, onMark }: { commissions: CommissionView[]; onMark: Mark }) {
+export function Commissions({ commissions, voyage, onMark }: { commissions: CommissionView[]; voyage: Voyage; onMark: Mark }) {
   const [pinned, setPinned] = useState<string | null>(null);
   const showPinned = () => onMark(commissions.filter((c) => c.id === pinned));
 
@@ -26,7 +26,7 @@ export function Commissions({ commissions, onMark }: { commissions: CommissionVi
                 onMark(next ? [c] : []);
               }}>
               <span className="commission-value">{c.value}</span>
-              <span>{commissionName(c)}</span>
+              <span>{commissionName(c, voyage)}</span>
               {c.done && <span className="commission-done">joined</span>}
             </button>
           </li>
@@ -37,8 +37,8 @@ export function Commissions({ commissions, onMark }: { commissions: CommissionVi
 }
 
 /** Choosing from an offer. Sits beside the chart, never over it. */
-export function Offer({ offer, live, onKeep, onMark }: {
-  offer: NonNullable<GameView["offer"]>; live: boolean; onKeep: (ids: string[]) => void; onMark: Mark;
+export function Offer({ offer, voyage, live, onKeep, onMark }: {
+  offer: NonNullable<GameView["offer"]>; voyage: Voyage; live: boolean; onKeep: (ids: string[]) => void; onMark: Mark;
 }) {
   const [kept, setKept] = useState<string[]>([]);
   const showKept = () => onMark(offer.commissions.filter((c) => kept.includes(c.id)));
@@ -52,14 +52,14 @@ export function Offer({ offer, live, onKeep, onMark }: {
   return (
     <section className="offer" aria-labelledby="offer-title">
       <h2 id="offer-title">Keep at least {offer.min}</h2>
-      <p className="hint">Join both islands with your own lanes to score a commission. Miss it and you lose its value.</p>
+      <p className="hint">Join both places with your own lanes to score a commission. Miss it and you lose its value.</p>
       <ul>
         {offer.commissions.map((c) => (
           <li key={c.id}>
             <label className="offer-choice" onPointerEnter={(e) => e.pointerType === "mouse" && onMark([c])} onPointerLeave={(e) => e.pointerType === "mouse" && showKept()}>
               <input type="checkbox" checked={kept.includes(c.id)} onChange={() => toggle(c.id)} onFocus={() => onMark([c])} onBlur={showKept} />
               <span className="commission-value">{c.value}</span>
-              <span>{commissionName(c)}</span>
+              <span>{commissionName(c, voyage)}</span>
               {c.done && <span className="commission-done">joined</span>}
             </label>
           </li>

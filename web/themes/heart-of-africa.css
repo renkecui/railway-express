@@ -1,0 +1,54 @@
+/* An expedition field journal, bound in strip-woven cloth: ochre, baobab green, laterite red. */
+[data-theme="heart-of-africa"][data-theme] { color-scheme: dark; --deep: #23150f; --sea-1: #d9c79c; --sea-2: #d2bd8c; --sea-3: #c6ab74; --sea-4: #b8975c; --contour: #a98a57; --panel: #2e1c14; --raised: #4a2d1d; --edge: #7a5233; --ink: #24140c; --text: #f8ead0; --soft: #dabf96; --lamp: #eba937; --lamp-deep: #f6c05e; --land: #e6c98f; --land-edge: #6b3a20; --sand: #4f8a8b; --coral: #ee7d55; --amber: #f2b035; --kelp: #86b559; --azure: #5fb3bd; --pearl: #f7e8c8; --plum: #cf92b4; --copper: #e58a2e; --jet: #9a8a80; --moon: #c8d6f2; --open: #cdb58a; --serif: "Rockwell", "Roboto Slab", "Bookman Old Style", "American Typewriter", Georgia, serif; --sans: "Optima", "Candara", "Gill Sans", "Segoe UI", "Noto Sans", sans-serif; background: var(--deep); color: var(--text); }
+
+/* Controls */
+[data-theme="heart-of-africa"] .btn { border-radius: 2px; }
+[data-theme="heart-of-africa"] .btn:hover:not(:disabled) { background: #613b25; border-color: var(--lamp); }
+[data-theme="heart-of-africa"] .btn:disabled { color: #b3966f; background: transparent; }
+[data-theme="heart-of-africa"] .btn-primary, [data-theme="heart-of-africa"] .btn-primary:hover:not(:disabled), [data-theme="heart-of-africa"] .is-yours .turn, [data-theme="heart-of-africa"] .is-done .commission-value { background: var(--lamp); border-color: var(--lamp); color: #24140c; }
+[data-theme="heart-of-africa"] .btn-primary:hover:not(:disabled) { background: var(--lamp-deep); border-color: var(--lamp-deep); }
+[data-theme="heart-of-africa"] .btn-primary:disabled, [data-theme="heart-of-africa"] .btn-primary:disabled:hover { background: transparent; border-color: var(--edge); color: #b3966f; }
+[data-theme="heart-of-africa"] .btn-quiet { background: transparent; border-color: transparent; }
+[data-theme="heart-of-africa"] input:not([type="checkbox"], [type="radio"]), [data-theme="heart-of-africa"] select { background: #1b0f0a; border-color: #9b6c42; color: var(--text); }
+[data-theme="heart-of-africa"] .form-error { color: #ffb59b; }
+[data-theme="heart-of-africa"] .commission:hover, [data-theme="heart-of-africa"] .commission[aria-pressed="true"], [data-theme="heart-of-africa"] .offer-choice:hover, [data-theme="heart-of-africa"] .payment:hover { border-color: var(--lamp); }
+[data-theme="heart-of-africa"] .commission-value { background: #f8ead0; color: #24140c; }
+[data-theme="heart-of-africa"] .lane-note, [data-theme="heart-of-africa"] .notice { background: #24140c; color: #f8ead0; }
+[data-theme="heart-of-africa"] .notice.is-error { background: #ffd0c4; color: #4a130b; }
+[data-theme="heart-of-africa"] .last-turns { background: #9c3318; color: #fff3df; }
+[data-theme="heart-of-africa"] .modal { border-color: #9b6c42; }
+[data-theme="heart-of-africa"] .modal::backdrop { background: #120904b3; }
+[data-theme="heart-of-africa"] .seat, [data-theme="heart-of-africa"] .scores th, [data-theme="heart-of-africa"] .scores td, [data-theme="heart-of-africa"] details { border-bottom-color: #54351f; }
+[data-theme="heart-of-africa"] .log-tide { color: #8cc7c2; }
+[data-theme="heart-of-africa"] .tide-water { fill: #2d5d60; } [data-theme="heart-of-africa"] .tide-line { stroke: #8cc7c2; } [data-theme="heart-of-africa"] .tide-stop { fill: #8cc7c2; }
+
+[data-theme="heart-of-africa"] .market .tag-name, [data-theme="heart-of-africa"] .hand .tag-name { font-size: 10.5px; letter-spacing: -.01em; }
+
+/* Chart */
+[data-theme="heart-of-africa"] .sea, [data-theme="heart-of-africa"] .shore-chart { background: #cdb581; }
+[data-theme="heart-of-africa"] .island-name { font: 700 13.5px var(--serif); fill: #33190d; stroke: #f6e6c1; stroke-width: 4; }
+[data-theme="heart-of-africa"] .lane > g > g:not(.space) { color: #24140c; }
+[data-theme="heart-of-africa"] .lane.is-muted { opacity: .62; }
+[data-theme="heart-of-africa"] .lit > circle { opacity: .55; }
+[data-theme="heart-of-africa"] .flame-mark { color: #24140c; }
+[data-theme="heart-of-africa"] .route-line, [data-theme="heart-of-africa"] .route-ring { stroke: #8d2412; } [data-theme="heart-of-africa"] .route-line { stroke-width: 3; opacity: 1; }
+[data-theme="heart-of-africa"] .route-lane { stroke: #8d2412; opacity: .35; }
+[data-theme="heart-of-africa"] .lane-hit:focus-visible .lane-ring { stroke: #8d241299; }
+[data-theme="heart-of-africa"] .af-cloth { fill: currentColor; stroke: #33190d; stroke-width: 1.4; }
+[data-theme="heart-of-africa"] .af-stitch { fill: none; stroke: #33190d; stroke-width: 1.5; opacity: .8; }
+[data-theme="heart-of-africa"] .af-strip { fill: none; stroke: #6b4a2c; stroke-width: 3; stroke-dasharray: 6 3; opacity: .75; }
+[data-theme="heart-of-africa"] .lane.is-open .af-strip { stroke: #a3260f; stroke-width: 20.5; stroke-dasharray: none; opacity: .9; }
+[data-theme="heart-of-africa"] .lane.is-open .af-cloth { stroke-width: 2; }
+[data-theme="heart-of-africa"] .tag-lane-savanna .af-strip { stroke: #a8741d; } [data-theme="heart-of-africa"] .tag-lane-forest .af-strip { stroke: #3f6b34; } [data-theme="heart-of-africa"] .tag-lane-mountain .af-strip { stroke: #7a3426; }
+[data-theme="heart-of-africa"] .lit .af-band { fill: none; stroke: #33190d; stroke-width: 12; } [data-theme="heart-of-africa"] .lit .af-band-in { fill: none; stroke: currentColor; stroke-width: 8.5; } [data-theme="heart-of-africa"] .lit .af-band-dots { fill: none; stroke: #33190d; stroke-width: 8.5; stroke-dasharray: 2 5; opacity: .55; }
+[data-theme="heart-of-africa"] .sandbar { stroke: #3f8a94; stroke-width: 28; opacity: .45; } [data-theme="heart-of-africa"] .sandbar-grain { display: none; }
+[data-theme="heart-of-africa"] .tide-high .sandbar { opacity: .7; } [data-theme="heart-of-africa"] .tide-low .sandbar { stroke: #b08a58; opacity: .7; stroke-dasharray: 8 5; stroke-linecap: butt; }
+[data-theme="heart-of-africa"] .tide-low .is-shoal .af-cloth { stroke-dasharray: 3 2; }
+
+/* Panels: a woven selvedge along the edges */
+[data-theme="heart-of-africa"] .bar, [data-theme="heart-of-africa"] .shore-panel { --weave: repeating-linear-gradient(90deg, #eba937 0 14px, #24140c 14px 18px, #3f6b34 18px 32px, #24140c 32px 36px, #b8441f 36px 50px, #24140c 50px 54px); background-image: var(--weave), linear-gradient(#24140c, #24140c), var(--weave); background-repeat: no-repeat; background-size: 100% 4px, 100% 1px, 100% 0; background-position: 0 100%, 0 calc(100% - 4px), 0 0; }
+[data-theme="heart-of-africa"] .shore-panel { background-size: 100% 12px, 100% 2px, 100% 12px; background-position: 0 100%, 0 calc(100% - 12px), 0 0; }
+[data-theme="heart-of-africa"] .side, [data-theme="heart-of-africa"] .tray { background-image: radial-gradient(#3a2419 1px, transparent 1.4px); background-size: 9px 9px; }
+[data-theme="heart-of-africa"] .wordmark { color: var(--lamp); }
+[data-theme="heart-of-africa"] .player, [data-theme="heart-of-africa"] .payment, [data-theme="heart-of-africa"] .offer-choice, [data-theme="heart-of-africa"] .commission, [data-theme="heart-of-africa"] .turn, [data-theme="heart-of-africa"] .modal { border-radius: 2px; }
+[data-theme="heart-of-africa"] .tag { clip-path: none; border-block: 3px solid #24140c; box-shadow: inset 0 3px 0 -1px #f8ead099, inset 0 -3px 0 -1px #f8ead099; } [data-theme="heart-of-africa"] .tag::before { width: 22px; height: 3px; margin-left: -11px; border-radius: 0; background: #24140c; }

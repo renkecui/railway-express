@@ -1,0 +1,56 @@
+/* A wall of Delft tiles: white tin glaze, cobalt drawing, one touch of orange. */
+[data-theme="nederland"][data-theme] { color-scheme: light; --deep: #dfe8f2; --sea-1: #eef4fa; --sea-2: #dbe7f3; --sea-3: #c3d6eb; --sea-4: #a3bfe0; --contour: #8eabd2; --panel: #f9fbfb; --raised: #e1ebf6; --edge: #8ba6cf; --ink: #10244f; --text: #132a5c; --soft: #42598a; --lamp: #1d459c; --lamp-deep: #15357c; --land: #fdfefc; --land-edge: #2a55a8; --sand: #6d95cf; --coral: #ff8f74; --amber: #f6c04a; --kelp: #8ac77a; --azure: #6fb4f2; --pearl: #f3e6cf; --plum: #cda0e0; --copper: #f59a45; --jet: #8d99ab; --moon: #c8d6f2; --open: #dbe3ec; --serif: "Hoefler Text", "Baskerville", "Palatino Linotype", "Book Antiqua", Georgia, serif; --sans: "Gill Sans", "Trebuchet MS", "Lucida Grande", "Segoe UI", sans-serif; background: var(--deep); color: var(--text); }
+
+/* Controls */
+[data-theme="nederland"] .btn { border-radius: 3px; background: #fff; }
+[data-theme="nederland"] .btn:hover:not(:disabled) { background: #e1ebf6; border-color: var(--lamp); }
+[data-theme="nederland"] .btn:disabled { color: #64769b; background: transparent; }
+[data-theme="nederland"] .btn-primary, [data-theme="nederland"] .btn-primary:hover:not(:disabled), [data-theme="nederland"] .is-yours .turn, [data-theme="nederland"] .is-done .commission-value { background: var(--lamp); border-color: var(--lamp); color: #fff; }
+[data-theme="nederland"] .btn-primary:hover:not(:disabled) { background: var(--lamp-deep); border-color: var(--lamp-deep); }
+[data-theme="nederland"] .btn-primary:disabled, [data-theme="nederland"] .btn-primary:disabled:hover { background: transparent; border-color: var(--edge); color: #64769b; }
+[data-theme="nederland"] .btn-quiet { background: transparent; border-color: transparent; }
+[data-theme="nederland"] input:not([type="checkbox"], [type="radio"]), [data-theme="nederland"] select { background: #fff; border-color: #4f70aa; color: var(--text); }
+[data-theme="nederland"] .form-error { color: #a82c10; }
+[data-theme="nederland"] .commission:hover, [data-theme="nederland"] .commission[aria-pressed="true"], [data-theme="nederland"] .offer-choice:hover, [data-theme="nederland"] .payment:hover { border-color: var(--lamp); }
+[data-theme="nederland"] .commission-value { background: #132a5c; color: #fff; }
+[data-theme="nederland"] .lane-note, [data-theme="nederland"] .notice { background: #132a5c; color: #fff; }
+[data-theme="nederland"] .notice.is-error { background: #ffd0c4; color: #4a130b; }
+[data-theme="nederland"] .last-turns { background: #c24a00; color: #fff; }
+[data-theme="nederland"] .modal { border-color: #4f70aa; }
+[data-theme="nederland"] .modal::backdrop { background: #10244fa6; }
+[data-theme="nederland"] .seat, [data-theme="nederland"] .scores th, [data-theme="nederland"] .scores td, [data-theme="nederland"] details { border-bottom-color: #cbd8ea; }
+[data-theme="nederland"] .log-tide { color: #2a55a8; }
+[data-theme="nederland"] .tide-water { fill: #c3d6eb; } [data-theme="nederland"] .tide-line { stroke: #2a55a8; } [data-theme="nederland"] .tide-stop { fill: #2a55a8; }
+
+[data-theme="nederland"] .market .tag-name, [data-theme="nederland"] .hand .tag-name { font-size: 10.5px; letter-spacing: -.01em; }
+
+/* Chart */
+[data-theme="nederland"] .sea, [data-theme="nederland"] .shore-chart { background: #dbe7f3; }
+[data-theme="nederland"] .island-name { font: 700 14.5px var(--serif); fill: #10244f; stroke: #fdfefcf2; stroke-width: 4; }
+[data-theme="nederland"] .lane > g > g:not(.space) { color: #10244f; }
+[data-theme="nederland"] .lane.is-muted { opacity: .62; }
+[data-theme="nederland"] .lit > circle { opacity: .55; }
+[data-theme="nederland"] .flame-mark { color: #10244f; }
+[data-theme="nederland"] .route-line, [data-theme="nederland"] .route-ring { stroke: #d85a00; } [data-theme="nederland"] .route-line { stroke-width: 3; opacity: 1; }
+[data-theme="nederland"] .route-lane { stroke: #d85a00; opacity: .35; }
+[data-theme="nederland"] .lane-hit:focus-visible .lane-ring { stroke: #d85a0099; }
+[data-theme="nederland"] .nl-tile { fill: currentColor; stroke: #1d459c; stroke-width: 1.5; }
+[data-theme="nederland"] .nl-glaze { fill: none; stroke: #fff; stroke-width: 1.1; opacity: .85; }
+[data-theme="nederland"] .nl-toll { fill: #f07a13; stroke: #8f3d00; stroke-width: .8; }
+[data-theme="nederland"] .nl-canal { fill: none; stroke: #7ea3d6; stroke-width: 6; } [data-theme="nederland"] .nl-canal-in { fill: none; stroke: #f3f8fd; stroke-width: 2.4; stroke-dasharray: 5 4; }
+[data-theme="nederland"] .lane.is-open .nl-canal { stroke: #132a5c; stroke-width: 11; } [data-theme="nederland"] .lane.is-open .nl-canal-in { stroke: #ffd34d; stroke-width: 6.5; stroke-dasharray: none; }
+[data-theme="nederland"] .lane.is-open .nl-tile { stroke: #10244f; stroke-width: 2.3; }
+[data-theme="nederland"] .lit .nl-quay { fill: none; stroke: #10244f; stroke-width: 9; } [data-theme="nederland"] .lit .nl-quay-in { fill: none; stroke: currentColor; stroke-width: 5.5; }
+[data-theme="nederland"] .sandbar { stroke: #5f8dcc; stroke-width: 26; opacity: .32; } [data-theme="nederland"] .sandbar-grain { stroke: url(#nl-ripple); stroke-width: 26; opacity: .8; }
+[data-theme="nederland"] .tide-high .sandbar { opacity: .5; } [data-theme="nederland"] .tide-low .sandbar { stroke: #fff; opacity: .9; } [data-theme="nederland"] .tide-low .sandbar-grain { opacity: 0; }
+[data-theme="nederland"] .tide-low .is-shoal .nl-tile { stroke-dasharray: 3 2; }
+
+/* Panels: tiled skirting and a double cobalt line */
+[data-theme="nederland"] .bar { border-bottom: 4px double #2a55a8; }
+[data-theme="nederland"] .side { border-left: 4px double #2a55a8; } [data-theme="nederland"] .tray { border-top: 4px double #2a55a8; }
+[data-theme="nederland"] .shore-panel { border-right: 4px double #2a55a8; }
+[data-theme="nederland"] .side, [data-theme="nederland"] .tray, [data-theme="nederland"] .shore-panel { background-image: linear-gradient(#1d459c14 1px, transparent 1px), linear-gradient(90deg, #1d459c14 1px, transparent 1px); background-size: 46px 46px; }
+[data-theme="nederland"] .wordmark { color: var(--lamp); font-style: italic; } [data-theme="nederland"] .title { font-weight: 400; }
+[data-theme="nederland"] .is-yours .sea::after { border-color: #f07a13; border-width: 3px; }
+[data-theme="nederland"] .modal { border: 5px double #2a55a8; border-radius: 3px; }
+[data-theme="nederland"] .tag { clip-path: none; border: 2px solid #1d459c; border-radius: 3px; box-shadow: inset 0 0 0 2px #ffffffa6; } [data-theme="nederland"] .tag::before { display: none; } [data-theme="nederland"] .hand .is-none { border: 0; box-shadow: inset 0 0 0 1px var(--edge); }

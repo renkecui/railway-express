@@ -2,13 +2,22 @@
 export const CARGOES = ["coral", "amber", "kelp", "azure", "pearl", "plum"] as const;
 export type Cargo = (typeof CARGOES)[number];
 
-export interface Island { id: string; name: string; x: number; y: number; port?: true }
+export interface Island { id: string; name: string; x: number; y: number; port?: true; /** Expansion data, such as a region name. */ tags?: string[] }
 /** cargo null = open water (any single cargo). side is set on twin lanes. */
 export interface Lane {
   id: string; from: string; to: string; length: number;
   cargo: Cargo | null; shoal: boolean; side?: -1 | 1;
+  /** Expansion data, such as "ferry". */
+  tags?: string[];
 }
-export interface Commission { id: string; from: string; to: string; value: number }
+/** Points for lighting a lane, by its length. */
+export const LANE_POINTS: readonly number[] = [0, 1, 2, 4, 7, 10, 15];
+export interface Commission {
+  id: string; from: string; to: string; value: number;
+  /** Other places that also satisfy it. The best one joined counts; if none is joined, value is lost. */
+  options?: { to: string; value: number }[];
+}
+export interface Chart { islands: readonly Island[]; lanes: readonly Lane[]; commissions: readonly Commission[] }
 
 export const ISLANDS: readonly Island[] = [
   {"id":"fogmere","name":"Fogmere","x":90,"y":110},
@@ -166,3 +175,5 @@ export const COMMISSIONS: readonly Commission[] = [
   {"id":"pellin>eddery","from":"pellin","to":"eddery","value":14},
   {"id":"pellin>bellwether","from":"pellin","to":"bellwether","value":13},
 ];
+
+export const CHART: Chart = { islands: ISLANDS, lanes: LANES, commissions: COMMISSIONS };

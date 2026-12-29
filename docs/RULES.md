@@ -26,11 +26,10 @@ Turns after each full round: High, Falling, Low, Rising, High...
 Only shoal lanes care. At High they cost one card fewer (you still place full lanterns). At Low they cannot be lit.
 
 ## Scoring
-- Lane length 1/2/3/4/5 scores 1/3/5/8/12 at once.
-- Five beacon ports: the first player to light a lane touching one scores 3.
+- Lane length 1/2/3/4/5 scores 1/2/4/7/10 at once. (A length of 6 would score 15.)
 - End: each commission joined by your own lanes scores its value; each one not joined loses it.
-- End: the widest network (most cities in one connected group) scores 8. Ties all score.
-- Tie-break: more completed commissions, then more lanterns left, then shared victory.
+- End: the longest continuous path scores 10. Count its lanterns; it may loop and pass a city again, but uses each lane once. Side branches do not count. Ties all score.
+- Tie-break: more completed commissions, then the longest path, then shared victory.
 
 ## End
 When a turn ends with a player on 2 or fewer lanterns, every other player gets one last turn.

@@ -1,10 +1,8 @@
 /** A computer player. It sees exactly what a human in its seat would see. */
-import { CARGOES, ISLANDS, LANES } from "./chart.ts";
+import { CARGOES, ISLANDS, LANE_POINTS, LANES } from "./chart.ts";
 import type { Cargo, Lane } from "./chart.ts";
 import type { Action, Card, CommissionView, GameView, PaymentOption } from "./types.ts";
 
-const LANE_POINTS = [0, 1, 3, 5, 8, 12];
-const PORTS = new Set(ISLANDS.filter((i) => i.port).map((i) => i.id));
 /** A lane costs about one extra lantern of effort: it uses up a turn. */
 const TURN_EFFORT = 0.6;
 
@@ -54,8 +52,7 @@ function route(from: string, to: string, usable: ReadonlySet<Lane>, free: Readon
 
 function effort(lane: Lane, view: GameView): number {
   const held = lane.cargo ? view.hand[lane.cargo] : Math.max(...CARGOES.map((c) => view.hand[c]));
-  const beacon = [lane.from, lane.to].some((i) => PORTS.has(i) && !view.beacons[i]) ? 0.5 : 0;
-  return lane.length + TURN_EFFORT - 0.15 * Math.min(held, lane.length) - 0.1 * LANE_POINTS[lane.length]! - beacon;
+  return lane.length + TURN_EFFORT - 0.15 * Math.min(held, lane.length) - 0.1 * LANE_POINTS[lane.length]!;
 }
 
 /** Routes the goals one after another, best value for lanterns first, dropping those that no longer fit. */
@@ -122,9 +119,8 @@ const joins = (view: GameView, extra: Lane, c: CommissionView): boolean => {
 
 /** Points this lane earns straight away, counting commissions it completes. */
 function gain(view: GameView, lane: Lane): number {
-  const beacons = [lane.from, lane.to].filter((i) => PORTS.has(i) && !view.beacons[i]).length;
   const finished = view.commissions.filter((c) => !c.done && joins(view, lane, c));
-  return LANE_POINTS[lane.length]! + 3 * beacons + finished.reduce((sum, c) => sum + 2 * c.value, 0);
+  return LANE_POINTS[lane.length]! + finished.reduce((sum, c) => sum + 2 * c.value, 0);
 }
 
 interface Lighting { lane: Lane; pay: PaymentOption; score: number }

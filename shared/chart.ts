@@ -8,6 +8,8 @@ export interface Lane {
   id: string; from: string; to: string; length: number;
   cargo: Cargo | null; shoal: boolean; side?: -1 | 1;
 }
+/** Points for lighting a lane, by its length. */
+export const LANE_POINTS: readonly number[] = [0, 1, 2, 4, 7, 10, 15];
 export interface Commission { id: string; from: string; to: string; value: number }
 
 export const ISLANDS: readonly Island[] = [

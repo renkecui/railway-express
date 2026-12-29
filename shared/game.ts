@@ -2,7 +2,7 @@
  * The rules of Lantern Tide. Pure and deterministic: all randomness comes from the RNG held in the state.
  * Actions arrive from the network, so applyAction treats them as untrusted and never throws.
  */
-import { CARGOES, COMMISSIONS, ISLANDS, LANES } from "./chart.ts";
+import { CARGOES, COMMISSIONS, LANE_POINTS, LANES } from "./chart.ts";
 import type { Commission, Lane } from "./chart.ts";
 import type {
   Action, Card, CommissionView, FinalScore, GameView, Hand, Legal, LogEntry, PaymentOption, PlayerId, Tide,
@@ -18,16 +18,13 @@ const SETUP_KEEP = 2;
 const PLAY_OFFER = 3;
 const PLAY_KEEP = 1;
 const END_LANTERNS = 2;
-const BEACON_POINTS = 3;
-const NETWORK_POINTS = 8;
+const PATH_POINTS = 10;
 const LOG_LIMIT = 40;
-const LANE_POINTS = [0, 1, 3, 5, 8, 12];
 const TIDES: readonly Tide[] = ["high", "falling", "low", "rising"];
 const CARDS: readonly Card[] = [...CARGOES, "moon"];
 
 const LANE_BY_ID = new Map(LANES.map((l) => [l.id, l]));
 const COMMISSION_BY_ID = new Map(COMMISSIONS.map((c) => [c.id, c]));
-const PORTS = new Set(ISLANDS.filter((i) => i.port).map((i) => i.id));
 const pairKey = (l: Lane) => [l.from, l.to].sort().join("|");
 /** lane id -> the lane running beside it */
 const TWINS = new Map(
@@ -41,7 +38,7 @@ interface PlayerState {
   /** Commission ids kept, and those waiting for a choice. */
   commissions: string[];
   offer: string[] | null;
-  lanePoints: number; beaconPoints: number;
+  lanePoints: number;
 }
 
 export interface GameState {
@@ -56,7 +53,6 @@ export interface GameState {
   /** The start of the array is the top. */
   pile: string[];
   lit: Record<string, PlayerId>;
-  beacons: Record<string, PlayerId>;
   lastTurns: number | null;
   passes: number;
   log: (LogEntry & { n: number })[];
@@ -126,6 +122,23 @@ function groupsOf(s: GameState, player: PlayerId): Set<string>[] {
     groups.push(merged);
   }
   return groups;
+}
+
+/** Lanterns on the player's longest continuous path. It may pass a city again, but never a lane. */
+function longestPath(s: GameState, player: PlayerId): number {
+  const mine = LANES.filter((l) => s.lit[l.id] === player);
+  const used = new Set<Lane>();
+  const onward = (island: string): number => {
+    let best = 0;
+    for (const lane of mine) {
+      if (used.has(lane) || (lane.from !== island && lane.to !== island)) continue;
+      used.add(lane);
+      best = Math.max(best, lane.length + onward(lane.from === island ? lane.to : lane.from));
+      used.delete(lane);
+    }
+    return best;
+  };
+  return Math.max(0, ...[...new Set(mine.flatMap((l) => [l.from, l.to]))].map(onward));
 }
 
 /** Why this player cannot light the lane whatever they hold, or null. */
@@ -249,12 +262,6 @@ function light(state: GameState, seat: number, laneId: unknown, cargo: unknown):
   const points = LANE_POINTS[lane.length]!;
   p.lanePoints += points;
   record(s, { kind: "lit", player: p.id, lane: lane.id, points });
-  for (const island of [lane.from, lane.to]) {
-    if (!PORTS.has(island) || s.beacons[island] !== undefined) continue;
-    s.beacons[island] = p.id;
-    p.beaconPoints += BEACON_POINTS;
-    record(s, { kind: "beacon", player: p.id, island });
-  }
   s.passes = 0;
   endTurn(s);
   return { ok: true, state: s };
@@ -296,11 +303,11 @@ export function createGame(players: { id: PlayerId; name: string }[], seed: numb
     players: players.map(({ id, name }) => ({
       id, name,
       hand: { coral: 0, amber: 0, kelp: 0, azure: 0, pearl: 0, plum: 0, moon: 0 },
-      lanterns: LANTERNS, commissions: [], offer: null, lanePoints: 0, beaconPoints: 0,
+      lanterns: LANTERNS, commissions: [], offer: null, lanePoints: 0,
     })),
     first: 0, turn: 0, round: 1,
     deck: [], discards: [], market: [], pile: [],
-    lit: {}, beacons: {}, lastTurns: null, passes: 0, log: [], logCount: 0,
+    lit: {}, lastTurns: null, passes: 0, log: [], logCount: 0,
   };
   for (let i = 0; i < 12; i++) random(s); // mix the seed in
   s.first = s.turn = Math.floor(random(s) * players.length);
@@ -369,24 +376,23 @@ function commissionViews(ids: readonly string[], groups: Set<string>[]): Commiss
 
 function finalScores(s: GameState): FinalScore[] {
   const rows = s.players.map((p) => {
-    const groups = groupsOf(s, p.id);
-    const commissions = commissionViews(p.commissions, groups);
+    const commissions = commissionViews(p.commissions, groupsOf(s, p.id));
     return {
-      player: p.id, lanes: p.lanePoints, beacons: p.beaconPoints, commissions,
+      player: p.id, lanes: p.lanePoints, commissions,
       commissionPoints: commissions.reduce((sum, c) => sum + (c.done ? c.value : -c.value), 0),
-      networkSize: Math.max(0, ...groups.map((g) => g.size)),
-      done: commissions.filter((c) => c.done).length, lanterns: p.lanterns,
+      longestPath: longestPath(s, p.id),
     };
   });
-  const widest = Math.max(...rows.map((r) => r.networkSize));
+  const longest = Math.max(...rows.map((r) => r.longestPath));
   const scored = rows.map((r) => {
-    const networkBonus = widest > 0 && r.networkSize === widest ? NETWORK_POINTS : 0;
-    return { ...r, networkBonus, total: r.lanes + r.beacons + r.commissionPoints + networkBonus };
+    const pathBonus = longest > 0 && r.longestPath === longest ? PATH_POINTS : 0;
+    return { ...r, pathBonus, total: r.lanes + r.commissionPoints + pathBonus };
   });
+  const done = (r: { commissions: CommissionView[] }) => r.commissions.filter((c) => c.done).length;
   const rank = (a: (typeof scored)[number], b: (typeof scored)[number]) =>
-    b.total - a.total || b.done - a.done || b.lanterns - a.lanterns;
+    b.total - a.total || done(b) - done(a) || b.pathBonus - a.pathBonus;
   const best = [...scored].sort(rank)[0]!;
-  return scored.map(({ done, lanterns, ...row }) => ({ ...row, winner: rank({ ...row, done, lanterns }, best) === 0 }));
+  return scored.map((row) => ({ ...row, winner: rank(row, best) === 0 }));
 }
 
 export function viewFor(state: GameState, player: PlayerId): GameView {
@@ -402,7 +408,7 @@ export function viewFor(state: GameState, player: PlayerId): GameView {
       cards: CARDS.reduce((sum, c) => sum + p.hand[c], 0),
       lanterns: p.lanterns,
       commissions: p.commissions.length,
-      score: final?.find((f) => f.player === p.id)?.total ?? p.lanePoints + p.beaconPoints,
+      score: final?.find((f) => f.player === p.id)?.total ?? p.lanePoints,
       choosing: p.offer !== null,
     })),
     current: state.phase === "playing" ? state.players[state.turn]!.id : null,
@@ -411,7 +417,7 @@ export function viewFor(state: GameState, player: PlayerId): GameView {
     hand: { ...me.hand },
     commissions: commissionViews(me.commissions, groups),
     offer: me.offer && { commissions: commissionViews(me.offer, groups), min: minimumKeep(state, me.offer) },
-    lit: { ...state.lit }, beacons: { ...state.beacons },
+    lit: { ...state.lit },
     lastTurns: state.lastTurns,
     legal: legalFor(state, me),
     log: state.log.map((entry) => ({ ...entry })),

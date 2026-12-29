@@ -104,10 +104,9 @@ describe("drawing", () => {
 });
 
 describe("lighting a lane", () => {
-  it.each([[1, 1], [2, 3], [3, 5], [4, 8], [5, 12]])("scores length %i as %i", (length, points) => {
+  it.each([[1, 1], [2, 2], [3, 4], [4, 7], [5, 10]])("scores length %i as %i", (length, points) => {
     const s = playing();
     const lane = LANES.find((l) => l.length === length && !l.shoal)!;
-    s.beacons = { wrenhaven: "p1", farrow: "p1", marlpit: "p1", midwater: "p1", last: "p1" };
     s.players[0]!.hand = hand({ [lane.cargo ?? "coral"]: length });
     const next = act(s, "p0", { type: "light", lane: lane.id, cargo: lane.cargo ?? "coral" });
     expect(viewFor(next, "p1").players[0]).toMatchObject({ score: points, lanterns: 30 - length, cards: 0 });
@@ -143,16 +142,6 @@ describe("lighting a lane", () => {
     expect(viewFor(s, "p0").legal.light["wrenhaven-merrow"]).toBeUndefined();
     expect(refused(s, "p0", { type: "light", lane: "wrenhaven-merrow", cargo: "coral" })).toMatch(/lanterns/);
   });
-
-  it("gives each beacon to the first arrival only", () => {
-    const s = playing();
-    s.players[0]!.hand = hand({ azure: 3 });
-    s.players[1]!.hand = hand({ kelp: 2 });
-    let next = act(s, "p0", { type: "light", lane: "kestrel-wrenhaven", cargo: "azure" });
-    expect(viewFor(next, "p0").beacons).toEqual({ wrenhaven: "p0" });
-    next = act(next, "p1", { type: "light", lane: "wrenhaven-dunlin", cargo: "kelp" });
-    expect(viewFor(next, "p0").players.map((p) => p.score)).toEqual([5 + 3, 3]);
-  });
 });
 
 describe("the tide", () => {
@@ -178,7 +167,7 @@ describe("the tide", () => {
       return viewFor(s, "p0").legal.light[lane];
     };
     expect(pay(1, 2)).toEqual([{ cargo: "kelp", cargoCount: 2, moonCount: 0 }]);
-    expect(act(s, "p0", { type: "light", lane, cargo: "kelp" }).players[0]).toMatchObject({ lanterns: 27, lanePoints: 5 });
+    expect(act(s, "p0", { type: "light", lane, cargo: "kelp" }).players[0]).toMatchObject({ lanterns: 27, lanePoints: 4 });
     expect(pay(2, 2)).toBeUndefined();
     expect(pay(2, 3)).toHaveLength(1);
     expect(pay(3, 9)).toBeUndefined();
@@ -276,7 +265,7 @@ describe("final scoring", () => {
     return s;
   };
 
-  it("adds joined commissions, subtracts the rest and rewards the widest network", () => {
+  it("adds joined commissions, subtracts the rest and rewards the longest path", () => {
     const s = over();
     // p0 joins kestrel to brack through merrow; p1 has two separate lanes.
     own(s, "p0", "kestrel-merrow", "brack-merrow");
@@ -284,38 +273,65 @@ describe("final scoring", () => {
     s.players[0]!.commissions = ["kestrel>brack", "oldtooth>varr"];
     s.players[1]!.commissions = ["pellin>osprey"];
     s.players[0]!.lanePoints = 8;
-    s.players[0]!.beaconPoints = 3;
     s.players[1]!.lanePoints = 8;
     const v = viewFor(s, "p1");
     expect(v.final).toEqual([
-      expect.objectContaining({ player: "p0", lanes: 8, beacons: 3, commissionPoints: 5 - 7, networkSize: 3, networkBonus: 8, total: 17, winner: true }),
-      expect.objectContaining({ player: "p1", commissionPoints: -7, networkSize: 2, networkBonus: 0, total: 1, winner: false }),
+      expect.objectContaining({ player: "p0", lanes: 8, commissionPoints: 5 - 7, longestPath: 5, pathBonus: 10, total: 16, winner: true }),
+      expect.objectContaining({ player: "p1", commissionPoints: -7, longestPath: 3, pathBonus: 0, total: 1, winner: false }),
     ]);
     expect(v.final![0]!.commissions.map((c) => c.done)).toEqual([true, false]);
-    expect(v.players.map((p) => p.score)).toEqual([17, 1]);
+    expect(v.players.map((p) => p.score)).toEqual([16, 1]);
   });
 
-  it("gives tied networks the bonus each, and nobody a bonus for no network", () => {
+  it("gives tied paths the bonus each, and nobody a bonus for no path", () => {
     const s = over(3);
-    expect(viewFor(s, "p0").final!.map((f) => f.networkBonus)).toEqual([0, 0, 0]);
+    const bonuses = () => viewFor(s, "p0").final!.map((f) => f.pathBonus);
+    expect(bonuses()).toEqual([0, 0, 0]);
     own(s, "p0", "kestrel-merrow");
     own(s, "p2", "varr-ivory");
-    expect(viewFor(s, "p0").final!.map((f) => f.networkBonus)).toEqual([8, 0, 8]);
+    expect(bonuses()).toEqual([10, 0, 10]);
   });
 
-  it("breaks ties on commissions, then lanterns, then shares", () => {
-    const s = over();
-    const winners = () => viewFor(s, "p0").final!.filter((f) => f.winner).map((f) => f.player);
-    expect(winners()).toEqual(["p0", "p1"]);
-    s.players[1]!.lanterns = 29;
-    expect(winners()).toEqual(["p0"]);
+  it("measures the longest path in lanterns, using each lane once", () => {
+    const path = (...lanes: string[]) => {
+      const s = over();
+      own(s, "p0", ...lanes);
+      return viewFor(s, "p0").final![0]!.longestPath;
+    };
+    // Three branches from Merrow, of 2, 3 and 5: only the best two make a path.
+    expect(path("kestrel-merrow", "brack-merrow", "wrenhaven-merrow")).toBe(8);
+    // A loop of 3, 2 and 2 counts in full, and so does a tail of 3 off it.
+    const loop = ["fogmere-kestrel", "fogmere-merrow", "kestrel-merrow"];
+    expect(path(...loop)).toBe(7);
+    expect(path(...loop, "brack-merrow")).toBe(10);
+    // Two loops meeting at Merrow: the path passes through it twice.
+    expect(path(...loop, "merrow-dunlin", "dunlin-candle", "merrow-candle")).toBe(14);
+    // Separate groups do not add up.
+    expect(path("kestrel-merrow", "varr-ivory", "coldharbour-ivory")).toBe(5);
+  });
+
+  it("breaks ties on commissions, then the longest path, then shares", () => {
+    const winners = (s: GameState) => {
+      const final = viewFor(s, "p0").final!;
+      expect(final[0]!.total).toBe(final[1]!.total);
+      return final.filter((f) => f.winner).map((f) => f.player);
+    };
+    let s = over();
+    s.players[1]!.lanterns = 29; // lanterns left do not matter
+    expect(winners(s)).toEqual(["p0", "p1"]);
+
+    s = over();
+    own(s, "p0", "kestrel-merrow");
+    s.players[1]!.lanePoints = 10;
+    expect(winners(s)).toEqual(["p0"]);
+
+    // p1 has joined a commission worth 5, which beats p0's longer path.
+    s = over();
+    own(s, "p0", "wrenhaven-merrow", "ombry-pellin", "pellin-farrow", "farrow-quillon");
     own(s, "p1", "kestrel-merrow", "brack-merrow");
-    own(s, "p0", "ombry-pellin", "ombry-quillon");
-    s.players[1]!.commissions = ["kestrel>brack"]; // worth 5
-    s.players[0]!.lanePoints = 5;
-    const final = viewFor(s, "p0").final!;
-    expect(final[0]!.total).toBe(final[1]!.total);
-    expect(winners()).toEqual(["p1"]);
+    s.players[1]!.commissions = ["kestrel>brack"];
+    s.players[1]!.lanePoints = 5;
+    expect(winners(s)).toEqual(["p1"]);
   });
 });
 
@@ -346,7 +362,7 @@ describe("hidden information", () => {
     const mine = new Set(s.players[1]!.commissions);
     for (const c of COMMISSIONS) if (!mine.has(c.id)) expect(text).not.toContain(c.id);
     expect(Object.keys(v).sort()).toEqual([
-      "beacons", "commissionPile", "commissions", "current", "deck", "final", "hand", "lastTurns", "legal", "lit", "log",
+      "commissionPile", "commissions", "current", "deck", "final", "hand", "lastTurns", "legal", "lit", "log",
       "market", "offer", "phase", "players", "round", "tide", "you",
     ]);
     expect(Object.keys(v.players[0]!).sort()).toEqual(["cards", "choosing", "commissions", "id", "lanterns", "name", "score"]);

@@ -8,7 +8,6 @@ const lanes = new Map(LANES.map((l) => [l.id, l]));
 
 export const islandName = (id: string) => islandNames.get(id) ?? id;
 export const laneById = (id: string) => lanes.get(id);
-export const LANE_POINTS: Record<number, number> = { 1: 1, 2: 3, 3: 5, 4: 8, 5: 12 };
 
 export const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 export const joinWords = (words: string[]) =>

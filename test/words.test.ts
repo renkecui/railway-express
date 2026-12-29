@@ -1,7 +1,10 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { createGame, viewFor } from "../shared/game.ts";
 import type { GameView, LogEntry } from "../shared/types.ts";
 import { describePayment, freshLanes, joinWords, latestMove, logSentence, turnText } from "../web/words.ts";
+import { Log } from "../web/Log.tsx";
 
 const base = viewFor(createGame([{ id: "a", name: "Ada" }, { id: "b", name: "Bo" }], 1), "a");
 const view = (changes: Partial<GameView>): GameView => ({ ...base, phase: "playing", offer: null, current: "a", ...changes });
@@ -33,6 +36,14 @@ describe("wording", () => {
       [{ kind: "lastTurns", player: "a" }, "You are nearly out of lanterns. Everyone else gets one last turn."],
     ];
     for (const [entry, sentence] of entries) expect(logSentence(base, entry)).toBe(sentence);
+  });
+
+  it("leaves no blank rows for a game saved before beacons were removed", () => {
+    const saved = createGame([{ id: "a", name: "Ada" }, { id: "b", name: "Bo" }], 1);
+    saved.log = log({ kind: "beacon", player: "b", island: "wrenhaven" }, { kind: "passed", player: "a" });
+    const html = renderToStaticMarkup(createElement(Log, { game: viewFor(JSON.parse(JSON.stringify(saved)), "a") }));
+    expect(html).toContain("Bo lit the beacon at Winnipeg.");
+    expect(html).not.toContain("></li>");
   });
 
   it("marks only what rivals lit since your last move", () => {

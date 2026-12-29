@@ -36,7 +36,7 @@ export interface CommissionView { id: string; from: string; to: string; value: n
 export interface PlayerView {
   id: PlayerId; name: string;
   cards: number; lanterns: number; commissions: number;
-  /** Public score: lanes and beacons only, until the game is over. */
+  /** Public score: lanes only, until the game is over. */
   score: number;
   /** Still choosing commissions. */
   choosing: boolean;
@@ -46,6 +46,7 @@ export type LogEntry =
   | { kind: "swept"; player: PlayerId; card: Card; count: number; extra: number }
   | { kind: "blind"; player: PlayerId; count: number }
   | { kind: "lit"; player: PlayerId; lane: string; points: number }
+  /** No longer written. Rooms saved before beacons were removed can still hold it. */
   | { kind: "beacon"; player: PlayerId; island: string }
   | { kind: "kept"; player: PlayerId; count: number }
   | { kind: "passed"; player: PlayerId }
@@ -53,9 +54,10 @@ export type LogEntry =
   | { kind: "lastTurns"; player: PlayerId };
 
 export interface FinalScore {
-  player: PlayerId; lanes: number; beacons: number;
+  player: PlayerId; lanes: number;
   commissions: CommissionView[]; commissionPoints: number;
-  networkSize: number; networkBonus: number;
+  /** Lanterns on the longest continuous path, and the bonus if nobody's is longer. */
+  longestPath: number; pathBonus: number;
   total: number; winner: boolean;
 }
 
@@ -73,8 +75,6 @@ export interface GameView {
   offer: { commissions: CommissionView[]; min: number } | null;
   /** lane id -> owner */
   lit: Record<string, PlayerId>;
-  /** port island id -> first player there */
-  beacons: Record<string, PlayerId>;
   /** Turns remaining once the end is triggered, else null. */
   lastTurns: number | null;
   legal: Legal;

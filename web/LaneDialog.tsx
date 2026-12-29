@@ -1,9 +1,9 @@
 import { useState } from "react";
-import type { Lane } from "../shared/chart.ts";
+import { LANE_POINTS, type Lane } from "../shared/chart.ts";
 import type { Card, PaymentOption, Tide } from "../shared/types.ts";
 import { Modal } from "./Modal.tsx";
 import { CardShape } from "./symbols.tsx";
-import { count, describePayment, LANE_POINTS, laneName, TIDE_WORDS } from "./words.ts";
+import { count, describePayment, laneName, TIDE_WORDS } from "./words.ts";
 
 export function LaneDialog({ lane, payments, tide, lanterns, live, onClose, onLight }: {
   lane: Lane; payments: PaymentOption[]; tide: Tide; lanterns: number; live: boolean;

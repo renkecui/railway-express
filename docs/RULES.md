@@ -1,6 +1,6 @@
 # Lantern Tide: rules
 
-The archipelago has gone dark. 2-5 rival lamplighters string lanterns along its sea lanes.
+The continent has gone dark. 2-5 rival lamplighters string lanterns along its lanes.
 Most points when the oil runs out wins.
 
 ## Setup
@@ -29,7 +29,7 @@ Only shoal lanes care. At High they cost one card fewer (you still place full la
 - Lane length 1/2/3/4/5 scores 1/3/5/8/12 at once.
 - Five beacon ports: the first player to light a lane touching one scores 3.
 - End: each commission joined by your own lanes scores its value; each one not joined loses it.
-- End: the widest network (most islands in one connected group) scores 8. Ties all score.
+- End: the widest network (most cities in one connected group) scores 8. Ties all score.
 - Tie-break: more completed commissions, then more lanterns left, then shared victory.
 
 ## End

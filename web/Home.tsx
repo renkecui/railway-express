@@ -41,7 +41,7 @@ export function Home() {
   return (
     <Backdrop>
       <h1 className="title">Lantern Tide</h1>
-      <p className="lede">The archipelago has gone dark. String lanterns along its sea lanes before your rivals do.</p>
+      <p className="lede">The continent has gone dark. String lanterns along its lanes before your rivals do.</p>
       <button type="button" className="btn btn-primary btn-large" disabled={creating} onClick={create}>
         {creating ? "Setting up a table" : "Create a table"}
       </button>

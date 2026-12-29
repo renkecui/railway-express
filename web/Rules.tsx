@@ -16,7 +16,7 @@ export function RulesButton() {
 function Rules() {
   return (
     <div className="rules">
-      <p>Light sea lanes between the islands to join the pairs named on your secret commissions. Most points when the oil runs out wins.</p>
+      <p>Light lanes between the cities to join the pairs named on your secret commissions. Most points when the oil runs out wins.</p>
       <h3>On your turn, do one thing</h3>
       <dl>
         <dt>Sweep the market</dt>
@@ -39,7 +39,7 @@ function Rules() {
       <ul>
         <li>First to reach a beacon port: 3 points.</li>
         <li>Commission joined by your own lanes: its value. Not joined: you lose its value.</li>
-        <li>Most islands in one connected network: 8 points. Ties all score.</li>
+        <li>Most cities in one connected network: 8 points. Ties all score.</li>
       </ul>
       <h3>The end</h3>
       <p>When someone finishes a turn with 2 or fewer lanterns, everyone else gets one last turn. Ties go to the player with more completed commissions, then more lanterns left.</p>

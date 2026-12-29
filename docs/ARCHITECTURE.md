@@ -9,3 +9,4 @@
 - `shared/bot.ts`: `chooseAction(view: GameView): Action`. Bots see only what a player sees.
 - `worker/`: one Durable Object per room. Owns seats, tokens, persistence and bot pacing; knows no rules.
 - `web/`: React client. Renders `RoomView`, sends `ClientMessage`, never decides legality.
+- `scripts/maps/`: one file per chart background; run it to redraw the map (`web/homeMap.ts`) after moving or renaming a city.

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Action, ClientMessage, GameView, RoomView } from "../shared/types.ts";
+import { Choices } from "./Choices.tsx";
 import { Commissions, Offer } from "./Commissions.tsx";
 import { HandTray } from "./Hand.tsx";
 import { LaneDialog } from "./LaneDialog.tsx";
@@ -22,19 +23,21 @@ export function Game({ room, game, live, send }: { room: RoomView; game: GameVie
   const act = (action: Action) => send({ t: "act", action });
 
   const turn = turnText(game);
-  const yours = game.phase !== "over" && (game.offer !== null || game.current === game.you);
+  const yours = game.phase !== "over" && (game.offer !== null || game.legal.must || game.current === game.you);
   useTitle(yours ? `${turn} | Lantern Tide` : "Lantern Tide");
 
-  const pickedLane = picked === null ? undefined : laneById(picked);
+  const pickedLane = picked === null ? undefined : laneById(picked, game.voyage);
   const payments = picked === null ? undefined : game.legal.light[picked];
   // A lane that can no longer be lit must not reopen its dialog on a later turn.
   if (picked !== null && !payments) setPicked(null);
-  const lookedAt = looking === null ? undefined : laneById(looking);
+  const lookedAt = looking === null ? undefined : laneById(looking, game.voyage);
   const owner = looking === null ? undefined : game.players.find((p) => p.id === game.lit[looking]);
 
   // The table waits for an absent player until a bot takes over.
   const awaited = game.players.filter((p) => p.choosing || p.id === game.current).map((p) => p.id);
   const absent = game.phase === "over" ? undefined : room.seats.find((s) => awaited.includes(s.id) && !s.bot && !s.connected && !s.autopilot);
+
+  const choices = <Choices game={game} live={live} onMark={setRoutes} onChoose={(id) => act({ type: "choose", id })} />;
 
   return (
     <main className={yours ? "game is-yours" : "game"}>
@@ -43,7 +46,7 @@ export function Game({ room, game, live, send }: { room: RoomView; game: GameVie
         <h1 className="turn">{turn}</h1>
         <p className="sr" aria-live="polite">{turn}</p>
         <div className="bar-actions">
-          <RulesButton />
+          <RulesButton voyage={game.voyage} />
           <button type="button" className="btn btn-quiet" aria-label="Quit to the lobby" title="Quit to the lobby. Your seat is kept."
             onClick={() => navigate("/")}>Quit</button>
         </div>
@@ -53,6 +56,7 @@ export function Game({ room, game, live, send }: { room: RoomView; game: GameVie
         {game.lastTurns !== null && game.phase !== "over" && (
           <p className="last-turns" role="status">Last turns! {count(game.lastTurns, "turn")} left in the game.</p>
         )}
+        {game.extras.status && <p className="extras-status" role="status">{game.extras.status}</p>}
         {absent && (
           <div className="absent" role="status">
             <p>{absent.name} is offline and {game.phase === "setup" ? "has not chosen tickets" : "it is their turn"}.{room.you !== room.host && " The host can let a bot play."}</p>
@@ -64,31 +68,31 @@ export function Game({ room, game, live, send }: { room: RoomView; game: GameVie
         <SeaChart state={game} fresh={freshLanes(game)} open={live ? Object.keys(game.legal.light) : []} routes={routes} onPick={setPicked} onLook={(lane) => setLook({ lane, at: latest })} />
         <p className="lane-note" aria-hidden="true">
           {lookedAt
-            ? <>{describeLane(lookedAt)}{owner && ` Claimed by ${owner.id === game.you ? "you" : owner.name}.`}</>
+            ? <>{describeLane(lookedAt, game.voyage)}{owner && ` Claimed by ${owner.id === game.you ? "you" : owner.name}.`}</>
             : latestMove(game)}
         </p>
       </section>
 
       <div className="tray">
         <HandTray hand={game.hand} />
-        <Commissions commissions={game.commissions} onMark={setRoutes} />
+        <Commissions voyage={game.voyage} commissions={game.commissions} onMark={setRoutes} />
       </div>
 
       <div className="side">
         {game.final
           ? <Results room={room} game={game} final={game.final} live={live} onRematch={() => send({ t: "rematch" })} />
           : game.offer
-            ? <Offer key={game.offer.commissions.map((c) => c.id).join()} offer={game.offer} live={live} onMark={setRoutes} onKeep={(commissions) => act({ type: "keep", commissions })} />
-            : <Market game={game} live={live} act={act} />}
+            ? <Offer key={game.offer.commissions.map((c) => c.id).join()} offer={game.offer} voyage={game.voyage} live={live} onMark={setRoutes} onKeep={(commissions) => act({ type: "keep", commissions })} />
+            : game.legal.must ? choices : <><Market game={game} live={live} act={act} />{choices}</>}
         <Players room={room} game={game} live={live} onAutopilot={(seat, on) => send({ t: "autopilot", seat, on })} />
         <Log game={game} />
       </div>
 
       {pickedLane && payments && (
-        <LaneDialog key={pickedLane.id} lane={pickedLane} payments={payments} live={live}
+        <LaneDialog key={pickedLane.id} lane={pickedLane} payments={payments} voyage={game.voyage} live={live}
           lanterns={game.players.find((p) => p.id === game.you)?.lanterns ?? 0}
           onClose={() => setPicked(null)}
-          onLight={(cargo) => { setPicked(null); act({ type: "light", lane: pickedLane.id, cargo }); }} />
+          onLight={({ cargo, with: variant }) => { setPicked(null); act({ type: "light", lane: pickedLane.id, cargo, ...(variant !== undefined && { with: variant }) }); }} />
       )}
     </main>
   );

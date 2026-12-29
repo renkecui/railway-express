@@ -2,15 +2,19 @@ import { useEffect, useRef, useState } from "react";
 import { MAX_SEATS, type ClientMessage, type RoomView } from "../shared/types.ts";
 import { Backdrop } from "./Backdrop.tsx";
 import { RulesButton } from "./Rules.tsx";
+import { seatsFor } from "../shared/expansions/index.ts";
 import { Emblem } from "./symbols.tsx";
+import { VoyagePicker } from "./VoyagePicker.tsx";
 
 export function Lobby({ room, live, send }: { room: RoomView; live: boolean; send: (m: ClientMessage) => void }) {
   const hosting = room.you === room.host;
   const host = room.seats.find((s) => s.id === room.host);
+  const { min, max } = seatsFor(room.voyage);
+  const wrongSeats = room.seats.length < min || room.seats.length > max;
   const free = MAX_SEATS - room.seats.length;
 
   return (
-    <Backdrop>
+    <Backdrop voyage={room.voyage}>
       <h1>Table {room.code}</h1>
       <InviteLink code={room.code} />
       <h2>Players</h2>
@@ -30,19 +34,20 @@ export function Lobby({ room, live, send }: { room: RoomView; live: boolean; sen
         ))}
         {free > 0 && <li className="seat is-free">{free === 1 ? "1 seat free" : `${free} seats free`}</li>}
       </ul>
+      <VoyagePicker voyage={room.voyage} hosting={hosting} live={live} onChange={(voyage) => send({ t: "voyage", voyage })} />
       {hosting ? (
         <>
           <div className="button-row">
-            <button type="button" className="btn btn-primary" disabled={!live || room.seats.length < 2} onClick={() => send({ t: "start" })}>Start the game</button>
+            <button type="button" className="btn btn-primary" disabled={!live || wrongSeats} onClick={() => send({ t: "start" })}>Start the game</button>
             <button type="button" className="btn" disabled={!live || free === 0} onClick={() => send({ t: "addBot" })}>Add a bot</button>
           </div>
           {room.seats.some((s) => !s.bot && !s.connected) && <p className="hint">Anyone offline when you start is left out.</p>}
-          {room.seats.length < 2 && <p className="hint">You need at least two players. Bots count.</p>}
+          {wrongSeats && <p className="hint">{room.seats.length < min ? `You need at least ${min === 2 ? "two" : min} players. Bots count.` : `This map seats ${max} at most.`}</p>}
         </>
       ) : (
         <p role="status">Waiting for {host?.name ?? "the host"} to start the game.</p>
       )}
-      <footer className="panel-foot"><span>New to this?</span><RulesButton /></footer>
+      <footer className="panel-foot"><span>New to this?</span><RulesButton voyage={room.voyage} /></footer>
     </Backdrop>
   );
 }

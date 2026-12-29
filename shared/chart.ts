@@ -6,15 +6,30 @@
 export const CARGOES = ["plum", "pearl", "azure", "amber", "copper", "jet", "coral", "kelp"] as const;
 export type Cargo = (typeof CARGOES)[number];
 
-export interface Island { id: string; name: string; x: number; y: number }
+export interface Island {
+  id: string; name: string; x: number; y: number;
+  /** Drawn larger, as a landmark. */
+  port?: true;
+  /** Routes may end here but not run through: each arrives at a stop of its own. */
+  deadEnd?: true;
+  /** Expansion data, such as a region name. */
+  tags?: string[];
+}
 /** cargo null = grey (any single colour). side is set on twin lanes. */
 export interface Lane {
   id: string; from: string; to: string; length: number;
   cargo: Cargo | null; side?: -1 | 1;
+  /** Expansion data, such as "ferry". */
+  tags?: string[];
 }
 /** Points for lighting a lane, by its length. */
 export const LANE_POINTS: readonly number[] = [0, 1, 2, 4, 7, 10, 15];
-export interface Commission { id: string; from: string; to: string; value: number }
+export interface Commission {
+  id: string; from: string; to: string; value: number;
+  /** Other places that also satisfy it. The best one joined counts; if none is joined, value is lost. */
+  options?: { to: string; value: number }[];
+}
+export interface Chart { islands: readonly Island[]; lanes: readonly Lane[]; commissions: readonly Commission[] }
 
 export const ISLANDS: readonly Island[] = [
   {"id":"vancouver","name":"Vancouver","x":87,"y":83},
@@ -191,3 +206,6 @@ export const COMMISSIONS: readonly Commission[] = [
   {"id":"losangeles>newyork","from":"losangeles","to":"newyork","value":21},
   {"id":"seattle>newyork","from":"seattle","to":"newyork","value":22},
 ];
+
+/** The original US board. */
+export const CHART: Chart = { islands: ISLANDS, lanes: LANES, commissions: COMMISSIONS };

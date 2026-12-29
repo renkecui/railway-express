@@ -1,6 +1,8 @@
 /** Every screen without a server: /?mock=lobby, guest, offer, more, game, second, waiting, absent, busy, lost, last, pass, over, error, failed, connecting */
 import { useState } from "react";
 import { CARGOES, COMMISSIONS, LANE_POINTS, LANES } from "../../shared/chart.ts";
+import { chooseAction } from "../../shared/bot.ts";
+import { applyAction, createGame, viewFor, waitingOn } from "../../shared/game.ts";
 import type { CommissionView, FinalScore, GameView, Legal, PaymentOption, RoomView, Seat } from "../../shared/types.ts";
 import { RoomScreen } from "../Room.tsx";
 import type { Status } from "../useRoom.ts";
@@ -19,7 +21,7 @@ const lit: Record<string, string> = {
 const placed = (id: string) => LANES.reduce((sum, l) => sum + (lit[l.id] === id ? l.length : 0), 0);
 const points = (id: string) => LANES.reduce((sum, l) => sum + (lit[l.id] === id ? LANE_POINTS[l.length]! : 0), 0);
 const hand = { plum: 1, pearl: 3, azure: 0, amber: 4, copper: 2, jet: 3, coral: 2, kelp: 1, moon: 2 };
-const nothing: Legal = { take: [], blind: false, light: {}, commissions: false, pass: false };
+const nothing: Legal = { take: [], blind: false, light: {}, commissions: false, pass: false, choices: [], must: false };
 const commission = (id: string, done = false): CommissionView => ({ ...COMMISSIONS.find((c) => c.id === id)!, done });
 
 function legalFor(): Legal {
@@ -32,11 +34,11 @@ function legalFor(): Legal {
       .map((cargo) => ({ cargo, cargoCount: Math.min(cost, hand[cargo]), moonCount: Math.max(0, cost - hand[cargo]) }));
     if (options.length) light[lane.id] = options;
   }
-  return { take: ["coral", "pearl", "moon"], blind: true, light, commissions: true, pass: false };
+  return { take: ["coral", "pearl", "moon"], blind: true, light, commissions: true, pass: false, choices: [], must: false };
 }
 
 const playing: GameView = {
-  phase: "playing", you: "p0", current: "p0", round: 9, drawn: false,
+  phase: "playing", you: "p0", voyage: { chart: "", addons: [] }, extras: { status: null, tallies: [], marks: [] }, cargo: {}, closed: [], shared: [], current: "p0", round: 9, drawn: false,
   players: names.map((name, i) => ({ id: ids[i]!, name, cards: 13 - i * 2, lanterns: 45 - placed(ids[i]!), commissions: 4 - (i % 2), score: points(ids[i]!), choosing: false })),
   market: ["coral", "pearl", "coral", "moon", "coral"], deck: 41, commissionPile: 19, hand,
   commissions: [commission("helena>losangeles"), commission("denver>pittsburgh"), commission("seattle>newyork"), commission("denver>elpaso")],
@@ -52,7 +54,7 @@ const playing: GameView = {
 
 const score = (i: number, lanes: number, longestPath: number, pathBonus: number, commissions: CommissionView[]): FinalScore => {
   const commissionPoints = commissions.reduce((sum, c) => sum + (c.done ? c.value : -c.value), 0);
-  return { player: ids[i]!, lanes, longestPath, pathBonus, commissions, commissionPoints, total: lanes + pathBonus + commissionPoints, winner: i === 0 };
+  return { player: ids[i]!, lanes, longestPath, pathBonus, bonuses: [], team: null, commissions, commissionPoints, total: lanes + pathBonus + commissionPoints, winner: i === 0 };
 };
 const final = [
   score(0, 41, 22, 10, [commission("seattle>newyork", true), commission("denver>pittsburgh", true)]),
@@ -80,10 +82,31 @@ const games: Record<string, GameView | null> = {
 };
 const statuses: Record<string, Status> = { busy: "waiting", lost: "reconnecting", failed: "failed", connecting: "connecting" };
 
+/** A real game played by bots for a while: ?mock=voyage&chart=india&addons=storm-dice&moves=60&players=4&until=must */
+function voyageGame(): GameView {
+  const query = new URLSearchParams(window.location.search);
+  const voyage = { chart: query.get("chart") ?? "", addons: query.get("addons")?.split(",").filter(Boolean) ?? [] };
+  const wanted = Number(query.get("moves") ?? 70), until = query.get("until");
+  let s = createGame(names.slice(0, Number(query.get("players") ?? 4)).map((name, i) => ({ id: ids[i]!, name })), Number(query.get("seed") ?? 5), voyage);
+  for (let n = 0; n < 2000 && waitingOn(s).length > 0; n++) {
+    const player = waitingOn(s)[0]!;
+    const view = viewFor(s, "p0");
+    if (until !== "over" && n >= wanted && player === "p0" && (until === "must" ? view.legal.must : view.legal.blind)) break;
+    const next = applyAction(s, player, chooseAction(viewFor(s, player)));
+    if (!next.ok) throw new Error(next.error);
+    s = next.state;
+  }
+  return viewFor(s, "p0");
+}
+
 export default function Mock({ name }: { name: string }) {
-  const [error, setError] = useState(name === "error" ? "That lane has just been lit by someone else." : name === "failed" ? "This table is full." : null);
-  const room: RoomView | null = name in games
-    ? { code: "KELP42", host: name === "guest" ? "p1" : "p0", you: "p0", seats: games[name] ? seats : seats.slice(0, 4), game: games[name]! }
+  const [error, setError] = useState(name === "error" ? "That route is already claimed." : name === "failed" ? "This table is full." : null);
+  const [voyage] = useState(() => (name === "voyage" ? voyageGame() : null));
+  const chart = new URLSearchParams(window.location.search).get("chart") ?? "";
+  const room: RoomView | null = voyage
+    ? { code: "KELP42", host: "p0", you: "p0", seats: seats.slice(0, voyage.players.length), voyage: voyage.voyage, game: voyage }
+    : name in games
+    ? { code: "KELP42", host: name === "guest" ? "p1" : "p0", you: "p0", seats: games[name] ? seats : seats.slice(0, 4), voyage: { chart, addons: [] }, game: games[name]! }
     : null;
   return (
     <RoomScreen code="KELP42" onLeaveSeat={() => {}}

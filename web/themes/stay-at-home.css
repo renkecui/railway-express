@@ -1,0 +1,58 @@
+/* A doll's house cut from felt and crayoned on squared paper. */
+[data-theme="stay-at-home"]:root { color-scheme: light;
+  --deep: #f3e8d2; --sea-1: #f3e8d2; --sea-2: #f3e8d2; --sea-3: #f3e8d2; --sea-4: #f3e8d2; --contour: #d5c3a4;
+  --panel: #fdf7e9; --raised: #fae2b4; --edge: #b89a78;
+  --ink: #2a1e17; --text: #3a2a20; --soft: #6b5545;
+  --lamp: #a63d1c; --lamp-deep: #8a2f13; --land: #e2a66f; --land-edge: #4b382c; --sand: #c89a68;
+  --coral: #e8604f; --amber: #f7cf3a; --kelp: #6fb255; --azure: #5aa6e0; --pearl: #fffdf6; --plum: #f3a0c4; --copper: #f0923a; --jet: #2b2624; --moon: #b9c6e6; --open: #c2b6a6;
+  --serif: "Chalkboard SE", "Comic Neue", "Segoe Print", "Comic Sans MS", cursive, sans-serif; }
+[data-theme="stay-at-home"] .btn { border: 2px solid var(--edge); border-radius: 12px 9px 13px 8px; }
+[data-theme="stay-at-home"] .btn:hover:not(:disabled, [aria-disabled="true"]) { background: #f6d28e; border-color: #8f6f4d; }
+[data-theme="stay-at-home"] .btn:is(:disabled, [aria-disabled="true"]) { color: #7d6857; border-style: dashed; }
+[data-theme="stay-at-home"] .btn-quiet { border-color: transparent; }
+[data-theme="stay-at-home"] .btn-primary { background: #a63d1c; border-color: #7f2b10; color: #fff8ea; }
+[data-theme="stay-at-home"] .btn-primary:hover:not(:disabled, [aria-disabled="true"]) { background: #bb4a25; border-color: #7f2b10; }
+[data-theme="stay-at-home"] .btn-primary:is(:disabled, [aria-disabled="true"]) { background: #e6d6bf; color: #6f5a49; border-color: #b89a78; }
+[data-theme="stay-at-home"] input:not([type="checkbox"], [type="radio"]), [data-theme="stay-at-home"] select { background: #fffdf6; border: 2px solid #9c7c5b; border-radius: 10px 8px 11px 8px; }
+[data-theme="stay-at-home"] .form-error { color: #a3200f; }
+[data-theme="stay-at-home"] .seat, [data-theme="stay-at-home"] .scores th, [data-theme="stay-at-home"] .scores td, [data-theme="stay-at-home"] details { border-bottom-color: #dcc8a8; border-bottom-style: dashed; }
+[data-theme="stay-at-home"] .shore-panel, [data-theme="stay-at-home"] .side, [data-theme="stay-at-home"] .tray, [data-theme="stay-at-home"] .bar { background: #fdf7e9 repeating-linear-gradient(0deg, transparent 0 19px, #a9c6d63d 19px 20px); }
+[data-theme="stay-at-home"] .shore-panel { border-right: 2px dashed #c8553d; }
+[data-theme="stay-at-home"] .side { border-left: 2px dashed #c8553d; }
+[data-theme="stay-at-home"] .bar { border-bottom: 2px dashed #c8553d; }
+[data-theme="stay-at-home"] .tray { border-top: 2px dashed #c8553d; }
+[data-theme="stay-at-home"] .shore-chart, [data-theme="stay-at-home"] .sea { background: #fbf5e6; }
+[data-theme="stay-at-home"] .turn { border-radius: 12px 9px 13px 8px; }
+[data-theme="stay-at-home"] .is-yours .turn { color: #fff8ea; }
+[data-theme="stay-at-home"] .last-turns { background: #a3301a; color: #fff6e8; }
+[data-theme="stay-at-home"] .lane-note:not(:empty) { background: #fffaf0; border: 1.5px solid var(--edge); }
+[data-theme="stay-at-home"] .island-name { font-size: 13.5px; font-weight: 700; fill: #2f2119; stroke: #fffaf0; stroke-width: 4; }
+[data-theme="stay-at-home"] .family-edge { fill: none; stroke: #8c2f55; stroke-width: 31; stroke-dasharray: 5 4; }
+[data-theme="stay-at-home"] .family-band { fill: none; stroke: #f7c9d6; stroke-width: 26; }
+[data-theme="stay-at-home"] .space { fill: currentColor; stroke: #3a2a20; stroke-width: 1.5; }
+[data-theme="stay-at-home"] .lane.is-open .space { stroke: #a3200f; stroke-width: 2.8; }
+[data-theme="stay-at-home"] .train { stroke: #2a1e17; stroke-width: 1.8; }
+[data-theme="stay-at-home"] .train-roof { stroke-dasharray: 3 2.4; opacity: .8; }
+[data-theme="stay-at-home"] .log-swept { color: #2b6480; }
+[data-theme="stay-at-home"] .route-line { stroke: #2a1e17; opacity: .75; }
+[data-theme="stay-at-home"] .route-ring { stroke: #a3200f; stroke-width: 4; }
+[data-theme="stay-at-home"] .route-lane { stroke: #a63d1c; opacity: .3; }
+[data-theme="stay-at-home"] .lane-hit:focus-visible .lane-ring { stroke: #a63d1c80; }
+[data-theme="stay-at-home"] .mark { color: #33251c; }
+[data-theme="stay-at-home"] .mark rect { fill: #fffaf0; }
+[data-theme="stay-at-home"] .tag { clip-path: none; border-radius: 9px 7px 10px 6px; outline: 1.5px dashed #2a1e1799; outline-offset: -5px; }
+[data-theme="stay-at-home"] .tag::before { background: #2a1e17; opacity: .55; }
+[data-theme="stay-at-home"] .hand .is-none { outline: 0; }
+[data-theme="stay-at-home"] .market .tag.is-aimed { box-shadow: 0 0 0 3px #a63d1c; }
+[data-theme="stay-at-home"] .market .tag:focus-visible { box-shadow: 0 0 0 4px #2a1e17; }
+[data-theme="stay-at-home"] .commission { border-style: dashed; border-radius: 9px 7px 10px 6px; }
+[data-theme="stay-at-home"] .commission:hover, [data-theme="stay-at-home"] .commission[aria-pressed="true"], [data-theme="stay-at-home"] .offer-choice:hover, [data-theme="stay-at-home"] .payment:hover { border-color: #3a2a20; }
+[data-theme="stay-at-home"] .commission-value { background: #3a2a20; color: #fff8ea; }
+[data-theme="stay-at-home"] .is-done .commission-value { background: #a63d1c; color: #fff8ea; }
+[data-theme="stay-at-home"] .player.is-acting { border-style: dashed; }
+[data-theme="stay-at-home"] .notice { background: #3a2a20; color: #fff8ea; }
+[data-theme="stay-at-home"] .notice.is-error { background: #ffd0c2; color: #5e1407; }
+[data-theme="stay-at-home"] .modal { border: 2px dashed #c8553d; border-radius: 16px 12px 17px 11px; }
+[data-theme="stay-at-home"] .modal::backdrop { background: #3a2a2099; }
+[data-theme="stay-at-home"] .extras-status { position: relative; z-index: 1; background: #fffaf0; border-bottom: 2px dashed #c8553d; }
+[data-theme="stay-at-home"] .market .tag-name { font-size: 10px; letter-spacing: -.03em; }

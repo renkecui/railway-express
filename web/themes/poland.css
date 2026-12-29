@@ -1,0 +1,88 @@
+/* Wycinanki: bright paper cut-outs, pasted in layers on cream and black. */
+[data-theme="poland"][data-theme] {
+  color-scheme: light;
+  --deep: #f6ead0; --sea-1: #17447a; --sea-2: #1d5190; --sea-3: #2a62a4; --sea-4: #3a74b6; --contour: #5b8fc8;
+  --panel: #fbf3df; --raised: #f3e2bd; --edge: #c9ae7c;
+  --ink: #1a1411; --text: #1f1714; --soft: #655243;
+  --lamp: #c2183a; --lamp-deep: #9c0f2c; --land: #fbf0d6; --land-edge: #1a1411; --sand: #3f8f4a;
+  --coral: #ee5a4c; --amber: #f8cf2c; --kelp: #55b862; --azure: #4aa6ee; --pearl: #fffaf0; --plum: #f39ac6; --copper: #f58a2c; --jet: #1a1411; --moon: #cdd6f5; --open: #aca69c;
+  --serif: "Gill Sans", "Gill Sans Nova", "Trebuchet MS", "Lucida Grande", sans-serif;
+}
+[data-theme="poland"] :is(h1, h2, .title, .wordmark) { font-weight: 700; }
+[data-theme="poland"] .wordmark { color: var(--text); }
+
+/* Panels: cream paper with a black strip and a cut border of petals. */
+[data-theme="poland"] :is(.bar, .tray, .side, .shore-panel) { border-color: #1a1411; }
+[data-theme="poland"] .bar { border-bottom: 3px solid #1a1411; }
+[data-theme="poland"] .tray { border-top: 3px solid #1a1411; }
+[data-theme="poland"] .side {
+  border-left: 3px solid #1a1411; padding-left: 24px;
+  background: radial-gradient(circle at 0 9px, #c2183a 6px, transparent 6.6px) 0 0 / 12px 18px repeat-y, linear-gradient(90deg, #1a1411 0 4px, transparent 4px), var(--panel);
+}
+[data-theme="poland"] .shore-panel {
+  border-right: 3px solid #1a1411;
+  background: radial-gradient(circle at 14px 9px, #c2183a 6px, transparent 6.6px) 100% 0 / 14px 18px repeat-y, linear-gradient(270deg, #1a1411 0 4px, transparent 4px), var(--panel);
+}
+[data-theme="poland"] .modal { border: 3px solid #1a1411; border-radius: 4px; box-shadow: 0 0 0 6px #c2183a, 0 0 0 9px #1a1411; }
+[data-theme="poland"] .modal::backdrop { background: #1a1411b0; }
+[data-theme="poland"] .btn { background: #fffaf0; border-color: #8d7450; }
+[data-theme="poland"] .btn:hover:not(:disabled, [aria-disabled="true"]) { background: #f6dfae; border-color: #1a1411; }
+[data-theme="poland"] .btn:is(:disabled, [aria-disabled="true"]) { color: #7d6b59; background: transparent; }
+[data-theme="poland"] .btn-primary { background: var(--lamp); border-color: #1a1411; color: #fff8e8; }
+[data-theme="poland"] .btn-primary:hover:not(:disabled, [aria-disabled="true"]) { background: #a01030; border-color: #1a1411; }
+[data-theme="poland"] .btn-quiet { background: transparent; border-color: transparent; }
+[data-theme="poland"] .btn-quiet:hover:not(:disabled, [aria-disabled="true"]) { background: #f6dfae; border-color: transparent; }
+[data-theme="poland"] .is-yours .turn { color: #fff8e8; }
+[data-theme="poland"] :is(input:not([type="checkbox"], [type="radio"]), select) { background: #fffaf0; border-color: #8d7450; }
+[data-theme="poland"] :is(.seat, .scores th, .scores td, details) { border-color: #dcc79b; }
+[data-theme="poland"] :is(.commission:hover, .commission[aria-pressed="true"], .offer-choice:hover, .payment:hover) { border-color: #1a1411; }
+[data-theme="poland"] :is(.commission-value, .is-done .commission-value) { color: #fff8e8; }
+[data-theme="poland"] .lane-note { color: #fff8e8; }
+[data-theme="poland"] .notice { color: #fff8e8; }
+[data-theme="poland"] .notice.is-error { background: #ffd2c8; color: #1a1411; }
+[data-theme="poland"] .form-error { color: #a3102c; }
+[data-theme="poland"] .last-turns { background: #1a1411; color: #ffd45c; }
+[data-theme="poland"] .tag-moon { --cargo: #24407c; }
+[data-theme="poland"] .tag { clip-path: none; border-radius: 9px 9px 3px 3px; box-shadow: inset 0 0 0 1.5px #1a1411; }
+[data-theme="poland"] .hand .is-none { box-shadow: inset 0 0 0 1px var(--edge); }
+[data-theme="poland"] .market .tag.is-aimed { box-shadow: inset 0 0 0 3px #1a1411, inset 0 0 0 5px #fff; }
+
+/* The chart: sheets of paper */
+[data-theme="poland"] :is(.sea, .shore-chart) { background: #17447a; }
+[data-theme="poland"] .pl-sea { fill: #17447a; }
+[data-theme="poland"] .pl-wave { fill: none; stroke: #5b9ad8; stroke-width: 1.6; opacity: .35; }
+[data-theme="poland"] .pl-under { fill: #120d0b; opacity: .5; }
+[data-theme="poland"] .pl-rest { fill: #3a3330; }
+[data-theme="poland"] .pl-sheet { stroke: #1a1411; stroke-width: 2.5; stroke-linejoin: round; }
+[data-theme="poland"] .pl-germany { fill: #e9a63a; } [data-theme="poland"] .pl-czechia { fill: #5fa873; }
+[data-theme="poland"] .pl-slovakia { fill: #d9705f; } [data-theme="poland"] .pl-ukraine { fill: #e6bb46; }
+[data-theme="poland"] .pl-belarus { fill: #62aa80; } [data-theme="poland"] .pl-lithuania { fill: #dc8a4a; }
+[data-theme="poland"] .pl-russia { fill: #a886c4; }
+[data-theme="poland"] .pl-edge { fill: none; stroke: #1a1411; stroke-width: 11; stroke-linejoin: round; }
+[data-theme="poland"] .pl-home { fill: #fbf0d6; stroke: #c2183a; stroke-width: 5; stroke-linejoin: round; }
+[data-theme="poland"] .pl-stitch { fill: none; stroke: #fbf0d6; stroke-width: 5; stroke-dasharray: .1 9; stroke-linecap: round; }
+[data-theme="poland"] .pl-tone { fill: #ecd9ae; }
+[data-theme="poland"] .pl-forest { fill: #3f8455; }
+[data-theme="poland"] .pl-red { fill: #c2183a; } [data-theme="poland"] .pl-gold { fill: #f8b71c; }
+[data-theme="poland"] .pl-green { fill: #1f7a3f; } [data-theme="poland"] .pl-paper { fill: #fff6e2; }
+[data-theme="poland"] .pl-black { fill: #1a1411; } [data-theme="poland"] .pl-dot { fill: #f8b71c; }
+[data-theme="poland"] .pl-back { fill: #1a1411; } [data-theme="poland"] .pl-front { fill: #fff6e2; }
+[data-theme="poland"] .pl-heart { fill: var(--guest); stroke: #1a1411; stroke-width: 1; }
+[data-theme="poland"] .pl-of-germany { --guest: #d8322c; } [data-theme="poland"] .pl-of-czechia { --guest: #2b62b0; }
+[data-theme="poland"] .pl-of-slovakia { --guest: #7a3fa0; } [data-theme="poland"] .pl-of-ukraine { --guest: #1d7fc4; }
+[data-theme="poland"] .pl-of-belarus { --guest: #1f7a3f; } [data-theme="poland"] .pl-of-lithuania { --guest: #f0a800; }
+[data-theme="poland"] .pl-of-russia { --guest: #b0207a; }
+[data-theme="poland"] .island-name { font: 700 14.5px var(--serif); fill: #1a1411; stroke: #fff6e2; stroke-width: 4.5; }
+[data-theme="poland"] .pl-bed { fill: none; stroke: #1a1411; stroke-width: 3; }
+[data-theme="poland"] .lane.is-open .pl-bed { stroke: #c2183a; stroke-width: 8; }
+[data-theme="poland"] .lane.is-muted { opacity: .72; }
+[data-theme="poland"] :is(.route-line, .route-ring) { stroke: #c2183a; opacity: 1; }
+[data-theme="poland"] .route-ring { stroke-width: 5; }
+[data-theme="poland"] .route-lane { stroke: #c2183a; }
+[data-theme="poland"] .lane-hit:focus-visible .lane-ring { stroke: #1a141188; }
+[data-theme="poland"] .mark rect { fill: #1a1411; stroke: #f8b71c; }
+[data-theme="poland"] .mark text { fill: #fff6e2; }
+[data-theme="poland"] .market .tag-name { font-size: 10px; }
+[data-theme="poland"] .space { stroke: #1a1411; stroke-width: 1.6; }
+[data-theme="poland"] .train { stroke: #1a1411; stroke-width: 2; }
+[data-theme="poland"] .market .tag-moon .tag-name { font-size: 9px; letter-spacing: -.01em; }

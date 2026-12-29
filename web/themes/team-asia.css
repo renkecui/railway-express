@@ -1,0 +1,61 @@
+/* Caravan Alliance: madder, indigo and saffron wool. Every rule starts with [data-theme="team-asia"]. */
+[data-theme="team-asia"]:root, [data-theme="team-asia"][data-theme] {
+  --deep: #18213f; --panel: #1d274b; --raised: #2d3a68; --edge: #56629a; --contour: #56629a;
+  --ink: #1a1226; --text: #f6e8cc; --soft: #c9bfae; --lamp: #f2b03d; --lamp-deep: #d98f22; --land: #7a2824; --land-edge: #f0d9a8; --sand: #e7b75a;
+  --coral: #e8564a; --amber: #f5cf3a; --kelp: #69bf62; --azure: #62aef0; --pearl: #f8f1e0; --plum: #f09ac6; --copper: #f08a2c; --jet: #1d1b22; --moon: #d3dcf4; --open: #c3b7a6;
+  --serif: Rockwell, "Rockwell Nova", "Roboto Slab", "Iowan Old Style", Georgia, serif;
+}
+[data-theme="team-asia"] :is(.side, .tray, .shore-panel) { background-image: repeating-linear-gradient(135deg, #ffffff06 0 3px, transparent 3px 9px), repeating-linear-gradient(45deg, #ffffff06 0 3px, transparent 3px 9px); }
+[data-theme="team-asia"] .tray { border-top: 5px solid; border-image: repeating-linear-gradient(90deg, #9c2f2a 0 14px, #f2b03d 14px 20px, #f6e8cc 20px 24px, #3b4f93 24px 38px) 5; }
+[data-theme="team-asia"] :is(.side, .shore-panel) { border-width: 0 0 0 5px; border-style: solid; border-image: repeating-linear-gradient(180deg, #9c2f2a 0 14px, #f2b03d 14px 20px, #f6e8cc 20px 24px, #3b4f93 24px 38px) 5; }
+[data-theme="team-asia"] .shore-panel { border-width: 0 5px 0 0; }
+[data-theme="team-asia"] :is(.btn, .turn, .commission, .payment, .offer-choice, .player, select, input:not([type="checkbox"], [type="radio"])) { border-radius: 0; }
+[data-theme="team-asia"] .btn:hover:not(:disabled, [aria-disabled="true"]) { background: #3a4a80; border-color: #8c98cf; }
+[data-theme="team-asia"] .btn:is(:disabled, [aria-disabled="true"]) { color: #a9a6ae; }
+[data-theme="team-asia"] .btn-primary:hover:not(:disabled, [aria-disabled="true"]) { background: #ffc864; border-color: #ffc864; }
+[data-theme="team-asia"] .btn-quiet:hover:not(:disabled, [aria-disabled="true"]) { background: var(--raised); }
+[data-theme="team-asia"] :is(input:not([type="checkbox"], [type="radio"]), select) { border-color: #6d7ab4; }
+[data-theme="team-asia"] :is(.seat, details, .scores th, .scores td) { border-color: #3b487c; }
+[data-theme="team-asia"] .modal { border: 2px solid var(--lamp); border-radius: 0; box-shadow: 0 0 0 5px #9c2f2a; }
+[data-theme="team-asia"] .modal::backdrop { background: #100c20c0; }
+[data-theme="team-asia"] .last-turns { background: #9c2f2a; }
+[data-theme="team-asia"] .tag { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 5px), 90% 100%, 80% calc(100% - 5px), 70% 100%, 60% calc(100% - 5px), 50% 100%, 40% calc(100% - 5px), 30% 100%, 20% calc(100% - 5px), 10% 100%, 0 calc(100% - 5px)); }
+[data-theme="team-asia"] .hand .is-none { clip-path: none; border-radius: 0; }
+[data-theme="team-asia"] .tag-moon { --cargo: #46589c; }
+
+[data-theme="team-asia"] .ta-sea { fill: #1c2a56; }
+[data-theme="team-asia"] .ta-ikat { fill: none; stroke: #3a5196; stroke-width: 2.4; opacity: .6; }
+[data-theme="team-asia"] .ta-land { fill: #772722; }
+[data-theme="team-asia"] .ta-shore { fill: none; stroke: #e2a63d; stroke-width: 9; stroke-linejoin: round; stroke-dasharray: 9 4; opacity: .75; }
+[data-theme="team-asia"] .ta-land { stroke: #f0d9a8; stroke-width: 2; }
+[data-theme="team-asia"] .ta-lattice { fill: none; stroke: #92382f; stroke-width: 2; }
+[data-theme="team-asia"] .ta-knot { fill: #933a30; }
+[data-theme="team-asia"] .ta-warp { stroke: #000; stroke-width: .8; opacity: .1; }
+[data-theme="team-asia"] .ta-lake { fill: #1c2a56; stroke: #f0d9a8; stroke-width: 2.5; }
+[data-theme="team-asia"] .ta-river { fill: none; stroke: #34498c; stroke-width: 4.5; stroke-linecap: round; }
+[data-theme="team-asia"] .ta-peak { fill: #38467f; stroke: #1a1f42; stroke-width: 1.5; }
+[data-theme="team-asia"] .ta-snow { fill: #e9d8b6; }
+[data-theme="team-asia"] .ta-leaf { fill: #5e7a45; } [data-theme="team-asia"] .ta-trunk { fill: #3c1712; }
+[data-theme="team-asia"] .ta-camel { fill: #cf9238; } [data-theme="team-asia"] .ta-saddle { fill: #1c2a56; }
+[data-theme="team-asia"] .ta-yurt { fill: #dcc79c; } [data-theme="team-asia"] .ta-band { fill: #34498c; } [data-theme="team-asia"] .ta-door { fill: #772722; }
+[data-theme="team-asia"] .ta-sail { fill: #dcc79c; } [data-theme="team-asia"] .ta-hull { fill: #b9742c; }
+
+[data-theme="team-asia"] .ta-gul { fill: #1a1f42; stroke: #f2c468; stroke-width: 2.4; }
+[data-theme="team-asia"] .ta-gul-in { fill: #b5372e; stroke: #f6e8cc; stroke-width: 1.4; }
+[data-theme="team-asia"] .ta-gul-eye { fill: #f2b03d; }
+[data-theme="team-asia"] .ta-wall { fill: #e9c98a; stroke: #1a1226; stroke-width: 1.8; stroke-linejoin: round; }
+[data-theme="team-asia"] .ta-tile { fill: #2f7f8f; } [data-theme="team-asia"] .ta-arch { fill: #1a1f42; }
+
+[data-theme="team-asia"] .ta-strap { fill: none; stroke: #1a1226; stroke-width: 8; opacity: .7; }
+[data-theme="team-asia"] .ta-strap.is-lit { stroke-width: 11; opacity: 1; }
+[data-theme="team-asia"] .lane.is-open .ta-strap { stroke: #f2b03d; stroke-width: 9; opacity: 1; }
+[data-theme="team-asia"] .lane.is-muted { opacity: .62; }
+[data-theme="team-asia"] .island-name { fill: #fff3d9; stroke: #2a0e12; stroke-width: 4; }
+[data-theme="team-asia"] .lane-note { background: #1a1226; }
+[data-theme="team-asia"] body { background: var(--panel); }
+[data-theme="team-asia"] .market .tag-name { font-size: 10px; letter-spacing: -.04em; }
+[data-theme="team-asia"] .log-swept { color: #a8c4f5; }
+[data-theme="team-asia"] .space { stroke: #1a1226; stroke-width: 1.4; }
+[data-theme="team-asia"] .lane.is-open .space { stroke: #ffe3a0; stroke-width: 2.4; }
+[data-theme="team-asia"] .train { stroke: #fff3d9; }
+[data-theme="team-asia"] .tag-jet { --cargo: #37333f; }

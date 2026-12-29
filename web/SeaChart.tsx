@@ -1,13 +1,16 @@
-import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
-import type { GameView } from "../shared/types.ts";
-import { DRAWN_ISLANDS, DRAWN_LANES, type DrawnLane, type Space } from "./geometry.ts";
+import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import type { Cargo } from "../shared/chart.ts";
+import { chartExpansion, chartOf } from "../shared/expansions/index.ts";
+import type { Extras, GameView, Voyage } from "../shared/types.ts";
+import { drawingOf, type Drawing, type DrawnLane, type Space } from "./geometry.ts";
 import { cargoColour, inkOn, playerColour, playerInk, ShapeAt } from "./symbols.tsx";
+import { themeOf } from "./themes/index.ts";
+import type { Theme } from "./themes/theme.ts";
 import { describeLane } from "./words.ts";
-import { WORLD_MAP } from "./WorldMap.tsx";
 
 export interface Route { from: string; to: string }
 
-type ChartState = Pick<GameView, "lit"> & { players: { id: string; name: string }[] };
+type ChartState = Pick<GameView, "lit"> & Partial<Pick<GameView, "voyage" | "extras" | "cargo">> & { players: { id: string; name: string }[] };
 
 interface Props {
   state: ChartState;
@@ -24,18 +27,38 @@ interface Props {
   still?: boolean;
 }
 
-const islandAt = new Map(DRAWN_ISLANDS.map((i) => [i.id, i]));
+/** The parts that never change during a game: React skips them on every later render. */
+interface Scenery { drawing: Drawing; theme: Theme; ground: ReactNode; places: ReactNode; names: ReactNode }
+const sceneries = new Map<string, Scenery>();
 
-// Fixed elements: React skips them on every later render.
-const SHORES = DRAWN_ISLANDS.map((i) => <path key={i.id} className="shore" d={i.shore} />);
-const NAMES = DRAWN_ISLANDS.map((i) => (
-  <text key={i.id} className="island-name" x={i.label.x} y={i.label.y} textAnchor="middle">{i.name}</text>
-));
+function sceneryOf(voyage: Voyage): Scenery {
+  let scenery = sceneries.get(voyage.chart);
+  if (!scenery) {
+    const theme = themeOf(voyage.chart), drawing = drawingOf(chartOf(voyage));
+    const { Ground, Place, Landmark, Defs } = theme, { islands } = drawing;
+    scenery = {
+      drawing, theme,
+      ground: <>{Defs && <defs><Defs /></defs>}{Ground && <g className="ground"><Ground /></g>}</>,
+      places: islands.map((i) => (
+        <g key={i.id}>{Place ? <Place island={i} /> : <path className="shore" d={i.shore} />}{i.port && Landmark && <Landmark island={i} />}</g>
+      )),
+      names: islands.map((i) => <text key={i.id} className="island-name" x={i.label.x} y={i.label.y} textAnchor="middle">{i.name}</text>),
+    };
+    sceneries.set(voyage.chart, scenery);
+  }
+  return scenery;
+}
+
+const AT_HOME: Voyage = { chart: "", addons: [] };
 
 /** Wider than the 1000-unit chart, so that names at the edges fit. */
 const VIEW = { left: -20, width: 1050 };
 
 export function SeaChart({ state, open, fresh, routes, onPick, onLook, still = false }: Props) {
+  const { voyage = AT_HOME, extras, cargo = {} } = state;
+  const { drawing, theme, ground, places, names } = sceneryOf(voyage);
+  const { islandAt } = drawing;
+  const lanes = drawing.lanes.map((l) => (l.id in cargo ? { ...l, cargo: cargo[l.id] as Cargo | null } : l));
   const scroller = useRef<HTMLDivElement>(null);
   const seatOf = (player: string | undefined) => state.players.findIndex((p) => p.id === player);
   const openLanes = new Set(open);
@@ -43,7 +66,7 @@ export function SeaChart({ state, open, fresh, routes, onPick, onLook, still = f
 
   // The chart is one tab stop; arrow keys move between the lanes that can be lit.
   const [focused, setFocused] = useState<string | null>(null);
-  const ordered = DRAWN_LANES.filter((l) => openLanes.has(l.id)).map((l) => l.id);
+  const ordered = lanes.filter((l) => openLanes.has(l.id)).map((l) => l.id);
   const tabStop = focused && openLanes.has(focused) ? focused : ordered[0];
   const steps: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
   function step(from: string, by: number) {
@@ -61,18 +84,18 @@ export function SeaChart({ state, open, fresh, routes, onPick, onLook, still = f
   const wasShrunk = useRef(true);
   useLayoutEffect(() => {
     const box = scroller.current;
-    const mark = markOf(target);
+    const mark = markOf(target, islandAt);
     setTooFar(!still && box !== null && mark !== null && window.matchMedia(SMALL).matches && !fitsIn(box, mark));
-  }, [target, still]);
+  }, [target, still, islandAt]);
   useLayoutEffect(() => {
     const box = scroller.current;
     const returning = wasShrunk.current;
     wasShrunk.current = shrunk;
     if (still || shrunk || !box || box.scrollWidth <= box.clientWidth + 1) return;
-    const mark = markOf(target);
+    const mark = markOf(target, islandAt);
     if (mark && fitsIn(box, mark)) centre(box, mark.x, mark.y, !returning);
     else if (returning) centre(box, restAt.current.x, restAt.current.y, false);
-  }, [shrunk, target, still]);
+  }, [shrunk, target, still, islandAt]);
 
   function rememberPlace() {
     const box = scroller.current;
@@ -85,23 +108,24 @@ export function SeaChart({ state, open, fresh, routes, onPick, onLook, still = f
     <div className={shrunk ? "chart is-whole" : "chart"} ref={scroller} onScroll={rememberPlace}
       // With no lane to focus, the scrolling area itself has to be reachable by keyboard.
       role="group" aria-label="Map view" tabIndex={ordered.length > 0 ? undefined : 0}>
-      <svg viewBox={`${VIEW.left} 0 ${VIEW.width} 650`} role="group" aria-label={ordered.length > 0 ? "Map of North America. Arrow keys move between routes you can claim" : "Map of North America"}>
-        {WORLD_MAP}
-        {DRAWN_LANES.map((lane) => {
+      <svg viewBox={`${VIEW.left} 0 ${VIEW.width} 650`} role="group" aria-label={`Map of ${chartExpansion(voyage.chart)?.name ?? "North America"}${ordered.length > 0 ? ". Arrow keys move between routes you can claim" : ""}`}>
+        {ground}
+        {lanes.map((lane) => {
           const owner = state.lit[lane.id];
           return owner === undefined
-            ? <DarkLane key={lane.id} lane={lane} open={openLanes.has(lane.id)} muted={open.length > 0 && !openLanes.has(lane.id)} />
-            : <LitLane key={lane.id} lane={lane} seat={seatOf(owner)} fresh={freshLanes.has(lane.id)} />;
+            ? <DarkLane key={lane.id} theme={theme} lane={lane} open={openLanes.has(lane.id)} muted={open.length > 0 && !openLanes.has(lane.id)} />
+            : <LitLane key={lane.id} theme={theme} lane={lane} seat={seatOf(owner)} fresh={freshLanes.has(lane.id)} />;
         })}
-        {SHORES}
-        {routes.map((r) => <RouteMark key={`${r.from}>${r.to}`} route={r} />)}
-        {NAMES}
-        {DRAWN_LANES.map((lane) => {
+        {places}
+        {routes.map((r) => <RouteMark key={`${r.from}>${r.to}`} route={r} drawing={drawing} />)}
+        {names}
+        {extras?.marks.map((m, i, all) => <Mark nth={all.slice(0, i).filter((o) => o.at === m.at).length} key={`${m.at} ${m.text} ${m.title}`} mark={m} seat={seatOf(m.owner)} drawing={drawing} />)}
+        {lanes.map((lane) => {
           const isOpen = openLanes.has(lane.id);
           const ownerName = state.players[seatOf(state.lit[lane.id])]?.name;
           const pick = isOpen ? {
             role: "button", tabIndex: lane.id === tabStop ? 0 : -1,
-            "aria-label": `Claim ${describeLane(lane)}`,
+            "aria-label": `Claim ${describeLane(lane, voyage)}`,
             onClick: () => onPick(lane.id),
             onFocus: () => { setFocused(lane.id); onLook(lane.id); },
             onBlur: () => onLook(null),
@@ -117,7 +141,7 @@ export function SeaChart({ state, open, fresh, routes, onPick, onLook, still = f
             },
           } : {
             role: "img",
-            "aria-label": `${describeLane(lane)} ${ownerName ? `Claimed by ${ownerName}.` : "Open."}`,
+            "aria-label": `${describeLane(lane, voyage)} ${ownerName ? `Claimed by ${ownerName}.` : "Open."}`,
             onClick: () => onLook(lane.id),
           };
           return (
@@ -140,7 +164,7 @@ const SMALL = "(max-width: 959px)";
 const CHART_SCALE = 1;
 
 /** The middle and extent of a marked commission, given as "from to". */
-function markOf(target: string) {
+function markOf(target: string, islandAt: Drawing["islandAt"]) {
   const [from, to] = target.split(" ").map((id) => islandAt.get(id));
   if (!from || !to) return null;
   return { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2, width: Math.abs(from.x - to.x), height: Math.abs(from.y - to.y) };
@@ -160,13 +184,15 @@ function centre(box: HTMLElement, x: number, y: number, glide: boolean) {
 const place = ({ x, y, angle }: Space) => `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${angle.toFixed(1)})`;
 
 /** Empty spaces in the colour of the cards they cost. */
-function DarkLane({ lane, open, muted }: { lane: DrawnLane; open: boolean; muted: boolean }) {
+function DarkLane({ theme: { Way, Sign }, lane, open, muted }: { theme: Theme; lane: DrawnLane; open: boolean; muted: boolean }) {
   return (
-    <g className={`lane${open ? " is-open" : ""}${muted ? " is-muted" : ""}`} style={{ color: cargoColour(lane.cargo) }}>
+    <g className={`lane${open ? " is-open" : ""}${muted ? " is-muted" : ""}${tagClasses(lane)}`} style={{ color: cargoColour(lane.cargo) }}>
+      {Way && <Way lane={lane} lit={false} />}
       {lane.spaces.map((space, i) => (
         <g key={i} transform={place(space)}>
           <rect className="space" x={-lane.size / 2} y={-5.6} width={lane.size} height={11.2} rx={2} />
           {lane.cargo && <g style={{ color: inkOn(lane.cargo) }}><ShapeAt card={lane.cargo} x={0} y={0} size={8} /></g>}
+          {Sign && <Sign lane={lane} index={i} lit={false} />}
         </g>
       ))}
     </g>
@@ -174,10 +200,11 @@ function DarkLane({ lane, open, muted }: { lane: DrawnLane; open: boolean; muted
 }
 
 /** A plastic train on every space, in its owner's colour. */
-function LitLane({ lane, seat, fresh }: { lane: DrawnLane; seat: number; fresh: boolean }) {
+function LitLane({ theme: { Way, Sign }, lane, seat, fresh }: { theme: Theme; lane: DrawnLane; seat: number; fresh: boolean }) {
   const w = lane.size + 1.5;
   return (
-    <g className="lit" style={{ color: playerColour(seat) }}>
+    <g className={`lit${tagClasses(lane)}`} style={{ color: playerColour(seat) }}>
+      {Way && <Way lane={lane} lit />}
       {fresh && <path className="fresh" d={lane.hit} />}
       {lane.spaces.map((space, i) => (
         <g key={i} transform={place(space)}>
@@ -185,19 +212,41 @@ function LitLane({ lane, seat, fresh }: { lane: DrawnLane; seat: number; fresh: 
           <rect className="train" x={-w / 2} y={-8} width={w} height={16} rx={3.5} />
           <path className="train-roof" d={`M${-w / 2 + 4} -5H${w / 2 - 4}`} />
           <g style={{ color: playerInk(seat) }}><ShapeAt seat={seat} x={0} y={1.2} size={10.5} /></g>
+          {Sign && <Sign lane={lane} index={i} lit />}
         </g>
       ))}
     </g>
   );
 }
 
-function RouteMark({ route }: { route: Route }) {
+function RouteMark({ route, drawing: { islandAt, lanes } }: { route: Route; drawing: Drawing }) {
+  const lane = lanes.find((l) => l.id === route.from);
+  if (lane) return <g className="route-mark"><path className="route-lane" d={lane.hit} /></g>;
   const a = islandAt.get(route.from), b = islandAt.get(route.to);
   if (!a || !b) return null;
   return (
     <g className="route-mark">
       <path className="route-line" d={`M${a.x} ${a.y}L${b.x} ${b.y}`} />
-      {[a, b].map((i) => <circle key={i.id} className="route-ring" cx={i.x} cy={i.y} r="20" />)}
+      {[...new Set([a, b])].map((i) => <circle key={i.id} className="route-ring" cx={i.x} cy={i.y} r={i.port ? 30 : 24} />)}
+    </g>
+  );
+}
+
+/** A tag "ferry" becomes the class tag-lane-ferry, for themes to style. */
+const tagClasses = (lane: DrawnLane) => (lane.tags ?? []).map((t) => ` tag-lane-${t}`).join("");
+
+/** A badge that an expansion puts beside an island or on a lane. */
+function Mark({ mark, nth, seat, drawing: { islandAt, lanes } }: { mark: Extras["marks"][number]; /** How many others the place already has. */ nth: number; seat: number; drawing: Drawing }) {
+  const island = islandAt.get(mark.at);
+  const at = island ? { x: island.x - 15, y: island.y - 13 } : lanes.find((l) => l.id === mark.at)?.middle;
+  if (!at) return null;
+  const half = 5 + mark.text.length * 4;
+  const y = at.y - nth * 17;
+  return (
+    <g className="mark" style={seat >= 0 ? { color: playerColour(seat) } : undefined}>
+      <title>{mark.title}</title>
+      <rect x={at.x - half} y={y - 9} width={half * 2} height="18" rx="9" />
+      <text x={at.x} y={y + 4} textAnchor="middle">{mark.text}</text>
     </g>
   );
 }

@@ -1,5 +1,6 @@
 // End-to-end test of the room server over real HTTP and WebSockets.
-// Usage: node test/room.integration.mjs [baseUrl] [--rate-limit]
+// Usage: node test/room.integration.mjs [baseUrl] [--rate-limit] [--expansions]
+// --expansions runs only the checks about expansions.
 // --rate-limit also uses up the room-creation limit, so the next run has to wait a minute.
 import assert from "node:assert/strict";
 import { get } from "node:http";
@@ -110,11 +111,12 @@ const upgradeHeaders = {
 /** A legal move, preferring lanes so that games end quickly. Null if nothing is wanted from this player. */
 function chooseMove(game) {
   if (game.offer) return { type: "keep", commissions: game.offer.commissions.slice(0, game.offer.min).map((c) => c.id) };
-  const { light, take, blind, commissions, pass } = game.legal;
+  const { light, take, blind, commissions, pass, choices, must } = game.legal;
+  if (must) return { type: "choose", id: choices[0].id };
   const lanes = Object.entries(light);
   if (lanes.length) {
     const [lane, options] = lanes[Math.floor(Math.random() * lanes.length)];
-    return { type: "light", lane, cargo: options[0].cargo };
+    return { type: "light", lane, cargo: options[0].cargo, ...(options[0].with !== undefined && { with: options[0].with }) };
   }
   if (blind) return { type: "blind" };
   if (take.length) return { type: "take", card: take[0] };
@@ -125,23 +127,25 @@ function chooseMove(game) {
 
 /** Plays automatically on every new view until the game ends. */
 function autoPlay(client) {
-  let last = "";
+  let last = "", ready = 0;
   client.onRoom = ({ game }) => {
     if (!game || game.phase === "over") return;
     const move = chooseMove(game);
     // Views also arrive when nothing about the game changed; answer each position once.
-    const position = JSON.stringify([game.log.at(-1)?.n, game.current, game.offer, game.hand, game.drawn, game.round]);
+    const position = JSON.stringify([game.log.at(-1)?.n, game.current, game.offer, game.hand, game.drawn, game.round, game.legal.choices]);
     if (!move || position === last) return;
     last = position;
-    client.send({ t: "act", action: move });
+    // Never faster than the server's flood limit of ten a second.
+    ready = Math.max(Date.now(), ready + 105);
+    setTimeout(() => client.send({ t: "act", action: move }), ready - Date.now());
   };
   if (client.room) client.onRoom(client.room);
 }
 
-const ROOM_KEYS = ["code", "game", "host", "seats", "you"];
+const ROOM_KEYS = ["code", "game", "host", "seats", "voyage", "you"];
 const SEAT_KEYS = ["autopilot", "bot", "connected", "id", "name"];
-const GAME_KEYS = ["commissionPile", "commissions", "current", "deck", "drawn", "final", "hand", "lastTurns", "legal", "lit",
-  "log", "market", "offer", "phase", "players", "round", "you"];
+const GAME_KEYS = ["cargo", "closed", "commissionPile", "commissions", "current", "deck", "drawn", "extras", "final", "hand", "lastTurns", "legal", "lit",
+  "log", "market", "offer", "phase", "players", "round", "shared", "voyage", "you"];
 const PLAYER_KEYS = ["cards", "choosing", "commissions", "id", "lanterns", "name", "score"];
 const BLIND_KEYS = ["kind", "n", "player"];
 const keys = (object) => Object.keys(object).sort();
@@ -160,7 +164,7 @@ function checkLeaks() {
         continue;
       }
       for (const token of tokens) assert.ok(!frame.includes(token), "a token leaked");
-      assert.ok(!/token|hash|seed|rng/i.test(frame), `a secret field leaked: ${frame.slice(0, 200)}`);
+      assert.ok(!/"\w*(token|hash|seed|rng|twists)\w*":/i.test(frame), `a secret field leaked: ${frame.slice(0, 200)}`);
       if (message.t !== "room") continue;
       const { room } = message;
       assert.deepEqual(keys(room), ROOM_KEYS);
@@ -183,6 +187,7 @@ function checkLeaks() {
 }
 
 async function test(name, run) {
+  if (args.includes("--expansions") && !/expansion|any frame/.test(name)) return;
   const start = Date.now();
   await run();
   console.log(`ok  ${name} (${((Date.now() - start) / 1000).toFixed(1)}s)`);
@@ -363,6 +368,28 @@ await test("rematch keeps the seats and can start again", async () => {
   assert.deepEqual(ada.room.seats.map((s) => s.id), seats);
   host.send({ t: "start" });
   for (const client of [ada, bo, cy]) await client.until("new game", (c) => c.room.game?.phase === "setup");
+});
+
+await test("the host picks expansions, and the game is played to the end", async () => {
+  const room = await createRoom();
+  const host = await join(room, "Dot");
+  const guest = await join(room, "Eli");
+  assert.deepEqual(host.room.voyage, { chart: "", addons: [] });
+  const voyage = { chart: "india", addons: ["storehouses", "grand-ledger"] };
+  assert.match(await guest.refusal("guest picks", { t: "voyage", voyage }), /host/);
+  assert.match(await host.refusal("no such chart", { t: "voyage", voyage: { chart: "atlantis", addons: [] } }), /no such/);
+  assert.match(await host.refusal("no voyage", { t: "voyage" }), /no such/);
+  host.send({ t: "voyage", voyage: { chart: "team-asia", addons: [] } });
+  await guest.until("a four-player chart", (c) => c.room.voyage.chart === "team-asia");
+  assert.match(await host.refusal("wrong number of players", { t: "start" }), /exactly 4/);
+  host.send({ t: "voyage", voyage });
+  await guest.until("the voyage", (c) => c.room.voyage.chart === "india");
+  assert.deepEqual([...guest.room.voyage.addons].sort(), [...voyage.addons].sort());
+  for (const client of [host, guest]) autoPlay(client);
+  host.send({ t: "start" });
+  for (const client of [host, guest]) await client.until("the end", (c) => c.room.game?.phase === "over", 60_000);
+  assert.equal(host.room.game.voyage.chart, "india");
+  assert.match(await host.refusal("too late", { t: "voyage", voyage }), /already started/);
 });
 
 await test("flood limit", async () => {

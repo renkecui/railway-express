@@ -1,0 +1,85 @@
+/* A woodblock print on washi paper. */
+[data-theme="japan"][data-theme] {
+  color-scheme: dark;
+  --deep: #0e2746; --sea-1: #143763; --sea-2: #1c4a7e; --sea-3: #2c6296; --sea-4: #5a92b4; --contour: #7fb0c8;
+  --panel: #122c50; --raised: #1f4371; --edge: #4a719d;
+  --ink: #101c33; --text: #f7f0dc; --soft: #b9cbdc;
+  --lamp: #ff8a66; --lamp-deep: #e0452b; --land: #e4dfba; --land-edge: #14284a; --sand: #c9774d;
+  --coral: #ee6152; --amber: #f4cc3c; --kelp: #66bb74; --azure: #5fb0f2; --pearl: #fbf5e6; --plum: #f2a0c6; --copper: #f28e38; --jet: #171d2b; --moon: #ced8f0; --open: #a9b2b8;
+  --serif: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", "Songti SC", Baskerville, Georgia, serif;
+}
+[data-theme="japan"] :is(h1, h2, .title, .wordmark) { font-weight: 600; letter-spacing: .02em; }
+
+/* Panels: indigo-dyed cloth with a paper edge; vermilion like a seal. */
+[data-theme="japan"] :is(.side, .tray, .shore-panel) {
+  background-color: var(--panel);
+  background-image: repeating-linear-gradient(0deg, #ffffff06 0 1px, transparent 1px 4px), repeating-linear-gradient(90deg, #ffffff05 0 1px, transparent 1px 5px);
+}
+[data-theme="japan"] .bar { border-bottom: 3px solid #f0e6c8; }
+[data-theme="japan"] .side { border-left: 3px solid #f0e6c8; }
+[data-theme="japan"] .tray { border-top: 3px solid #f0e6c8; }
+[data-theme="japan"] .shore-panel { border-right: 3px solid #f0e6c8; }
+[data-theme="japan"] .modal { border: 3px solid #f0e6c8; border-radius: 0; box-shadow: 0 0 0 4px #d23c24; }
+[data-theme="japan"] .modal::backdrop { background: #081428bf; }
+[data-theme="japan"] :is(.btn, .turn, .player, .commission, .payment, .offer-choice, input, select, .commission-value) { border-radius: 0; }
+[data-theme="japan"] .btn:hover:not(:disabled, [aria-disabled="true"]) { background: #2c5a92; border-color: #a9c6de; }
+[data-theme="japan"] .btn:is(:disabled, [aria-disabled="true"]) { color: #93abc2; }
+[data-theme="japan"] :is(.btn-primary, .btn-primary:hover:not(:disabled, [aria-disabled="true"])) { background: #cc3a22; border-color: #f0e6c8; color: #fff8ea; }
+[data-theme="japan"] .btn-primary:hover:not(:disabled, [aria-disabled="true"]) { background: #b02d18; }
+[data-theme="japan"] .is-yours .turn { background: #cc3a22; color: #fff8ea; }
+[data-theme="japan"] input:not([type="checkbox"], [type="radio"]) { border-color: #6c93bb; }
+[data-theme="japan"] :is(.seat, .scores th, .scores td, details) { border-color: #2d5280; }
+[data-theme="japan"] .last-turns { background: #a92c18; }
+[data-theme="japan"] .tag-moon { --cargo: #3c5590; }
+[data-theme="japan"] .tag { clip-path: none; border-radius: 0; box-shadow: inset 0 0 0 2px var(--cargo), inset 0 0 0 3.2px #101c3399; }
+[data-theme="japan"] .hand .is-none { box-shadow: inset 0 0 0 1px var(--edge); }
+[data-theme="japan"] .market .tag.is-aimed { box-shadow: inset 0 0 0 3px var(--ink), inset 0 0 0 5px #fff; }
+
+/* The print */
+[data-theme="japan"] .jp-scale { fill: none; stroke: #bfe0ea; stroke-width: 1; opacity: .16; }
+[data-theme="japan"] .jp-sun, [data-theme="japan"] .jp-red { fill: #d23c24; }
+[data-theme="japan"] .jp-mist { fill: #f0e6c8; opacity: .82; }
+[data-theme="japan"] .jp-crane { fill: #f7f0dc; }
+[data-theme="japan"] .jp-shallow-2 { fill: none; stroke: #8fc0d2; stroke-width: 34; stroke-linejoin: round; opacity: .22; }
+[data-theme="japan"] .jp-shallow-1 { fill: none; stroke: #b9dbe0; stroke-width: 15; stroke-linejoin: round; opacity: .4; }
+[data-theme="japan"] .jp-shadow { fill: #0c2040; opacity: .5; }
+[data-theme="japan"] .jp-coast { fill: none; stroke: #14284a; stroke-width: 2.2; stroke-linejoin: round; }
+[data-theme="japan"] .jp-border { fill: none; }
+[data-theme="japan"] .jp-contour { fill: none; stroke: #6f8f62; stroke-linejoin: round; }
+[data-theme="japan"] .jp-contour-3 { stroke-width: 34; opacity: .1; } [data-theme="japan"] .jp-contour-2 { stroke-width: 20; opacity: .13; } [data-theme="japan"] .jp-contour-1 { stroke-width: 9; opacity: .2; }
+[data-theme="japan"] .jp-fibre { fill: none; stroke: #8a7a4e; stroke-width: .8; opacity: .3; }
+[data-theme="japan"] .jp-fuji { fill: #3f6f9f; } [data-theme="japan"] .jp-snow { fill: #fdf9ee; }
+[data-theme="japan"] .jp-ink { fill: #4a5d78; opacity: .6; }
+[data-theme="japan"] .jp-pine { fill: #4c7a58; opacity: .75; }
+[data-theme="japan"] .jp-blossom { fill: #e79aa4; opacity: .9; }
+[data-theme="japan"] .jp-junk { fill: #f0e6c8; stroke: #14284a; stroke-width: 1.2; }
+[data-theme="japan"] .jp-wave { fill: #1b4b86; stroke: #0b1f40; stroke-width: 2; }
+[data-theme="japan"] .jp-wave-lines { fill: none; stroke: #a9d0de; stroke-width: 3; stroke-linecap: round; }
+[data-theme="japan"] .jp-foam { fill: #f7f0dc; stroke: #0b1f40; stroke-width: 1.2; }
+[data-theme="japan"] .jp-seal rect { fill: #d23c24; } [data-theme="japan"] .jp-seal path { fill: none; stroke: #f7f0dc; stroke-width: 2.6; }
+[data-theme="japan"] .jp-cartouche { fill: #fbf5e2; stroke: #14284a; stroke-width: 1.4; }
+[data-theme="japan"] .jp-cartouche-rule { stroke: #d23c24; stroke-width: 1.6; }
+[data-theme="japan"] .jp-disc { fill: #fbf5e2; stroke: #14284a; stroke-width: 2.2; }
+[data-theme="japan"] .jp-ring { fill: none; stroke: #14284a; stroke-width: 1.2; }
+[data-theme="japan"] .jp-core { fill: #14284a; } [data-theme="japan"] .jp-crest { fill: #fbf5e2; }
+[data-theme="japan"] .island-name { font: 600 13.5px var(--serif); fill: #14284a; stroke: none; }
+[data-theme="japan"] .jp-bed { fill: none; stroke: #14284a; stroke-width: 2.4; }
+[data-theme="japan"] .lane.is-open .jp-bed { stroke: #d23c24; stroke-width: 8; }
+[data-theme="japan"] .lane.is-muted { opacity: .72; }
+/* The express line: a white band with a vermilion stripe, lit or not. */
+[data-theme="japan"] .jp-express-edge { fill: none; stroke: #14284a; stroke-width: 25; }
+[data-theme="japan"] .jp-express-bed { fill: none; stroke: #fffaf0; stroke-width: 21; }
+[data-theme="japan"] .jp-express-line { fill: none; stroke: #d23c24; stroke-width: 3; stroke-dasharray: 9 5; }
+[data-theme="japan"] .lane.is-open .jp-express-edge { stroke: #d23c24; stroke-width: 29; }
+[data-theme="japan"] :is(.route-line, .route-ring) { stroke: #d23c24; opacity: 1; }
+[data-theme="japan"] .route-ring { stroke-width: 5; }
+[data-theme="japan"] .mark rect { fill: #fffaf0; stroke: #d23c24; } [data-theme="japan"] .mark text { fill: #14284a; }
+[data-theme="japan"] .market .tag-name { font-size: 10px; }
+[data-theme="japan"] .space { stroke: #14284a; }
+[data-theme="japan"] .tag-lane-express .space { fill: #aab3ba; stroke: #d23c24; stroke-width: 1.4; }
+[data-theme="japan"] .lane.is-open.tag-lane-express .space { stroke-width: 2.4; }
+[data-theme="japan"] .tag-lane-express .train { fill: #fffdf6; stroke: #14284a; } [data-theme="japan"] .tag-lane-express .train-roof { stroke: none; }
+[data-theme="japan"] .jp-arrow { fill: none; stroke: #a3200c; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+[data-theme="japan"] .jp-car rect { fill: #fffdf6; } [data-theme="japan"] .jp-car path { fill: none; stroke-linecap: round; }
+[data-theme="japan"] .jp-car .jp-car-stripe { stroke: #d23c24; stroke-width: 2.6; } [data-theme="japan"] .jp-car .jp-car-glass { stroke: #14284a; stroke-width: 3; stroke-dasharray: 3.5 4.5; }
+[data-theme="japan"] .market .tag-moon .tag-name { font-size: 9px; letter-spacing: -.01em; }

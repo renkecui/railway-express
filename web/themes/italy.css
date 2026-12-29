@@ -1,0 +1,73 @@
+/* The Mosaic Coast: travertine, Pompeian red and sea green in small stones. Every rule starts with [data-theme="italy"]. */
+[data-theme="italy"]:root, [data-theme="italy"][data-theme] {
+  color-scheme: light;
+  --deep: #1f6f6b; --panel: #efe6d3; --raised: #e2d2b2; --edge: #b39a72; --contour: #b39a72;
+  --ink: #2a1a16; --text: #33211b; --soft: #69503f; --lamp: #96281b; --lamp-deep: #741c12; --land: #e8d6b0; --land-edge: #96281b; --sand: #e0b070;
+  --sea-1: #1f6f6b; --sea-2: #24756f; --sea-3: #2f8680; --sea-4: #37918a;
+  --coral: #e4574a; --amber: #f0c52c; --kelp: #6dbb5c; --azure: #5fabe8; --pearl: #fdf8ec; --plum: #f19cc6; --copper: #f08a36; --jet: #221b1a; --moon: #cfd8ee; --open: #c9bda6;
+  --serif: "Optima", "Candara", "Gill Sans", "Palatino Linotype", Georgia, serif;
+}
+[data-theme="italy"] body { background: var(--panel); }
+[data-theme="italy"] :is(.side, .tray, .shore-panel, .modal) { background-image: linear-gradient(#fff6 1px, transparent 1px), linear-gradient(90deg, #fff6 1px, transparent 1px), linear-gradient(45deg, #b0956614 25%, transparent 25% 75%, #b0956614 75%); background-size: 11px 11px, 11px 11px, 22px 22px; }
+[data-theme="italy"] .side { border-left: 10px solid; border-image: repeating-linear-gradient(180deg, #96281b 0 8px, #efe6d3 8px 10px, #2a1a16 10px 14px, #efe6d3 14px 16px) 10; }
+[data-theme="italy"] .tray { border-top: 10px solid; border-image: repeating-linear-gradient(90deg, #96281b 0 8px, #efe6d3 8px 10px, #2a1a16 10px 14px, #efe6d3 14px 16px) 10; }
+[data-theme="italy"] .shore-panel { border-right: 10px solid; border-image: repeating-linear-gradient(180deg, #96281b 0 8px, #efe6d3 8px 10px, #2a1a16 10px 14px, #efe6d3 14px 16px) 10; }
+[data-theme="italy"] :is(h1, h2, .wordmark) { letter-spacing: .02em; }
+[data-theme="italy"] :is(.btn, .turn, .payment, .offer-choice, .commission, .player, .lane-note) { border-radius: 1px; }
+[data-theme="italy"] .btn { background: #f8f1e2; }
+[data-theme="italy"] .btn:hover:not(:disabled, [aria-disabled="true"]) { background: #e2d2b2; border-color: #96281b; }
+[data-theme="italy"] .btn:is(:disabled, [aria-disabled="true"]) { color: #7a6656; background: transparent; }
+[data-theme="italy"] .btn-quiet { background: transparent; }
+[data-theme="italy"] :is(.btn-primary, .is-yours .turn) { background: #96281b; border-color: #96281b; color: #fff3df; }
+[data-theme="italy"] .btn-primary:hover:not(:disabled, [aria-disabled="true"]) { background: #ad3424; border-color: #ad3424; }
+[data-theme="italy"] .btn-primary:is(:disabled, [aria-disabled="true"]) { background: transparent; border-color: var(--edge); color: #7a6656; }
+[data-theme="italy"] .is-yours .sea::after { border-color: #96281b; }
+[data-theme="italy"] :is(input:not([type="checkbox"], [type="radio"]), select) { background: #fbf6ea; border-color: #8d7350; border-radius: 1px; }
+[data-theme="italy"] .form-error { color: #8a1d12; }
+[data-theme="italy"] :is(.seat, details, .scores th, .scores td) { border-color: #cdb78e; }
+[data-theme="italy"] .modal { border: 4px double #96281b; border-radius: 2px; }
+[data-theme="italy"] .modal::backdrop { background: #123f3dc0; }
+[data-theme="italy"] .last-turns { background: #96281b; }
+[data-theme="italy"] :is(.lane-note, .notice) { background: #2a1a16; color: #f6ecd8; }
+[data-theme="italy"] .notice.is-error { background: #ffd0c2; color: #5a130b; }
+[data-theme="italy"] .commission-value { color: #fbf3e2; border-radius: 0; }
+[data-theme="italy"] :is(.commission, .offer-choice, .payment):hover, [data-theme="italy"] .commission[aria-pressed="true"] { border-color: #96281b; }
+[data-theme="italy"] .tag { clip-path: none; border-radius: 0; }
+[data-theme="italy"] .tag:not(.is-none) { box-shadow: inset 0 0 0 1px #2a1a1677, inset 0 0 0 4px #fff5, inset 0 0 0 5px #2a1a1633; }
+[data-theme="italy"] .tag::before { display: none; }
+[data-theme="italy"] .tag-moon { --cargo: #2f4a72; }
+[data-theme="italy"] .chip { border-radius: 0; box-shadow: inset 0 0 0 1px #2a1a1655; }
+[data-theme="italy"] .market .tag:is(.is-aimed, :focus-visible) { box-shadow: inset 0 0 0 3px #2a1a16, inset 0 0 0 6px #fff; }
+
+[data-theme="italy"] .it-sea { fill: #24756f; }
+[data-theme="italy"] .it-wave-0 { fill: #2f8680; } [data-theme="italy"] .it-wave-1 { fill: #2a7d78; } [data-theme="italy"] .it-wave-2 { fill: #37918a; }
+[data-theme="italy"] :is(.it-shore-1, .it-shore-2, .it-shore-3) { fill: none; stroke-linejoin: round; }
+[data-theme="italy"] .it-shore-1 { stroke: #f4ead2; stroke-width: 9; } [data-theme="italy"] .it-shore-2 { stroke: #1b4f4d; stroke-width: 15; } [data-theme="italy"] .it-shore-3 { stroke: #8cc7ba; stroke-width: 30; stroke-dasharray: 6 2.5; opacity: .55; }
+[data-theme="italy"] .it-abroad { fill: #b9ad95; }
+[data-theme="italy"] .it-tint-0 { fill: #ecd3a0; } [data-theme="italy"] .it-tint-1 { fill: #e2b184; } [data-theme="italy"] .it-tint-2 { fill: #d3cd97; } [data-theme="italy"] .it-tint-3 { fill: #f1e4c8; }
+[data-theme="italy"] .it-joint { fill: none; stroke: #f8f1df; stroke-width: 6; } [data-theme="italy"] .it-joint-in { fill: none; stroke: #96281b; stroke-width: 1.8; stroke-dasharray: 5 3; }
+[data-theme="italy"] .it-stone-0 { fill: #fffaf0; opacity: .2; } [data-theme="italy"] .it-stone-1 { fill: #7d4a2c; opacity: .11; }
+[data-theme="italy"] .it-coast { fill: none; stroke: #96281b; stroke-width: 2.6; }
+[data-theme="italy"] .it-river { fill: none; stroke: #4c9a94; stroke-width: 4; stroke-dasharray: 6 1.6; opacity: .75; }
+[data-theme="italy"] .it-alp { fill: #8d8478; stroke: #4c4139; stroke-width: 1.5; stroke-linejoin: round; } [data-theme="italy"] .it-snow { fill: #fbf6ea; }
+[data-theme="italy"] .it-cypress { fill: #41694a; } [data-theme="italy"] .it-trunk { fill: none; stroke: #6d4a30; stroke-width: 2.4; } [data-theme="italy"] .it-olive { fill: #7f8f55; }
+[data-theme="italy"] .it-volcano { fill: #8a5a43; stroke: #4e2d20; stroke-width: 1.4; } [data-theme="italy"] .it-lava { fill: #d9482b; } [data-theme="italy"] .it-smoke { fill: none; stroke: #6d5b52; stroke-width: 3; stroke-linecap: round; opacity: .6; }
+[data-theme="italy"] .it-dolphin { fill: #b5dcd2; stroke: #143f3d; stroke-width: 1.6; stroke-linejoin: round; } [data-theme="italy"] .it-belly { fill: none; stroke: #f8f1df; stroke-width: 2.4; } [data-theme="italy"] .it-eye { fill: #143f3d; }
+[data-theme="italy"] .it-octopus { fill: #cf7a5a; stroke: #4e1f14; stroke-width: 1.4; } [data-theme="italy"] .it-arms { fill: none; stroke: #cf7a5a; stroke-width: 4; stroke-linecap: round; }
+[data-theme="italy"] .it-sail { fill: #f4ead2; stroke: #2a1a16; stroke-width: 1.2; } [data-theme="italy"] .it-stripe { fill: none; stroke: #b03a26; stroke-width: 3; } [data-theme="italy"] .it-hull { fill: #7d3b22; stroke: #2a1a16; stroke-width: 1.2; } [data-theme="italy"] .it-oars { stroke: #f4ead2; stroke-width: 1.8; }
+[data-theme="italy"] .it-fish { fill: #e2b184; stroke: #143f3d; stroke-width: 1.2; } [data-theme="italy"] .it-gill { fill: none; stroke: #96281b; stroke-width: 1.8; }
+[data-theme="italy"] .it-stem { fill: none; stroke: #dfe5b4; stroke-width: 1.6; } [data-theme="italy"] .it-leaf { fill: #a9c07a; stroke: #143f3d; stroke-width: .8; } [data-theme="italy"] .it-title { font: 600 11px var(--serif); letter-spacing: .12em; fill: #f4ead2; }
+
+[data-theme="italy"] .it-ring { fill: #fbf3e0; stroke: #2a1a16; stroke-width: 2.2; } [data-theme="italy"] .it-dash { fill: none; stroke: #96281b; stroke-width: 3; stroke-dasharray: 3.2 1.4; }
+[data-theme="italy"] .it-star { fill: #2a1a16; } [data-theme="italy"] .it-pip { fill: #f2bb3e; } [data-theme="italy"] .it-sight { fill: #96281b; stroke: #fbf3e0; stroke-width: 1.4; paint-order: stroke; }
+[data-theme="italy"] .it-way { fill: none; stroke: #2a1a16; stroke-width: 7; opacity: .82; } [data-theme="italy"] .it-way-in { fill: none; stroke: #f4ead2; stroke-width: 4; stroke-dasharray: 4 1.6; }
+[data-theme="italy"] .it-way.is-ferry { stroke: #f4ead2; stroke-width: 2.6; stroke-dasharray: 7 6; opacity: 1; } [data-theme="italy"] .it-way-in.is-ferry { stroke: none; }
+[data-theme="italy"] .it-way.is-lit { stroke: #2a1a16; stroke-width: 8; stroke-dasharray: none; opacity: 1; }
+[data-theme="italy"] .lane.is-open .it-way { stroke: #96281b; stroke-width: 7; stroke-dasharray: none; opacity: 1; } [data-theme="italy"] .lane.is-open .it-way-in { stroke: #ffe39a; stroke-width: 5; }
+[data-theme="italy"] .lane.is-muted { opacity: .78; }
+[data-theme="italy"] .island-name { fill: #2a1a16; stroke: #fbf5e6; stroke-width: 4.2; }
+[data-theme="italy"] .route-line { stroke: #2a1a16; } [data-theme="italy"] .route-ring { stroke: #96281b; } [data-theme="italy"] .route-lane { stroke: #fff; opacity: .6; }
+[data-theme="italy"] .market .tag { padding-inline: 0; } [data-theme="italy"] .market .tag-name { font-size: 10.5px; letter-spacing: -.01em; } [data-theme="italy"] .market .tag-moon .tag-name, [data-theme="italy"] .hand .tag-moon .tag-name { font-size: 9.4px; letter-spacing: -.03em; }
+[data-theme="italy"] .log-swept { color: #1b625e; } [data-theme="italy"] .tag-jet { --cargo: #3a302d; }
+[data-theme="italy"] .space { fill: currentColor; stroke: #2a1a16; stroke-width: 1.5; } [data-theme="italy"] .lane.is-open .space { stroke: #96281b; stroke-width: 2.4; } [data-theme="italy"] .train { stroke: #fbf3e0; }
+[data-theme="italy"] .it-swell { fill: #1f6f6b; stroke: #0f3f3d; stroke-width: .8; } [data-theme="italy"] .it-crest { fill: #f8f1df; }

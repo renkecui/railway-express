@@ -65,4 +65,4 @@ These pairs are withheld, but each works without the other:
 https://railway-express.pages.dev went live on 2026-12-29 and was checked with full games. Next, in this order:
 - [x] Delete the old site, the Worker `lantern-tide`. Done on 2026-12-29.
 - [x] Rename the GitHub repository to `railway-express`. Done on 2026-12-29; GitHub forwards the old name.
-- [ ] Rename the local folder, once no session or worktree uses it.
+- [x] Rename the local folder to `Railway-Express`. Done on 2026-12-29.

@@ -68,7 +68,7 @@ test("a phone shows both ends of a long commission, then returns to its place", 
   const chart = page.locator(".chart");
   await chart.evaluate((el) => el.scrollTo(500, 100));
   await expect.poll(() => chart.evaluate((el) => el.scrollLeft)).toBe(500);
-  const far = page.getByRole("button", { name: /Wrenhaven to Last Lantern/ });
+  const far = page.getByRole("button", { name: /Winnipeg to Miami/ });
   await far.tap();
   await expect(page.locator(".route-ring")).toHaveCount(2);
   const box = (await chart.boundingBox())!;
@@ -86,9 +86,9 @@ test("a phone goes from a long commission straight to a short one", async ({ pag
   test.skip(!isMobile, "phone");
   await page.goto(`${MOCKS}/?mock=game`);
   const chart = page.locator(".chart");
-  await page.getByRole("button", { name: /Wrenhaven to Last Lantern/ }).tap();
+  await page.getByRole("button", { name: /Winnipeg to Miami/ }).tap();
   await expect(chart).toHaveClass(/is-whole/);
-  await page.getByRole("button", { name: /Cinder Key to Gannet/ }).tap();
+  await page.getByRole("button", { name: /Omaha to Saint Louis/ }).tap();
   await expect(chart).not.toHaveClass(/is-whole/);
   const rings = page.locator(".route-ring");
   await expect(rings).toHaveCount(2);

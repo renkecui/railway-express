@@ -59,7 +59,7 @@ function ScoreTable({ game, final }: { game: GameView; final: FinalScore[] }) {
       <h3>Commissions and networks</h3>
       <div>{ranked.map((s) => (
         <details key={s.player}>
-          <summary>{playerName(game, s.player)}: {s.commissions.filter((c) => c.done).length} of {s.commissions.length} joined, {s.networkSize} islands connected</summary>
+          <summary>{playerName(game, s.player)}: {s.commissions.filter((c) => c.done).length} of {s.commissions.length} joined, {s.networkSize} cities connected</summary>
           <ul>
             {s.commissions.map((c) => <li key={c.id}>{commissionName(c)}: {c.done ? `joined, plus ${c.value}` : `not joined, minus ${c.value}`}</li>)}
           </ul>

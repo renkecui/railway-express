@@ -25,8 +25,8 @@ describe("wording", () => {
     const entries: [LogEntry, string][] = [
       [{ kind: "swept", player: "a", card: "kelp", count: 1, extra: 1 }, "You swept 1 kelp and drew 1 more."],
       [{ kind: "blind", player: "b", count: 1 }, "Bo drew 1 card from the deck."],
-      [{ kind: "lit", player: "b", lane: "wrenhaven-cinder", points: 3 }, "Bo lit Wrenhaven to Cinder Key for 3 points."],
-      [{ kind: "beacon", player: "b", island: "wrenhaven" }, "Bo lit the beacon at Wrenhaven."],
+      [{ kind: "lit", player: "b", lane: "wrenhaven-cinder", points: 3 }, "Bo lit Winnipeg to Omaha for 3 points."],
+      [{ kind: "beacon", player: "b", island: "wrenhaven" }, "Bo lit the beacon at Winnipeg."],
       [{ kind: "kept", player: "a", count: 2 }, "You kept 2 commissions."],
       [{ kind: "passed", player: "b" }, "Bo passed."],
       [{ kind: "tide", tide: "low" }, "The tide is now low."],

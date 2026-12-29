@@ -1,4 +1,5 @@
-/** Every expansion, and what a voyage made of them comes to. */
+/** Every expansion in full, and what a voyage made of them comes to. For the server, bots and tests: the browser loads single expansions. */
+import { HOME } from "../catalogue.ts";
 import { CHART, type Chart } from "../chart.ts";
 import type { Expansion } from "../expansion.ts";
 import type { Voyage } from "../types.ts";
@@ -25,9 +26,6 @@ import { storehouses } from "./storehouses.ts";
 import { leviathans } from "./leviathans.ts";
 import { longHauls } from "./long-hauls.ts";
 
-/** The id of the home archipelago, which is not an expansion. */
-export const HOME = "";
-
 export const CHARTS: readonly Expansion[] = [
   teamAsia, legendaryAsia, india, switzerland, heartOfAfrica, nederland, unitedKingdom, pennsylvania, france, oldWest, poland, japan, italy, iberia, southKorea, stayAtHome,
 ];
@@ -41,11 +39,6 @@ export function resolve(voyage: Voyage): { chart: Chart; expansions: Expansion[]
   const own = chartExpansion(voyage.chart);
   if (!own && voyage.chart !== HOME) throw new Error(`No chart called ${voyage.chart}`);
   return { chart: chartOf(voyage), expansions: [...(own ? [own] : []), ...ADDONS.filter((e) => voyage.addons.includes(e.id))] };
-}
-
-export function seatsFor(voyage: Voyage): { min: number; max: number } {
-  const all = resolve(voyage).expansions.map((e) => e.players);
-  return { min: Math.max(2, ...all.map((p) => p.min)), max: Math.min(5, ...all.map((p) => p.max)) };
 }
 
 /** Checks a voyage that came over the network. Null if any part of it is unknown. */

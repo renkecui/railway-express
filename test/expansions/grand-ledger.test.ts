@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { wayLength } from "../../shared/charting.ts";
-import { CHARTS, chartOf, HOME } from "../../shared/expansions/index.ts";
+import { HOME } from "../../shared/catalogue.ts";
+import { CHARTS, chartOf } from "../../shared/expansions/index.ts";
 import { grandLedger } from "../../shared/expansions/grand-ledger.ts";
 import { pairOf, pairsOf } from "../../shared/expansions/grand-ledger-kit.ts";
 import { longHauls } from "../../shared/expansions/long-hauls.ts";

@@ -2,6 +2,7 @@
  * What an expansion is. The rules engine (game.ts) knows none by name: it calls the hooks below.
  * An expansion is pure: randomness only through the table, and all its memory in `data`, which must be JSON.
  */
+import type { Listing } from "./catalogue.ts";
 import type { Cargo, Chart, Commission, Island, Lane } from "./chart.ts";
 import type { PlayerState, Source } from "./state.ts";
 import type { Card, Choice, Extras, PaymentOption, PlayerId } from "./types.ts";
@@ -126,18 +127,9 @@ export interface Twist<D = unknown> {
   view?(t: Table<D>, you: PlayerId): Partial<Extras>;
 }
 
-export interface Expansion {
-  id: string;
-  /** Its name in this game. */
-  name: string;
-  /** The published expansion whose ideas it adapts, such as "Map Collection 2: India". */
-  inspiredBy: string;
-  /** One sentence for the lobby. */
-  blurb: string;
+export interface Expansion extends Listing {
   /** What changes, one short paragraph each, for the rules screen. */
   rules: string[];
-  /** Seats it works with. The game allows 2 to 5. */
-  players: { min: number; max: number };
   /** Present for charts, absent for add-ons, which work on any chart. */
   chart?: Chart;
   tuning?: Partial<Tuning>;

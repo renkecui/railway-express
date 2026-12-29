@@ -2,6 +2,7 @@ import { defineTwist, type Expansion, type Table } from "../expansion.ts";
 import type { PlayerState } from "../state.ts";
 import type { Choice, PlayerId } from "../types.ts";
 import { leaders, wantedLanes } from "./grand-ledger-kit.ts";
+import { listing } from "../catalogue.ts";
 
 const BEASTS = [{ id: "gulper", name: "Old Gulper", mark: "OG" }, { id: "marrow", name: "Lady Marrow", mark: "LM" }] as const;
 type BeastId = (typeof BEASTS)[number]["id"];
@@ -72,8 +73,7 @@ function goals(t: Lairs, p: PlayerState, group: string, allowed: (place: string)
 }
 
 export const leviathans: Expansion = {
-  id: "leviathans", name: "Leviathans", inspiredBy: "Alvin & Dexter",
-  blurb: "Two monsters sit on the railway. Lure them away with locomotives, preferably towards your rivals.",
+  ...listing("leviathans"),
   rules: [
     "Once the first tickets are chosen, the player who takes the last turn places Old Gulper (OG) at any place on the map. The player before them in turn order then places Lady Marrow (LM) at any other place.",
     "Nobody can claim a route into or out of a place where a monster sits.",
@@ -82,7 +82,6 @@ export const leviathans: Expansion = {
     "At the end, a ticket to or from a place where a monster sits counts for half its value, rounded down, whether you completed it or not.",
     `At the end, whoever has the most of Old Gulper's cards scores ${MOST} points, and so does whoever has the most of Lady Marrow's. If several players are level, each scores it.`,
   ],
-  players: { min: 2, max: 5 },
   twist: defineTwist<Lair>({
     setup(t) {
       const first = t.players.indexOf(t.current), n = t.players.length;

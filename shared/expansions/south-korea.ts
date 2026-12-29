@@ -5,6 +5,7 @@ import { defineTwist, type Expansion, type Table } from "../expansion.ts";
 import type { PlayerState } from "../state.ts";
 import { CARD_NAMES, type Choice, type PaymentOption, type PlayerId } from "../types.ts";
 import { draftChoices, draftChoose, draftStatus, draftWaiting, startDraft, type Drafting } from "./iberia-draft.ts";
+import { listing } from "../catalogue.ts";
 
 const chart = chartFrom({
   places: {
@@ -314,10 +315,7 @@ function overpaid(t: Table<Data>, p: PlayerState, lane: Lane, o: PaymentOption):
 }
 
 export const southKorea: Expansion = {
-  id: "south-korea",
-  name: "The Inlaid Night",
-  inspiredBy: "Map Collection 8: South Korea",
-  blurb: "Every province has a colour of its own. Win its line on the province chart, and pick the moment for your three express cards.",
+  ...listing("south-korea"),
   rules: [
     `Every coloured route belongs to a province, and a province has one colour: ${PROVINCES.map((name) => `${name} ${CARD_NAMES[cargoOf(name)]}`).join(", ")}. Grey routes count for any.`,
     `The province chart has a line of ${SLOTS} slots for each province. When you claim a route, you may also put one train from your supply on its province's line, on the slot equal to the number of cards you paid. For a grey route you choose the province. If that slot is taken, the train goes on the next free one below. It stays there for the rest of the game.`,
@@ -328,7 +326,6 @@ export const southKorea: Expansion = {
     "The badge in each province shows the leader's total.",
     "There are no points for the longest continuous path.",
   ],
-  players: { min: 2, max: 5 },
   chart,
   tuning: { setupOffer: 0, pathPoints: 0 },
   twist: defineTwist<Data>({

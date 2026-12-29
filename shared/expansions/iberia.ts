@@ -4,6 +4,7 @@ import type { Lane } from "../chart.ts";
 import { defineTwist, type Expansion, type Table } from "../expansion.ts";
 import type { PaymentOption, PlayerId } from "../types.ts";
 import { draftChoices, draftChoose, draftStatus, draftWaiting, startDraft, type Drafting } from "./iberia-draft.ts";
+import { listing } from "../catalogue.ts";
 
 const chart = chartFrom({
   places: {
@@ -298,10 +299,7 @@ function secondDraft(t: Table<Data>): void {
 const scale = (points: number[]) => points.slice(1).map((n, i) => `${i + 1}${i === points.length - 2 ? " or more" : ""} score ${n}`).join(", ");
 
 export const iberia: Expansion = {
-  id: "iberia",
-  name: "The Tiled Peninsula",
-  inspiredBy: "Map Collection 8: Iberia",
-  blurb: "Draft your tickets, and reach the festivals of Spain and Portugal when their cards are out.",
+  ...listing("iberia"),
   rules: [
     `Destination tickets are drafted. At the start everyone is dealt ${PACKET}, picks one in secret and passes the rest to the left, until all are picked. Then you return two and keep exactly ${KEEP}.`,
     `${ALL_CARDS} festival cards are shuffled into the train cards. When one turns up it is laid at its city, and another card is drawn instead. The badge at a city shows how many are waiting.`,
@@ -313,7 +311,6 @@ export const iberia: Expansion = {
     "Ferries need a locomotive for each space that shows one. The other spaces take the route's colour as usual.",
     "You have 35 trains. There are no points for the longest continuous path.",
   ],
-  players: { min: 2, max: 5 },
   chart,
   tuning: { lanterns: 35, setupOffer: 0, pathPoints: 0 },
   twist: defineTwist<Data>({

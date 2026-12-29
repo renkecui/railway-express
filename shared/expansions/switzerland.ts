@@ -6,6 +6,7 @@ import { CARGOES, type Commission } from "../chart.ts";
 import { chartFrom, wayLength } from "../charting.ts";
 import { defineTwist, type Expansion } from "../expansion.ts";
 import { CARD_NAMES, type Card, type PaymentOption } from "../types.ts";
+import { listing } from "../catalogue.ts";
 
 const plain = chartFrom({
   places: {
@@ -123,8 +124,7 @@ const spareFor = (hand: Record<Card, number>, { cargo, cargoCount, moonCount }: 
 interface Data { pile: string[] }
 
 export const switzerland: Expansion = {
-  id: "switzerland", name: "Alpine Tunnels", inspiredBy: "Map Collection 2: Switzerland",
-  blurb: "A tight mountain map for 2 or 3, with tunnels whose price you learn only once you dig.",
+  ...listing("switzerland"),
   rules: [
     `You start with ${TRAINS} trains and 5 tickets, of which you keep at least 2. Later you draw 3 and keep at least 1. Tickets you turn down, now or later, leave the game.`,
     "Locomotives can be spent only in tunnels. Every other route takes cards of one colour alone. In return, a face-up locomotive counts as an ordinary card: you may take it as your first or second card, or take two.",
@@ -135,7 +135,6 @@ export const switzerland: Expansion = {
     "With 3 players both routes of a double can be claimed, by different players. With 2 players only one of them can.",
     "The longest path scores 10 as usual.",
   ],
-  players: { min: 2, max: 3 },
   chart,
   tuning: { lanterns: TRAINS, twinSeats: 3, moonPlain: true, moonWorth: 0.9, playOffer: 3, playKeep: 1, setupOffer: 5, setupKeep: 2 },
   twist: defineTwist<Data>({

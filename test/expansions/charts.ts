@@ -1,6 +1,7 @@
 /** The checks every chart must pass, shared by the charts-N test files so that they run side by side. */
 import { describe, expect, it } from "vitest";
-import { ADDONS, CHARTS, seatsFor } from "../../shared/expansions/index.ts";
+import { seatsFor } from "../../shared/catalogue.ts";
+import { ADDONS, CHARTS } from "../../shared/expansions/index.ts";
 import { chartFaults, play } from "./harness.ts";
 
 const range = (min: number, max: number) => Array.from({ length: max - min + 1 }, (_, i) => min + i);

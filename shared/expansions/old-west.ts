@@ -3,6 +3,7 @@ import { chartFrom, wayLength } from "../charting.ts";
 import { defineTwist, LANE_POINTS, type Expansion, type Table } from "../expansion.ts";
 import type { PlayerState } from "../state.ts";
 import { CARD_NAMES, type Card, type Choice, type PlayerId } from "../types.ts";
+import { listing } from "../catalogue.ts";
 
 const chart = chartFrom({
   places: {
@@ -297,8 +298,7 @@ const twist = defineTwist<West>({
 });
 
 export const oldWest: Expansion = {
-  id: "old-west", name: "Old West", inspiredBy: "Map Collection 6: Old West",
-  blurb: "Grow outwards from one starting city, take control of others, and score the routes your rivals build to them.",
+  ...listing("old-west"),
   rules: [
     `Everyone has ${LANTERNS} trains. You are dealt 5 tickets and keep at least 3. Later you draw 4 and keep at least 1.`,
     `Starting city: once everyone has kept tickets, you each place the first of your ${MAX_TOWNS} city markers, the last in turn order first. Any city that is still free will do, except Roswell.`,
@@ -309,5 +309,5 @@ export const oldWest: Expansion = {
     `The alien starts in Roswell, which nobody may control. Claim a route to the city where it is, and you capture it: you score ${CAPTURE_POINTS} points at once and take it to any city you control. You cannot capture it from yourself. Whoever holds it at the end scores ${HOLDER_POINTS} more.`,
     `The player with the most completed tickets scores ${MOST_COMMISSIONS_POINTS}; if tied, each of them does. There is no bonus for the longest path.`,
   ],
-  players: { min: 2, max: 5 }, tuning: { lanterns: LANTERNS, setupOffer: 5, setupKeep: 3, playOffer: 4, playKeep: 1, pathPoints: 0 }, chart, twist,
+  tuning: { lanterns: LANTERNS, setupOffer: 5, setupKeep: 3, playOffer: 4, playKeep: 1, pathPoints: 0 }, chart, twist,
 };

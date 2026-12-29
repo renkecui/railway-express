@@ -11,11 +11,12 @@
 - `shared/bot.ts`: `chooseAction(view: GameView): Action`. Bots see only what a player sees.
 - `worker/`: one Durable Object per room. Owns seats, tokens, persistence and bot pacing; knows no rules.
 - `web/`: React client. Renders `RoomView`, sends `ClientMessage`, never decides legality.
-- `web/themes/`: one look per chart (`theme.ts` is the contract). The page root carries `data-theme`.
+- `web/themes/`: one look per chart (`theme.ts` is the contract). During a game the page root carries `data-theme`.
+- `web/expansions.ts`: downloads an expansion when a game on it starts, or when its rules are opened. The first load has only the home map and `shared/catalogue.ts`; nothing else in `web/` may import from `shared/expansions/` or `web/themes/` (types aside), or every visitor downloads it. `web/version.ts` reloads the page when a deploy has replaced the files.
 - `scripts/maps/`: one file per chart background; run it to redraw the map (`web/homeMap.ts`) after moving or renaming a city.
 
 ## Expansions
-To add an expansion: write its file, list it in `expansions/index.ts` (and `themes/index.ts` for a chart). The tests in `test/expansions` then check its chart and play whole games on it.
+To add an expansion: add its name and seats to `shared/catalogue.ts`, write its file, and list it in `shared/expansions/index.ts` and `web/expansions.ts`. The tests in `test/expansions` then check its chart and play whole games on it.
 
 ## Names in the code
 The code keeps the names of the first version of the game: an island is a city, a lane is a route, a lantern is a train, cargo is a train card colour (`copper` is orange, `jet` is black), moon is a locomotive and a commission is a destination ticket. Players only ever see the second set.

@@ -4,7 +4,8 @@
  */
 import { CARGOES, type Chart, type Commission, type Island, type Lane } from "./chart.ts";
 import { LANE_POINTS, STANDARD, type Blocked, type Expansion, type Table, type Tuning, type Twist } from "./expansion.ts";
-import { HOME, resolve } from "./expansions/index.ts";
+import { HOME } from "./catalogue.ts";
+import { resolve } from "./expansions/index.ts";
 import { RULES_VERSION, type GameState, type PlayerState, type Source } from "./state.ts";
 import { CARD_NAMES } from "./types.ts";
 import type {

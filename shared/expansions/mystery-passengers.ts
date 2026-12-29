@@ -3,6 +3,7 @@ import { defineTwist, type Expansion, type Table } from "../expansion.ts";
 import type { PlayerState } from "../state.ts";
 import type { Choice, PlayerId } from "../types.ts";
 import { completed, isDone, leaders, shortPairs, trainsLeft } from "./grand-ledger-kit.ts";
+import { listing } from "../catalogue.ts";
 
 // The published cards: one for the most cities (10), one for coast to coast (10), one that doubles a ticket of 10 or less,
 // and two that fetch a ticket of your choice. A sixth, blank card is left out.
@@ -69,8 +70,7 @@ function worthOf(t: Train, p: PlayerState, id: string): number {
 const joinNames = (all: string[]) => (all.length < 2 ? all.join("") : `${all.slice(0, -1).join(", ")} and ${all.at(-1)}`);
 
 export const mysteryPassengers: Expansion = {
-  id: "mystery-passengers", name: "Mystery Passengers", inspiredBy: "Mystery Train",
-  blurb: "Five secret passengers and four short tickets hide in the ticket pile. Draw tickets to find them.",
+  ...listing("mystery-passengers"),
   rules: [
     "Four short tickets are shuffled in with the map's own. After the first tickets are dealt, five passengers are hidden in the pile. If one lies among the tickets you draw, it joins you at the end of that turn, whichever tickets you keep. Everyone hears that somebody has joined you, but only you see who.",
     `The Traveller: at the end, ${VISITS} points if your routes touch the most places. If several players are level, that still counts.`,
@@ -78,7 +78,6 @@ export const mysteryPassengers: Expansion = {
     `The Auditor: at the end, doubles the value of your best completed ticket worth ${SMALL} points or less.`,
     "The Scout, of whom there are two: once, instead of your usual turn, look through the ticket pile and take any one ticket. The pile is then shuffled.",
   ],
-  players: { min: 2, max: 5 },
   commissions: (chart) => shortPairs(chart).map(({ from, to, far }) => ({ id: `short:${from}>${to}`, from, to, value: far })),
   twist: defineTwist<Aboard>({
     setup(t) {

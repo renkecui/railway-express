@@ -3,6 +3,7 @@ import type { Lane } from "../chart.ts";
 import { chartFrom } from "../charting.ts";
 import { defineTwist, type Expansion, type Table } from "../expansion.ts";
 import type { PlayerId } from "../types.ts";
+import { listing } from "../catalogue.ts";
 
 const TOP_TOLL = 4;
 /** Our own measure: the published tolls are printed lane by lane on a board we do not copy. */
@@ -102,8 +103,7 @@ function payeeOf(t: Table<Data>, lane: Lane): PlayerId | null {
 }
 
 export const nederland: Expansion = {
-  id: "nederland", name: "Bridges of Nederland", inspiredBy: "Map Collection 4: Nederland",
-  blurb: "Pay a toll at every bridge, take tolls from whoever follows you, and keep some tokens back.",
+  ...listing("nederland"),
   rules: [
     `You start with ${TRAINS} trains and 5 tickets, of which you keep at least 3. Whenever you take more, you draw 4 and keep at least 1.`,
     "Everyone starts with 30 toll tokens. The toll of a route is its length, but never more than 4. The spaces with orange points on a route count its toll. Only you see how many tokens you have left.",
@@ -113,7 +113,6 @@ export const nederland: Expansion = {
     "At the end, players without a loan are ranked by the tokens they have left. With 5 players the places score 55, 35, 20, 10 and 0; with 4 players 55, 35, 20 and 0; with 3 players 55, 35 and 0; with 2 players 35 and 0. Tied players all score the higher place. A player with a loan gets none of this.",
     "There is no bonus for the longest path.",
   ],
-  players: { min: 2, max: 5 },
   chart,
   tuning: { lanterns: TRAINS, twinSeats: 2, setupOffer: 5, setupKeep: 3, playOffer: 4, pathPoints: 0 },
   twist: defineTwist<Data>({

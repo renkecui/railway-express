@@ -69,6 +69,10 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .last-turns { background: #6e2f27; color: #fff1e6; font-weight: 600; text-align: center; padding: 5px 12px; }
 .lane-note { position: absolute; left: 12px; bottom: 8px; max-width: calc(100% - 24px); padding: 4px 10px; border-radius: 4px; background: var(--ink); font-size: 14px; pointer-events: none; }
 .lane-note:empty { display: none; }
+.absent { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 4px 12px; padding: 5px 12px; background: var(--text); color: var(--ink); font-weight: 600; }
+.absent .btn { color: var(--text); }
+.map-size { display: none; }
+.crash { min-height: 100dvh; display: grid; place-content: center; justify-items: start; gap: 14px; padding: 24px; }
 .tray { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; padding: 8px 16px 10px; background: var(--panel); border-top: 1px solid var(--edge); }
 .side { grid-area: 2 / 2 / 4 / 3; display: flex; flex-direction: column; gap: 12px; min-height: 0; padding: 10px 14px; background: var(--panel); border-left: 1px solid var(--edge); overflow-y: auto; }
 
@@ -99,6 +103,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .tide-high .sandbar { opacity: .13; } .tide-high .sandbar-grain { opacity: .6; }
 .tide-low .sandbar { opacity: .5; } .tide-low .is-shoal .float { fill: #1c2f31; stroke-dasharray: 3.2 3; }
 .tide-low .is-shoal.is-muted { opacity: .8; }
+.fresh { fill: none; stroke: #fff; stroke-width: 34; stroke-linecap: round; opacity: .3; }
 .lit-rope { fill: none; stroke: currentColor; stroke-width: 3.5; }
 .lantern { fill: currentColor; stroke: #0b2027; stroke-width: 1.4; stroke-linejoin: round; }
 .flame { fill: #ffe3a3; } .flame-mark, .beacon-mark { color: #14272c; }
@@ -127,6 +132,8 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .hand .tag { grid-template-columns: auto auto; column-gap: 6px; row-gap: 1px; justify-content: center; align-items: center; }
 .hand .tag-name { grid-column: 1 / -1; font-size: 11.5px; }
 .tag-count { font: 600 19px/1 var(--sans); }
+/* Hangs where the punch hole is, clear of the count. */
+.tag-gain { position: absolute; top: 1px; left: 50%; translate: -50%; padding: 0 5px; border-radius: 3px; background: var(--ink); color: var(--text); font: 600 11px/14px var(--sans); }
 .hand .is-none { background: transparent; color: var(--soft); box-shadow: inset 0 0 0 1px var(--edge); clip-path: none; border-radius: 4px; }
 
 .market-cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 6px; min-height: 78px; }
@@ -204,6 +211,10 @@ details { border-bottom: 1px solid #1f4650; } summary { padding: 9px 0; cursor: 
   .sea { position: sticky; top: 52px; z-index: 2; flex: none; height: 42dvh; min-height: 250px; border-bottom: 1px solid var(--edge); }
   .chart { overflow: auto; overscroll-behavior: contain; }
   .chart svg { width: 1050px; height: 650px; overflow: hidden; }
+  .chart.is-whole svg { width: 100%; height: 100%; }
+  .map-size { display: block; position: absolute; right: 8px; bottom: 8px; min-height: 40px; } .shore-chart .map-size { display: none; }
+  .map-size[aria-pressed="true"] { background: var(--lamp); color: var(--ink); }
+  .lane-note { max-width: calc(100% - 120px); font-size: 13px; line-height: 1.3; }
   .tray, .side { display: contents; }
   .tray > *, .side > * { margin: 14px 12px 0; }
   .commissions { order: 1; } .players { order: 2; } .log { order: 3; }

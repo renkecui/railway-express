@@ -4,5 +4,7 @@ An original online route-building game for 2-5 friends. Play at https://lantern-
 
     npm install
     npm run dev      # http://localhost:5199
-    npm test
+    npm test             # rules, bots, map, wording, connection
+    npm run test:e2e     # real browsers, desktop and iPhone; first run: npx playwright install chromium webkit
+    npm run test:rooms   # room server, against a running npm run dev
     npm run deploy   # Cloudflare Workers

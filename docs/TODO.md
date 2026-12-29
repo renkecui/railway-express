@@ -24,13 +24,14 @@ These pairs are withheld, but each works without the other:
 - [ ] The last-move note hides a city on Team Asia, France, Japan, Iberia, South Korea and Italy at 1280x800.
 - [ ] Three route spaces select a neighbouring route: Hoorn to Lelystad, Olsztyn to Warszawa and Roma to Napoli.
 - [ ] Browser test for "Play again" on a different map after a finished game.
+- [ ] The limit on new tables hardly works on the live site: 62 requests from one visitor in about half a minute all got a table, although the limit is 10 a minute. The old site did the same. Cloudflare's rate limit is only approximate, so a strict limit needs its own count, for example in a Durable Object. Nothing can be charged, but someone could use up the free daily allowance.
+- [ ] A lobby saved with a map that was withheld later starts on the home map, but can show it in the withheld map's colours: `savedVoyage` returns the old choice once a game has started.
 
 ## Later
 - [ ] Triple routes, a sixth player, tie-breaks of single expansions, and better bot planning on Poland.
 
 ## After launch
-Once https://railway-express.pages.dev is live and checked, in this order:
-- [ ] Check on the live site that the limit on new tables counts each visitor separately.
+https://railway-express.pages.dev went live on 2026-12-29 and was checked with full games. Next, in this order:
 - [ ] Delete the old site, the Worker `lantern-tide`. This erases the games saved there for good. The owner has decided this.
 - [ ] Rename the GitHub repository to `railway-express`, and update the links to it here.
 - [ ] Rename the local folder, once no session or worktree uses it.

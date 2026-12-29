@@ -10,17 +10,19 @@ export function VoyagePicker({ voyage, hosting, live, onChange }: {
 }) {
   const own = voyage.chart === HOME ? null : listing(voyage.chart);
   const addons = ADDON_LISTINGS.filter((a) => voyage.addons.includes(a.id));
-  const toggle = (addon: Listing) => onChange({
+  // Controls that cannot be used for a moment stay focusable, so that the keyboard keeps its place while a change is answered.
+  const change = (next: Voyage) => { if (live) onChange(next); };
+  const toggle = (addon: Listing) => change({
     ...voyage, addons: voyage.addons.includes(addon.id) ? voyage.addons.filter((id) => id !== addon.id) : [...voyage.addons, addon.id],
   });
   /** Add-ons that do not work on the new map are dropped. */
-  const pick = (chart: string) => onChange({ chart, addons: voyage.addons.filter((id) => !clash(chart, id)) });
+  const pick = (chart: string) => change({ chart, addons: voyage.addons.filter((id) => !clash(chart, id)) });
   return (
     <section className="voyage" aria-labelledby="voyage-title">
       <h2 id="voyage-title">Map</h2>
       {hosting
         ? (
-          <select aria-labelledby="voyage-title" value={voyage.chart} disabled={!live} onChange={(e) => pick(e.target.value)}>
+          <select aria-labelledby="voyage-title" value={voyage.chart} aria-disabled={!live} onChange={(e) => pick(e.target.value)}>
             <option value={HOME}>North America: the original map</option>
             {OFFERED_MAPS.map((c) => <option key={c.id} value={c.id}>{c.inspiredBy} ({seatsText(c.players)})</option>)}
           </select>
@@ -33,7 +35,7 @@ export function VoyagePicker({ voyage, hosting, live, onChange }: {
             <summary>Add-ons{addons.length > 0 && `: ${addons.map((a) => a.inspiredBy).join(", ")}`}</summary>
             {OFFERED_ADDONS.filter((a) => !clash(voyage.chart, a.id)).map((a) => (
               <label key={a.id} className="addon">
-                <input type="checkbox" checked={voyage.addons.includes(a.id)} disabled={!live} onChange={() => toggle(a)} />
+                <input type="checkbox" checked={voyage.addons.includes(a.id)} aria-disabled={!live} onChange={() => toggle(a)} />
                 <span><strong>{a.inspiredBy}</strong> <span className="hint">{a.blurb}</span></span>
               </label>
             ))}

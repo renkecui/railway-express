@@ -1,9 +1,13 @@
-/** Every screen without a server: /?mock=lobby, guest, offer, more, game, second, waiting, absent, busy, lost, last, pass, over, error, failed, connecting */
-import { useState } from "react";
+/**
+ * Every screen without a server: /?mock=lobby, guest, offer, more, game, second, waiting, absent, busy, lost, last, pass, over, error, failed, connecting.
+ * Whatever is sent is answered a moment later, as a server would. The lobby takes the new map and add-ons, and a game
+ * played by bots goes on with the move.
+ */
+import { useMemo, useState } from "react";
 import { CARGOES, COMMISSIONS, LANE_POINTS, LANES } from "../../shared/chart.ts";
 import { chooseAction } from "../../shared/bot.ts";
-import { applyAction, createGame, viewFor, waitingOn } from "../../shared/game.ts";
-import type { CommissionView, FinalScore, GameView, Legal, PaymentOption, RoomView, Seat } from "../../shared/types.ts";
+import { applyAction, createGame, viewFor, waitingOn, type GameState } from "../../shared/game.ts";
+import type { ClientMessage, CommissionView, FinalScore, GameView, Legal, PaymentOption, RoomView, Seat } from "../../shared/types.ts";
 import { RoomScreen } from "../Room.tsx";
 import type { Status } from "../useRoom.ts";
 
@@ -83,7 +87,7 @@ const games: Record<string, GameView | null> = {
 const statuses: Record<string, Status> = { busy: "waiting", lost: "reconnecting", failed: "failed", connecting: "connecting" };
 
 /** A real game played by bots for a while: ?mock=voyage&chart=india&addons=storm-dice&moves=60&players=4&until=must (or absent) */
-function voyageGame(): GameView {
+function voyageGame(): GameState {
   const query = new URLSearchParams(window.location.search);
   const voyage = { chart: query.get("chart") ?? "", addons: query.get("addons")?.split(",").filter(Boolean) ?? [] };
   const wanted = Number(query.get("moves") ?? 70), until = query.get("until");
@@ -93,24 +97,53 @@ function voyageGame(): GameView {
     const view = viewFor(s, "p0");
     if (until === "absent" && n >= wanted && player === "p2") break;
     if (until !== "over" && until !== "absent" && n >= wanted && player === "p0" && (until === "must" ? view.legal.must : view.legal.blind)) break;
-    const next = applyAction(s, player, chooseAction(viewFor(s, player)));
-    if (!next.ok) throw new Error(next.error);
-    s = next.state;
+    s = play(s, player, chooseAction(viewFor(s, player)));
   }
-  return viewFor(s, "p0");
+  return s;
 }
+
+function play(s: GameState, player: string, action: Parameters<typeof applyAction>[2]): GameState {
+  const next = applyAction(s, player, action);
+  if (!next.ok) throw new Error(next.error);
+  return next.state;
+}
+
+/** Your move, then the bots' until you are needed again. */
+function playOn(s: GameState, action: Parameters<typeof applyAction>[2]): ReturnType<typeof applyAction> {
+  const yours = applyAction(s, "p0", action);
+  if (!yours.ok) return yours;
+  s = yours.state;
+  for (let n = 0; n < 2000 && waitingOn(s).length > 0 && !waitingOn(s).includes("p0"); n++) s = play(s, waitingOn(s)[0]!, chooseAction(viewFor(s, waitingOn(s)[0]!)));
+  return { ok: true, state: s };
+}
+
+const ANSWER_AFTER = 300;
 
 export default function Mock({ name }: { name: string }) {
   const [error, setError] = useState(name === "error" ? "That route is already claimed." : name === "failed" ? "This table is full." : null);
-  const [voyage] = useState(() => (name === "voyage" ? voyageGame() : null));
-  const chart = new URLSearchParams(window.location.search).get("chart") ?? "";
+  const [status, setStatus] = useState<Status>(statuses[name] ?? "ready");
+  const [state, setState] = useState(() => (name === "voyage" ? voyageGame() : null));
+  const [lobbyVoyage, setLobbyVoyage] = useState(() => ({ chart: new URLSearchParams(window.location.search).get("chart") ?? "", addons: [] as string[] }));
+  const voyage = useMemo(() => state && viewFor(state, "p0"), [state]);
   const room: RoomView | null = voyage
     ? { code: "KELP42", host: "p0", you: "p0", seats: seats.slice(0, voyage.players.length), voyage: voyage.voyage, game: voyage }
     : name in games
-    ? { code: "KELP42", host: name === "guest" ? "p1" : "p0", you: "p0", seats: games[name] ? seats : seats.slice(0, 4), voyage: { chart, addons: [] }, game: games[name]! }
+    ? { code: "KELP42", host: name === "guest" ? "p1" : "p0", you: "p0", seats: games[name] ? seats : seats.slice(0, 4), voyage: lobbyVoyage, game: games[name]! }
     : null;
-  return (
-    <RoomScreen code="KELP42" onLeaveSeat={() => {}}
-      connection={{ room, status: statuses[name] ?? "ready", error, send: (m) => { console.info("sent", JSON.stringify(m)); setError(null); } }} />
-  );
+  function send(message: ClientMessage) {
+    if (status !== "ready") return;
+    console.info("sent", JSON.stringify(message));
+    setError(null);
+    setStatus("waiting");
+    window.setTimeout(() => {
+      if (message.t === "voyage") setLobbyVoyage(message.voyage);
+      if (message.t === "act" && state) {
+        const next = playOn(state, message.action);
+        if (next.ok) setState(next.state);
+        else setError(next.error);
+      }
+      setStatus("ready");
+    }, ANSWER_AFTER);
+  }
+  return <RoomScreen code="KELP42" onLeaveSeat={() => {}} connection={{ room, status, error, send }} />;
 }

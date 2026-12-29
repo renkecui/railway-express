@@ -46,6 +46,8 @@ export type LogEntry =
   | { kind: "swept"; player: PlayerId; card: Card; count: number; extra: number }
   | { kind: "blind"; player: PlayerId; count: number }
   | { kind: "lit"; player: PlayerId; lane: string; points: number }
+  /** No longer written. Rooms saved before beacons were removed can still hold it. */
+  | { kind: "beacon"; player: PlayerId; island: string }
   | { kind: "kept"; player: PlayerId; count: number }
   | { kind: "passed"; player: PlayerId }
   | { kind: "tide"; tide: Tide }

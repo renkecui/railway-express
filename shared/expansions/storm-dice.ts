@@ -3,6 +3,7 @@ import { defineTwist, type Expansion, type Table } from "../expansion.ts";
 import type { PlayerState } from "../state.ts";
 import type { Choice, PlayerId } from "../types.ts";
 import { completed, wantedLanes } from "./grand-ledger-kit.ts";
+import { listing } from "../catalogue.ts";
 
 // The published die: two single-route faces, two double-route faces, a station (here: ticket) and a wild one.
 type Kind = "single" | "double";
@@ -78,8 +79,7 @@ function aim(t: Skies, p: PlayerState, wanted: ReadonlySet<string>): Kind {
 }
 
 export const stormDice: Expansion = {
-  id: "storm-dice", name: "Storm Dice", inspiredBy: "Dice Expansion",
-  blurb: "Leave the cards alone: roll five dice and claim a route with them in the same turn.",
+  ...listing("storm-dice"),
   rules: [
     "Nobody is dealt train cards. Each die has two sides with a single route, two with a double route, one with a ticket and one wild side, which counts as any of the others.",
     "On your turn, roll all five dice. You may then roll some or all of them again, once. Wild dice are always kept.",
@@ -87,7 +87,6 @@ export const stormDice: Expansion = {
     `Any ${PRICE} dice you do not use buy a token, single or double as you like. A token counts as one die of its kind, on the claim you are making or on a later turn. You can hold ${HELD} of each kind. If you start your turn with ${HELD} of a kind you cannot take more of it that turn. You may put tokens back at the end of your turn when you hold ${HELD} of a kind.`,
     "The train cards stay on the table. Instead of using the dice, even after rolling, you may draw cards, claim a route with cards or draw tickets in the usual way. Dice and cards cannot be mixed in one claim. The dice are much faster than cards.",
   ],
-  players: { min: 2, max: 5 },
   tuning: { startingCards: 0 },
   twist: defineTwist<Storm>({
     setup: (t) => ({ tokens: Object.fromEntries(t.players.map((p) => [p.id, none()])), roll: null }),

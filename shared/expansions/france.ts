@@ -4,6 +4,7 @@ import { defineTwist, type Expansion, type Table } from "../expansion.ts";
 import type { PlayerState } from "../state.ts";
 import { CARD_NAMES, type PlayerId } from "../types.ts";
 import { cheapestWay, isJoined, mostJoined, stillFree, twinOf } from "./france-ways.ts";
+import { listing } from "../catalogue.ts";
 
 /** Track pieces of each colour by length: 8 in all, 64 for the eight colours as published. Unverified: how they divide by length. */
 export const MARKERS: readonly number[] = [0, 0, 2, 3, 1, 1, 1];
@@ -132,8 +133,7 @@ const twist = defineTwist<Data>({
 });
 
 export const france: Expansion = {
-  id: "france", name: "Uncharted France", inspiredBy: "Map Collection 6: France",
-  blurb: "Most routes have no colour until someone builds their track, so every card you draw also shapes the map.",
+  ...listing("france"),
   rules: [
     "The pale, dashed routes are track beds. Nobody may claim one until its track is built. The other routes are ready from the start.",
     "Each time you draw cards, you must then build one track: lay a track piece of the same length on a track bed. Its colour becomes the colour of the route, and anyone may claim it from then on.",
@@ -143,7 +143,6 @@ export const france: Expansion = {
     "Everyone has 40 trains and starts with 8 cards. You are dealt 5 tickets and keep at least 3. Later you draw 4 and keep at least 1.",
     "At the end the longest path scores 10 and whoever completed the most tickets scores 15. Everyone tied for either scores.",
   ],
-  players: { min: 2, max: 5 },
   tuning: { lanterns: 40, startingCards: 8, setupOffer: 5, setupKeep: 3, playOffer: 4 },
   twist,
   chart: chartFrom({

@@ -2,6 +2,7 @@
 import type { Chart, Lane } from "../chart.ts";
 import { chartFrom } from "../charting.ts";
 import { defineTwist, type Expansion, type Table } from "../expansion.ts";
+import { listing } from "../catalogue.ts";
 
 const chart: Chart = chartFrom({
   places: {
@@ -132,13 +133,12 @@ const twist = defineTwist<null>({
 });
 
 export const india: Expansion = {
-  id: "india", name: "Monsoon Ferries", inspiredBy: "Map Collection 2: India",
-  blurb: "Ferries need locomotives, and connecting a ticket two ways pays.",
+  ...listing("india"),
   rules: [
     "Routes with a boat are ferries. At least 1 of the cards you pay must be a locomotive on a ferry of up to 3 spaces, and at least 2 on a longer one. The boats show how many. The rest is paid as usual, and more locomotives may stand in for other cards.",
     "A ticket is a grand tour if your routes connect its two cities by two separate ways that have no route in common. The two ways may meet at a city.",
     "Grand tours score extra at the end, besides the tickets themselves: 5 points for 1, 10 for 2, 20 for 3, 30 for 4, and 40 for 5 or more.",
     "You see your own grand tours beside your name. The others see them only at the end. The longest path scores 10 as usual.",
   ],
-  players: { min: 2, max: 4 }, chart, twist,
+  chart, twist,
 };

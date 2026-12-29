@@ -2,6 +2,7 @@ import { defineTwist, type Expansion, type Table } from "../expansion.ts";
 import type { PlayerState } from "../state.ts";
 import type { Card, Choice, PlayerId } from "../types.ts";
 import { leaders, wantedLanes } from "./grand-ledger-kit.ts";
+import { listing } from "../catalogue.ts";
 
 // As published in Europa 1912: five depots each, one of them placed at the start, and 10 points for the most left unused.
 const DEPOTS = 5;
@@ -45,8 +46,7 @@ function sites(t: Yards, p: PlayerState): Choice[] {
 }
 
 export const storehouses: Expansion = {
-  id: "storehouses", name: "Storehouses", inspiredBy: "Europa 1912",
-  blurb: "Storehouses fill up with cards while everyone draws. Claim a route to a depot and carry them off.",
+  ...listing("storehouses"),
   rules: [
     `Everyone has a storehouse and ${DEPOTS} depots. Once the first tickets are chosen, everyone places one depot at a place on the map, starting with the player who takes the last turn and going backwards. The other ${DEPOTS - 1} wait beside the storehouse.`,
     "Whenever you draw train cards, one more card from the deck goes into a storehouse, yours or anyone's: you choose which, but nobody sees the card. How many cards a storehouse holds is open to all.",
@@ -55,7 +55,6 @@ export const storehouses: Expansion = {
     `At the end, whoever has the most depots left beside the storehouse scores ${MOST} points. If several players are level, each scores it.`,
     "If the deck cannot be filled up again and somebody has no depots left, all storehouses are emptied into the discards.",
   ],
-  players: { min: 2, max: 5 },
   twist: defineTwist<Yard>({
     setup(t) {
       const first = t.players.indexOf(t.current), n = t.players.length;

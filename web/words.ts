@@ -1,9 +1,9 @@
 /** How the game says things. */
 import type { Lane } from "../shared/chart.ts";
-import { chartOf, HOME } from "../shared/expansions/index.ts";
+import { HOME } from "../shared/catalogue.ts";
 import type { CommissionView, GameView, LogEntry, PaymentOption, PlayerId, Voyage } from "../shared/types.ts";
+import { chartOf, themeOf } from "./expansions.ts";
 import { cardCount, cardName } from "./symbols.tsx";
-import { themeOf } from "./themes/index.ts";
 import { HOME_TERMS, type Terms } from "./themes/theme.ts";
 
 const AT_HOME: Voyage = { chart: HOME, addons: [] };

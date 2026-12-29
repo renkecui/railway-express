@@ -1,7 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { MOCKS } from "../playwright.config.ts";
-import { CHARTS } from "../shared/expansions/index.ts";
+import { MAP_LISTINGS } from "../shared/catalogue.ts";
+import { OFFERED_MAPS } from "../shared/withheld.ts";
 
 /** What makes the page wider than the screen: each element without which it would fit, outermost first. */
 const tooWide = (page: Page) => page.evaluate(() => {
@@ -18,20 +19,54 @@ const tooWide = (page: Page) => page.evaluate(() => {
   return [`${before} px too wide`, ...causes.map((e) => `${e.tagName}.${e.getAttribute("class") ?? ""}: ${e.textContent?.slice(0, 40)}`)];
 });
 
-/** Every chart brings its own colours and type, so each is checked in the lobby and in the middle of a game. */
-for (const { id, players } of CHARTS) {
+/** Every map brings its own colours and type, so each is checked in the middle of a game. */
+for (const { id, players } of MAP_LISTINGS) {
   test(`${id} is readable and fits`, async ({ page, isMobile }) => {
-    test.skip(isMobile && id !== "nederland", "one chart is enough to check the narrow layout");
+    test.skip(isMobile && id !== "nederland", "one map is enough to check the narrow layout");
     const problems: string[] = [];
     page.on("pageerror", (e) => problems.push(String(e)));
     page.on("console", (m) => { if (m.type() === "error") problems.push(m.text()); });
-    for (const query of [`mock=lobby&chart=${id}`, `mock=voyage&chart=${id}&moves=60&players=${players.max}`]) {
-      await page.goto(`${MOCKS}/?${query}`);
-      await expect(page.locator(`[data-theme="${id}"]`).first()).toBeAttached();
-      const { violations } = await new AxeBuilder({ page }).analyze();
-      expect.soft(violations.flatMap((v) => v.nodes.slice(0, 6).map((n) => `${v.id}: ${n.target} ${n.any[0]?.message ?? ""}`)), query).toEqual([]);
-      expect.soft(await tooWide(page), query).toEqual([]);
-    }
+    await page.goto(`${MOCKS}/?mock=voyage&chart=${id}&moves=60&players=${players.max}`);
+    await expect(page.locator(`[data-theme="${id}"]`)).toBeAttached();
+    await expect(page.getByRole("region", { name: "Your cards" })).toBeVisible();
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations.flatMap((v) => v.nodes.slice(0, 6).map((n) => `${v.id}: ${n.target} ${n.any[0]?.message ?? ""}`))).toEqual([]);
+    expect(await tooWide(page)).toEqual([]);
     expect(problems).toEqual([]);
+  });
+}
+
+test("the lobby fits with every map picked", async ({ page }) => {
+  for (const { id } of [...OFFERED_MAPS, { id: "" }]) {
+    await page.goto(`${MOCKS}/?mock=lobby&chart=${id}`);
+    await expect(page.getByRole("combobox", { name: "Map" })).toHaveValue(id);
+    expect.soft(await tooWide(page), id).toEqual([]);
+  }
+});
+
+/** Contrast between an element's own text and background, as WCAG counts it. */
+const contrast = (el: Element) => {
+  const { color, backgroundColor } = getComputedStyle(el);
+  const light = (css: string) => {
+    const [r, g, b, alpha = 1] = css.match(/[\d.]+/g)!.map(Number) as [number, number, number, number?];
+    if (alpha < 1) throw new Error(`${css} is see-through`);
+    const [x, y, z] = [r, g, b].map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4)) as [number, number, number];
+    return 0.2126 * x + 0.7152 * y + 0.0722 * z;
+  };
+  const [low, high] = [light(color), light(backgroundColor)].sort((a, b) => a - b) as [number, number];
+  return (high + 0.05) / (low + 0.05);
+};
+
+for (const { id, players } of [{ id: "", players: { max: 5 } }, ...MAP_LISTINGS]) {
+  test(`${id || "the home map"} keeps the offline message and the +1 readable`, async ({ page }, info) => {
+    await page.goto(`${MOCKS}/?mock=voyage&chart=${id}&moves=60&players=${players.max}&until=absent`);
+    if (id) await expect(page.locator(`[data-theme="${id}"]`)).toBeAttached();
+    const message = page.locator(".absent");
+    await expect(message).toContainText("is offline and it is their turn");
+    expect.soft(await message.evaluate(contrast), "offline message").toBeGreaterThanOrEqual(4.5);
+    // The badge shows only for a moment after a draw, so one is put on every card here.
+    await page.locator(".hand .tag").evaluateAll((all) => all.forEach((tag) => tag.insertAdjacentHTML("beforeend", '<span class="tag-gain">+1</span>')));
+    expect.soft(await page.locator(".tag-gain").first().evaluate(contrast), "+1").toBeGreaterThanOrEqual(4.5);
+    await page.screenshot({ path: info.outputPath("texts.png") });
   });
 }

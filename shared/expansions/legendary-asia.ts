@@ -2,6 +2,7 @@
 import type { Chart, Lane } from "../chart.ts";
 import { chartFrom } from "../charting.ts";
 import { defineTwist, type Expansion } from "../expansion.ts";
+import { listing } from "../catalogue.ts";
 
 const chart: Chart = chartFrom({
   places: {
@@ -111,13 +112,12 @@ const twist = defineTwist<Record<string, number>>({
 });
 
 export const legendaryAsia: Expansion = {
-  id: "legendary-asia", name: "Cloud Passes", inspiredBy: "Map Collection 1: Legendary Asia",
-  blurb: "High passes use up extra trains, and every train lost scores.",
+  ...listing("legendary-asia"),
   rules: [
     "Routes marked with peaks are passes. Claiming one uses up trains from your supply beyond the route's length: 1 more on a pass of up to 3 spaces, 2 more on a longer one. You pay cards for the length only.",
     "Every train lost this way scores 2 points at once, on top of the route's own points. You need enough trains for the route and the loss together.",
     "Passes empty your supply sooner, so they also bring the end of the game nearer.",
     "There is no bonus for the longest path. Instead, the player with the most cities connected in one network scores 10 points. All tied players score.",
   ],
-  players: { min: 2, max: 5 }, tuning: { pathPoints: 0 }, chart, twist,
+  tuning: { pathPoints: 0 }, chart, twist,
 };

@@ -4,6 +4,7 @@ import { chartFrom } from "../charting.ts";
 import { defineTwist, LANE_POINTS, type Expansion, type Table } from "../expansion.ts";
 import type { PlayerState } from "../state.ts";
 import { CARD_NAMES, type Choice, type PaymentOption, type PlayerId } from "../types.ts";
+import { listing } from "../catalogue.ts";
 
 const TERRAINS = ["savanna", "forest", "mountain"] as const;
 type Terrain = (typeof TERRAINS)[number];
@@ -131,8 +132,7 @@ function priceFor({ data, players }: Table<Data>, p: PlayerState, lane: Lane, pa
 }
 
 export const heartOfAfrica: Expansion = {
-  id: "heart-of-africa", name: "Heart of Africa", inspiredBy: "Map Collection 3: The Heart of Africa",
-  blurb: "Gather terrain cards and spend them to double the points of routes across savanna, forest and mountain.",
+  ...listing("heart-of-africa"),
   rules: [
     `Every route has a terrain, set by its colour. Savanna: ${coloursOf("savanna")}. Forest: ${coloursOf("forest")}. Mountain: ${coloursOf("mountain")}, and all grey routes.`,
     "Everyone starts with 1 terrain card, and two more lie face up. Each of your two draws may be a terrain card, face up or from the deck, instead of a train card. A face-up locomotive still takes your whole turn.",
@@ -143,7 +143,6 @@ export const heartOfAfrica: Expansion = {
     "Whenever you take tickets, you draw 4 and keep at least 1.",
     "At the end, whoever has completed the most tickets scores 10, and so does everyone tied with them. There is no bonus for the longest path, and unspent terrain cards score nothing.",
   ],
-  players: { min: 2, max: 5 },
   chart,
   tuning: { playOffer: 4, pathPoints: 0 },
   twist: defineTwist<Data>({

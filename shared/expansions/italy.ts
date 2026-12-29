@@ -5,6 +5,7 @@ import { defineTwist, type Expansion, type Table } from "../expansion.ts";
 import type { PlayerState } from "../state.ts";
 import type { PaymentOption, PlayerId } from "../types.ts";
 import { cheapestWay } from "./iberia-ways.ts";
+import { listing } from "../catalogue.ts";
 
 const chart = chartFrom({
   places: {
@@ -275,10 +276,7 @@ function wantsFerry(t: Table<Data>, p: PlayerState): boolean {
 }
 
 export const italy: Expansion = {
-  id: "italy",
-  name: "The Mosaic Coast",
-  inspiredBy: "Map Collection 7: Italy",
-  blurb: "Collect ferry cards to cross the sea, and connect as many regions of Italy as you can.",
+  ...listing("italy"),
   rules: [
     "All grey routes are ferries. Their sea spaces are marked with a wave. Each sea space needs 1 locomotive, or a ferry card, which covers up to two of them. The other spaces take cards of any one colour. Ferry cards cannot be used for anything else.",
     "Instead of anything else on your turn, you may take one ferry card. You can hold two at most. Ferry cards left at the end are worth nothing.",
@@ -289,7 +287,6 @@ export const italy: Expansion = {
     "There are no points for the longest continuous path.",
     `The ${REGIONS.size} regions: ${[...REGIONS.keys()].map((r) => `${r} (${namesIn(r)})`).join("; ")}.`,
   ],
-  players: { min: 2, max: 5 },
   chart,
   tuning: { setupOffer: 5, setupKeep: 3, playOffer: 4, pathPoints: 0 },
   twist: defineTwist<Data>({

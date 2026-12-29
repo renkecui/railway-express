@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { CARGOES, LANE_POINTS } from "../shared/chart.ts";
-import { ADDONS, chartExpansion } from "../shared/expansions/index.ts";
+import { HOME } from "../shared/catalogue.ts";
 import type { Voyage } from "../shared/types.ts";
+import { Downloading } from "./Downloading.tsx";
+import { definitionOf, useExpansions } from "./expansions.ts";
 import { Modal } from "./Modal.tsx";
 import { cargoColour, cardName, CardShape } from "./symbols.tsx";
 
@@ -18,10 +20,12 @@ export function RulesButton({ voyage }: { voyage?: Voyage }) {
 const LENGTHS = [1, 2, 3, 4, 5, 6];
 
 function Rules({ voyage }: { voyage?: Voyage }) {
-  const own = voyage && chartExpansion(voyage.chart);
-  const extras = voyage ? [...(own ? [own] : []), ...ADDONS.filter((a) => voyage.addons.includes(a.id))] : [];
+  const ids = voyage ? [...(voyage.chart === HOME ? [] : [voyage.chart]), ...voyage.addons] : [];
+  const state = useExpansions(ids);
+  const extras = state === "ready" ? ids.map(definitionOf) : [];
   return (
     <div className="rules">
+      {state !== "ready" && <section className="rules-extra"><Downloading state={state} what="the rules of the expansions" /></section>}
       {extras.map((e) => (
         <section key={e.id} className="rules-extra">
           <h3>{e.name}</h3>
@@ -29,7 +33,7 @@ function Rules({ voyage }: { voyage?: Voyage }) {
           <p className="hint">After {e.inspiredBy}.</p>
         </section>
       ))}
-      {extras.length > 0 && <><h3>The usual rules</h3><p className="hint">What is written above comes first.</p></>}
+      {ids.length > 0 && <><h3>The usual rules</h3><p className="hint">What is written above comes first.</p></>}
       <p>Claim railway routes to connect the cities on your secret destination tickets. Most points at the end wins.</p>
       <h3>Setup</h3>
       <p>Everyone gets 45 trains, 4 train cards and 3 destination tickets, and keeps at least 2 of the tickets.</p>

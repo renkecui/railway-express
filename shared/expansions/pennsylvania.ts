@@ -3,6 +3,7 @@ import { chartFrom } from "../charting.ts";
 import { defineTwist, type Expansion, type Table } from "../expansion.ts";
 import type { PlayerId } from "../types.ts";
 import { ferryPayments, mostJoined } from "./france-ways.ts";
+import { listing } from "../catalogue.ts";
 
 interface Company { tag: string; name: string; shares: number; /** Points for the largest holder, the second and so on. */ pays: number[] }
 /** Share counts are those of the published rulebook. Company names are our own. */
@@ -124,8 +125,7 @@ const twist = defineTwist<Data>({
 });
 
 export const pennsylvania: Expansion = {
-  id: "pennsylvania", name: "Gilded Shares", inspiredBy: "Map Collection 5: Pennsylvania",
-  blurb: "Every route you claim earns a share in a company, and the largest holders collect at the end.",
+  ...listing("pennsylvania"),
   rules: [
     "Most routes name one or two companies. When you claim one, take the top share of one of its companies that has any left. You choose if there are two. A few routes name none.",
     "Shares lie face down: during the game the others see only how many you hold.",
@@ -137,7 +137,6 @@ export const pennsylvania: Expansion = {
     "You are dealt 5 tickets and keep at least 3. Later you draw 4 and keep at least 1.",
     "There is no bonus for the longest path.",
   ],
-  players: { min: 2, max: 5 },
   tuning: { setupOffer: 5, setupKeep: 3, playOffer: 4, pathPoints: 0 },
   twist,
   chart: chartFrom({

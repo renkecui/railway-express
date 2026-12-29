@@ -4,6 +4,7 @@ import { chartFrom } from "../charting.ts";
 import { defineTwist, type Expansion, type Table } from "../expansion.ts";
 import type { PlayerState } from "../state.ts";
 import { CARD_NAMES, type Card, type Choice } from "../types.ts";
+import { listing } from "../catalogue.ts";
 
 const chart: Chart = chartFrom({
   places: {
@@ -240,8 +241,7 @@ const twist = defineTwist<Alliance>({
 });
 
 export const teamAsia: Expansion = {
-  id: "team-asia", name: "Caravan Alliance", inspiredBy: "Map Collection 1: Team Asia",
-  blurb: "Two pairs of partners link the caravan cities, sharing routes and a rack of cards.",
+  ...listing("team-asia"),
   rules: [
     "This map is for exactly four players in two sides. Your partner sits opposite you: the first and third seats play together, and so do the second and fourth. Each of you has 27 trains.",
     "Your partner's routes count as yours for connecting cities. A ticket scores as soon as the routes of the two of you together connect it.",
@@ -252,5 +252,5 @@ export const teamAsia: Expansion = {
     "At the end the points of both partners are added up, and the side with more wins together. The longest path is measured on each player's own routes and scores 10 as usual.",
   ],
   // Unverified, from memory: 27 trains each. Unverified: whether the published longest path is measured per player or per side.
-  players: { min: 4, max: 4 }, tuning: { lanterns: 27 }, chart, twist,
+  tuning: { lanterns: 27 }, chart, twist,
 };

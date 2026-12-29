@@ -1,11 +1,12 @@
+import { HOME } from "../shared/catalogue.ts";
 import type { Action, Card, GameView } from "../shared/types.ts";
-import { chartExpansion } from "../shared/expansions/index.ts";
+import { definitionOf } from "./expansions.ts";
 import { cardName, CardShape } from "./symbols.tsx";
 import { count } from "./words.ts";
 
 export function Market({ game, live, act }: { game: GameView; live: boolean; act: (action: Action) => void }) {
   const { market, legal, drawn } = game;
-  const plain = chartExpansion(game.voyage.chart)?.tuning?.moonPlain ?? false;
+  const plain = game.voyage.chart !== HOME && (definitionOf(game.voyage.chart).tuning?.moonPlain ?? false);
   const takeText = (card: Card) => (card === "moon" && !plain ? "Take this locomotive as your only card" : `Take this ${cardName(card)} card`);
   const hint = drawn
     ? `Draw your second card.${plain ? "" : " A face-up locomotive cannot be the second."}`

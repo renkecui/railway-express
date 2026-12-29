@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
+import { seatsFor } from "../shared/catalogue.ts";
 import { MAX_SEATS, type ClientMessage, type RoomView } from "../shared/types.ts";
 import { Backdrop } from "./Backdrop.tsx";
 import { RulesButton } from "./Rules.tsx";
-import { seatsFor } from "../shared/expansions/index.ts";
 import { Emblem } from "./symbols.tsx";
 import { VoyagePicker } from "./VoyagePicker.tsx";
 
@@ -14,7 +14,7 @@ export function Lobby({ room, live, send }: { room: RoomView; live: boolean; sen
   const free = MAX_SEATS - room.seats.length;
 
   return (
-    <Backdrop voyage={room.voyage}>
+    <Backdrop>
       <h1>Table {room.code}</h1>
       <InviteLink code={room.code} />
       <h2>Players</h2>

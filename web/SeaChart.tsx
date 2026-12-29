@@ -1,10 +1,10 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import type { Cargo } from "../shared/chart.ts";
-import { chartExpansion, chartOf } from "../shared/expansions/index.ts";
+import { listing } from "../shared/catalogue.ts";
 import type { Extras, GameView, Voyage } from "../shared/types.ts";
+import { chartOf, themeOf } from "./expansions.ts";
 import { drawingOf, type Drawing, type DrawnLane, type Space } from "./geometry.ts";
 import { cargoColour, inkOn, playerColour, playerInk, ShapeAt } from "./symbols.tsx";
-import { themeOf } from "./themes/index.ts";
 import type { Theme } from "./themes/theme.ts";
 import { describeLane } from "./words.ts";
 
@@ -108,7 +108,7 @@ export function SeaChart({ state, open, fresh, routes, onPick, onLook, still = f
     <div className={shrunk ? "chart is-whole" : "chart"} ref={scroller} onScroll={rememberPlace}
       // With no lane to focus, the scrolling area itself has to be reachable by keyboard.
       role="group" aria-label="Map view" tabIndex={ordered.length > 0 ? undefined : 0}>
-      <svg viewBox={`${VIEW.left} 0 ${VIEW.width} 650`} role="group" aria-label={`Map of ${chartExpansion(voyage.chart)?.name ?? "North America"}${ordered.length > 0 ? ". Arrow keys move between routes you can claim" : ""}`}>
+      <svg viewBox={`${VIEW.left} 0 ${VIEW.width} 650`} role="group" aria-label={`Map of ${voyage.chart ? listing(voyage.chart).name : "North America"}${ordered.length > 0 ? ". Arrow keys move between routes you can claim" : ""}`}>
         {ground}
         {lanes.map((lane) => {
           const owner = state.lit[lane.id];

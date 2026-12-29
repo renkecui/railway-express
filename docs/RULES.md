@@ -36,4 +36,4 @@ When a turn ends with a player on 2 or fewer trains, every player gets one last 
 The game also ends if every player passes in a row.
 
 ## Expansions
-The host can pick another map and any add-ons in the lobby. Each one's rules are in its file in `shared/expansions` (`rules`) and are shown under Rules during the game. They add to the rules above and win where the two differ.
+The host can pick another map and add-ons in the lobby. Some are withheld until they follow their own rules: `shared/withheld.ts` lists them. Each one's rules are in its file in `shared/expansions` (`rules`) and are shown under Rules during the game. They add to the rules above and win where the two differ.

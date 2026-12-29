@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import { CHART } from "../../shared/chart.ts";
-import { ADDONS, HOME } from "../../shared/expansions/index.ts";
+import { HOME } from "../../shared/catalogue.ts";
+import { ADDONS } from "../../shared/expansions/index.ts";
 import { chartFaults, play } from "./harness.ts";
 
 const range = (min: number, max: number) => Array.from({ length: max - min + 1 }, (_, i) => min + i);

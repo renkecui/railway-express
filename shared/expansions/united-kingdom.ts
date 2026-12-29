@@ -4,6 +4,7 @@ import { defineTwist, STANDARD, type Expansion, type Table } from "../expansion.
 import type { PlayerState } from "../state.ts";
 import { CARD_NAMES, type Card, type Choice, type Hand, type PaymentOption, type PlayerId } from "../types.ts";
 import { cheapestWay, isJoined, joinedCount, stillFree, twinOf } from "./france-ways.ts";
+import { listing } from "../catalogue.ts";
 
 type TechId = "wales" | "ireland" | "scotland" | "stoker" | "boiler" | "propellers" | "booster" | "lagging" | "turbines" | "heading" | "right"
   | "thermo" | "tenders" | "risky" | "beam" | "diesel";
@@ -266,8 +267,7 @@ const twist = defineTwist<Data>({
 const list = (words: string[]) => (words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`);
 
 export const unitedKingdom: Expansion = {
-  id: "united-kingdom", name: "Patent Office", inspiredBy: "Map Collection 5: United Kingdom",
-  blurb: "Start with short routes in England, and buy technology cards to reach farther and cross the sea.",
+  ...listing("united-kingdom"),
   rules: [
     "At first you may claim only routes of 1 or 2 spaces inside England. Everything else needs technology cards: a concession for each other country the route touches, the stoker or the boiler for longer routes, and propellers for ferries.",
     "At the start of your turn, before your action, you may buy one technology card with locomotives.",
@@ -279,7 +279,6 @@ export const unitedKingdom: Expansion = {
     "You are dealt 5 tickets and keep at least 3. With 3 or 4 players both routes of a double can be claimed.",
     "There is no bonus for the longest path, except through the Equalising Beam.",
   ],
-  players: { min: 2, max: 4 },
   tuning: { lanterns: 35, setupOffer: 5, setupKeep: 3, pathPoints: 0, twinSeats: 3, moonSweep: false, moonWorth: 3, moonCards: STANDARD.moonCards + EXTRA_LOCOMOTIVES },
   twist,
   chart: chartFrom({

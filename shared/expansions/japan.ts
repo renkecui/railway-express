@@ -2,6 +2,7 @@ import type { Lane } from "../chart.ts";
 import { chartFrom } from "../charting.ts";
 import { defineTwist, LANE_POINTS, type Expansion, type Table } from "../expansion.ts";
 import type { PlayerId } from "../types.ts";
+import { listing } from "../catalogue.ts";
 
 const chart = chartFrom({
   places: {
@@ -156,8 +157,7 @@ const signed = (n: number) => (n > 0 ? `+${n}` : String(n).replace("-", "−"));
 const prizes = (n: number) => `${n} players: ${PRIZES[n]!.map(signed).join(", ")}`;
 
 export const japan: Expansion = {
-  id: "japan", name: "Japan", inspiredBy: "Map Collection 7: Japan",
-  blurb: "Build the express line together: everyone may use it, but those who gave most to it are rewarded.",
+  ...listing("japan"),
   rules: [
     `Everyone has ${LANTERNS} trains. You are dealt 4 tickets and keep at least 2. Later you draw 3 and keep at least 1.`,
     `Express routes: ${chart.lanes.filter(isExpress).length} grey routes with a white band and a red stripe. You pay cards for one like any other route, but you place an express train from a shared supply of ${EXPRESS_TRAINS} instead of your own trains, and score no points for the route.`,
@@ -169,5 +169,5 @@ export const japan: Expansion = {
     `End: the last turns begin when a turn ends with a player on 2 or fewer trains and ${FEW} or fewer express trains left. Then everyone gets one more turn, including that player.`,
     "There is no bonus for the longest path.",
   ],
-  players: { min: 2, max: 5 }, tuning: { lanterns: LANTERNS, setupOffer: 4, setupKeep: 2, pathPoints: 0 }, chart, twist,
+  tuning: { lanterns: LANTERNS, setupOffer: 4, setupKeep: 2, pathPoints: 0 }, chart, twist,
 };

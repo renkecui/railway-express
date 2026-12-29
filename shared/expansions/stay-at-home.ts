@@ -4,6 +4,7 @@ import { defineTwist, type Expansion, type Table } from "../expansion.ts";
 import type { PlayerState } from "../state.ts";
 import { CARD_NAMES, type Card, type Choice, type PlayerId } from "../types.ts";
 import { wantedLanes } from "./grand-ledger-kit.ts";
+import { listing } from "../catalogue.ts";
 
 /** Four tickets for each member of the family, as in the published game. The journeys are our own. */
 const FAMILY: Record<string, string[]> = {
@@ -234,8 +235,7 @@ const twist = defineTwist<House>({
 });
 
 export const stayAtHome: Expansion = {
-  id: "stay-at-home", name: "The Long Rainy Day", inspiredBy: "Stay at Home",
-  blurb: "One big house, from the skylight to the rabbit hutch, with family routes that everyone fills together.",
+  ...listing("stay-at-home"),
   rules: [
     `Everyone has ${TRAINS} trains and is one of the family. You are dealt ${OWN} of your own four family tickets and 2 ordinary ones, and keep at least 2. Tickets not kept leave the game.`,
     "Family routes are drawn on a pink ribbon. Nobody claims one whole. As your turn you may put one train on a space of a family route: it costs one card of its colour, or a locomotive, and scores 1 point. You may do so again on later turns. With two players you may put one or two trains there in a turn, for a card and a point each.",
@@ -243,5 +243,5 @@ export const stayAtHome: Expansion = {
     "With two players only one route of a double can be claimed. With three or four both can, by different players.",
     "There is no bonus for the longest path.",
   ],
-  players: { min: 2, max: 4 }, tuning: { lanterns: TRAINS, setupOffer: 4, setupKeep: 2, pathPoints: 0, twinSeats: 3 }, chart, twist,
+  tuning: { lanterns: TRAINS, setupOffer: 4, setupKeep: 2, pathPoints: 0, twinSeats: 3 }, chart, twist,
 };

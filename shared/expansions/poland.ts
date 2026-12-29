@@ -3,6 +3,7 @@ import { chartFrom } from "../charting.ts";
 import { defineTwist, type Expansion, type Table } from "../expansion.ts";
 import type { PlayerState } from "../state.ts";
 import type { PlayerId } from "../types.ts";
+import { listing } from "../catalogue.ts";
 
 const chart = chartFrom({
   places: {
@@ -177,8 +178,7 @@ const twist = defineTwist<Borders>({
 });
 
 export const poland: Expansion = {
-  id: "poland", name: "Poland", inspiredBy: "Map Collection 6½: Poland",
-  blurb: "Join the countries around Poland and take their cards before your rivals do.",
+  ...listing("poland"),
   rules: [
     `Everyone has ${LANTERNS} trains. You are dealt 4 tickets and keep at least 2. Later you draw 3 and keep at least 1.`,
     "Countries: seven countries surround Poland, each of them one place on the map. Each has a stack of cards, best on top. The number beside it is the value of the next card.",
@@ -188,5 +188,5 @@ export const poland: Expansion = {
     `Double routes: with 2 or 3 players only one route of a double inside Poland can be claimed. Doubles that reach another country are always open to two different players.`,
     "There is no bonus for the longest path.",
   ],
-  players: { min: 2, max: 4 }, tuning: { lanterns: LANTERNS, setupOffer: 4, setupKeep: 2, pathPoints: 0, twinSeats: 2 }, chart, twist,
+  tuning: { lanterns: LANTERNS, setupOffer: 4, setupKeep: 2, pathPoints: 0, twinSeats: 2 }, chart, twist,
 };

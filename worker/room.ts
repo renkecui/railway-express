@@ -1,7 +1,9 @@
 import { DurableObject } from "cloudflare:workers";
 import { applyAction, createGame, RULES_VERSION, viewFor, waitingOn, type GameState } from "../shared/game.ts";
 import { MAX_SEATS, type ClientMessage, type PlayerId, type RoomView, type ServerMessage, type Voyage } from "../shared/types.ts";
-import { checkVoyage, HOME, seatsFor } from "../shared/expansions/index.ts";
+import { seatsFor } from "../shared/catalogue.ts";
+import { checkVoyage } from "../shared/expansions/index.ts";
+import { savedVoyage } from "../shared/withheld.ts";
 import { autoplay } from "./autoplay.ts";
 import type { Env } from "./index.ts";
 import { botName, cleanName, distinctName } from "./names.ts";
@@ -386,7 +388,7 @@ export class Room extends DurableObject<Env> {
   }
 }
 
-const voyageOf = (room: StoredRoom): Voyage => room.voyage ?? { chart: HOME, addons: [] };
+const voyageOf = (room: StoredRoom): Voyage => savedVoyage(room.voyage, room.game !== null);
 
 /** The bot or autopiloted player who should act next, if any. */
 function nextAutomatic(room: StoredRoom): PlayerId | undefined {

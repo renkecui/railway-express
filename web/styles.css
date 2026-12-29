@@ -242,6 +242,8 @@ details { border-bottom: 1px solid #1f4650; } summary { padding: 9px 0; cursor: 
   .market .tag { height: 86px; } .market-actions .btn { min-height: 48px; }
   .log { flex: none; } .log ol { max-height: 220px; }
   .shore-page { grid-template: 34dvh 1fr / minmax(0, 1fr); }
+  /* Clipped because WebKit on Linux lets the text of a long map name run out of its drop-down, whatever that one's own overflow. */
+  .shore-panel { overflow-x: clip; }
   .shore-chart { grid-area: 1 / 1; } .shore-panel { grid-area: 2 / 1; justify-content: start; padding: 24px 18px; border: 0; border-top: 1px solid var(--edge); }
   .shore-chart .chart { inset: 0; overflow: hidden; } .shore-chart svg { width: 760px; height: 494px; margin: -60px 0 0 -190px; overflow: visible; } .title { font-size: 44px; }
 }

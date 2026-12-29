@@ -82,7 +82,7 @@ const games: Record<string, GameView | null> = {
 };
 const statuses: Record<string, Status> = { busy: "waiting", lost: "reconnecting", failed: "failed", connecting: "connecting" };
 
-/** A real game played by bots for a while: ?mock=voyage&chart=india&addons=storm-dice&moves=60&players=4&until=must */
+/** A real game played by bots for a while: ?mock=voyage&chart=india&addons=storm-dice&moves=60&players=4&until=must (or absent) */
 function voyageGame(): GameView {
   const query = new URLSearchParams(window.location.search);
   const voyage = { chart: query.get("chart") ?? "", addons: query.get("addons")?.split(",").filter(Boolean) ?? [] };
@@ -91,7 +91,8 @@ function voyageGame(): GameView {
   for (let n = 0; n < 2000 && waitingOn(s).length > 0; n++) {
     const player = waitingOn(s)[0]!;
     const view = viewFor(s, "p0");
-    if (until !== "over" && n >= wanted && player === "p0" && (until === "must" ? view.legal.must : view.legal.blind)) break;
+    if (until === "absent" && n >= wanted && player === "p2") break;
+    if (until !== "over" && until !== "absent" && n >= wanted && player === "p0" && (until === "must" ? view.legal.must : view.legal.blind)) break;
     const next = applyAction(s, player, chooseAction(viewFor(s, player)));
     if (!next.ok) throw new Error(next.error);
     s = next.state;

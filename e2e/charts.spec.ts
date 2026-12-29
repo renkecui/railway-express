@@ -43,3 +43,30 @@ test("the lobby fits with every map picked", async ({ page }) => {
     expect.soft(await tooWide(page), id).toEqual([]);
   }
 });
+
+/** Contrast between an element's own text and background, as WCAG counts it. */
+const contrast = (el: Element) => {
+  const { color, backgroundColor } = getComputedStyle(el);
+  const light = (css: string) => {
+    const [r, g, b, alpha = 1] = css.match(/[\d.]+/g)!.map(Number) as [number, number, number, number?];
+    if (alpha < 1) throw new Error(`${css} is see-through`);
+    const [x, y, z] = [r, g, b].map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4)) as [number, number, number];
+    return 0.2126 * x + 0.7152 * y + 0.0722 * z;
+  };
+  const [low, high] = [light(color), light(backgroundColor)].sort((a, b) => a - b) as [number, number];
+  return (high + 0.05) / (low + 0.05);
+};
+
+for (const { id, players } of [{ id: "", players: { max: 5 } }, ...MAP_LISTINGS]) {
+  test(`${id || "the home map"} keeps the offline message and the +1 readable`, async ({ page }, info) => {
+    await page.goto(`${MOCKS}/?mock=voyage&chart=${id}&moves=60&players=${players.max}&until=absent`);
+    if (id) await expect(page.locator(`[data-theme="${id}"]`)).toBeAttached();
+    const message = page.locator(".absent");
+    await expect(message).toContainText("is offline and it is their turn");
+    expect.soft(await message.evaluate(contrast), "offline message").toBeGreaterThanOrEqual(4.5);
+    // The badge shows only for a moment after a draw, so one is put on every card here.
+    await page.locator(".hand .tag").evaluateAll((all) => all.forEach((tag) => tag.insertAdjacentHTML("beforeend", '<span class="tag-gain">+1</span>')));
+    expect.soft(await page.locator(".tag-gain").first().evaluate(contrast), "+1").toBeGreaterThanOrEqual(4.5);
+    await page.screenshot({ path: info.outputPath("texts.png") });
+  });
+}

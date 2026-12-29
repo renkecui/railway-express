@@ -180,8 +180,50 @@ export type ServerMessage =
   | { t: "error"; message: string; fatal: boolean };
 
 // ---- HTTP ----
-// POST /api/rooms            -> 201 { code }   (429 when rate limited)
-// GET  /api/rooms/:code/ws   -> WebSocket upgrade
+// POST /api/rooms            -> 201 { code }   (401 signed out, 403 no username yet, 429 rate limited)
+// GET  /api/rooms/:code/ws   -> WebSocket upgrade; open to guests
+// GET  /api/me               -> Account
+// POST /api/me { username?, picture? } -> 200 Account, or 400/409 { error }
+// GET  /api/auth/:provider?then=/path[&link=1] -> the provider's sign-in page, which returns to
+//      /api/auth/:provider/callback and from there to then, with ?account=<AccountNotice> if something went wrong
+// POST /api/auth/unlink { provider } -> 200 Account
+// POST /api/auth/sign-out    -> 204
+// POST /api/auth/stand-in    -> 200 Account; local development and tests only, 404 everywhere else
 export const CODE_PATTERN = /^[A-HJ-NP-Z2-9]{6}$/;
 export const MAX_SEATS = 5;
 export const MAX_NAME = 20;
+
+// ---- Accounts ----
+
+/** Where a profile can sign in. Of each, only the id it gives the player is kept. */
+export const PROVIDERS = ["google", "github"] as const;
+export type Provider = (typeof PROVIDERS)[number];
+export const PROVIDER_NAMES: Record<Provider, string> = { google: "Google", github: "GitHub" };
+
+/** The built-in profile pictures; web/pictures.tsx draws them. There are no uploads. */
+export const PICTURES = ["engine", "signal", "ticket", "bridge", "peaks", "lighthouse", "compass", "clock", "tunnel", "pine", "wheel", "star"] as const;
+export type Picture = (typeof PICTURES)[number];
+
+export const MIN_USERNAME = 2;
+export const MAX_USERNAME = 20;
+
+export interface Profile {
+  /** Unique, ignoring case. Null until the player has chosen one; creating a table needs it. */
+  username: string | null;
+  picture: Picture;
+  /** The providers this profile signs in with: one or both. */
+  logins: Provider[];
+}
+
+/** GET /api/me: who this browser is signed in as. */
+export interface Account {
+  /** Null for a guest. */
+  profile: Profile | null;
+  /** The providers the server is set up for. Empty until the owner has registered them. */
+  providers: Provider[];
+  /** The stand-in sign-in of local development and tests is on. Never on the public site. */
+  standIn: boolean;
+}
+
+/** Why a sign-in came back without signing in: added to the page it returns to as ?account=. */
+export type AccountNotice = "cancelled" | "failed" | "taken" | "already" | "busy";

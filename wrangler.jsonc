@@ -13,12 +13,18 @@
   "durable_objects": {
     "bindings": [
       { "name": "ROOMS", "class_name": "Room" },
-      { "name": "TABLE_LIMIT", "class_name": "TableLimit" }
+      { "name": "TABLE_LIMIT", "class_name": "TableLimit" },
+      // Profiles, sign-ins and sessions, in one object named "accounts". See worker/accounts.ts.
+      { "name": "ACCOUNTS", "class_name": "Accounts" }
     ]
   },
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["Room"] },
-    { "tag": "v2", "new_sqlite_classes": ["TableLimit"] }
+    { "tag": "v2", "new_sqlite_classes": ["TableLimit"] },
+    { "tag": "v3", "new_sqlite_classes": ["Accounts"] }
   ],
+  // Sign-in also needs the secrets GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET,
+  // set with `wrangler secret put`, or in a gitignored .dev.vars for local use. They are not listed under "secrets",
+  // because that would keep .dev.vars from setting DEV_SIGN_IN, the stand-in sign-in of local development.
   "observability": { "enabled": true }
 }

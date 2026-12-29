@@ -14,8 +14,19 @@ export async function takeSeat(page: Page, name: string) {
   await expect(page.getByRole("heading", { name: /^Table / })).toBeVisible();
 }
 
-/** Creates a table and returns its invite link. */
+/**
+ * Signs this person in with the stand-in sign-in of local development and tests, as a new test player with a
+ * username of their own. Creating a table needs an account; joining one does not.
+ */
+export async function signIn(page: Page): Promise<string> {
+  const response = await page.request.post("/api/auth/stand-in");
+  expect(response.status(), "the stand-in sign-in is off: the server needs DEV_SIGN_IN=allow").toBe(200);
+  return ((await response.json()) as { profile: { username: string } }).profile.username;
+}
+
+/** Signs in, creates a table and returns its invite link. */
 export async function host(page: Page, name: string): Promise<string> {
+  await signIn(page);
   await page.goto("/");
   await page.getByRole("button", { name: "Create a table" }).click();
   await takeSeat(page, name);

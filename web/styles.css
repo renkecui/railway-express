@@ -52,8 +52,8 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .form-error:empty { display: none; }
 .panel-foot { display: flex; justify-content: space-between; align-items: center; color: var(--soft); font-size: 14px; border-top: 1px solid var(--edge); padding-top: 10px; }
 .seat { display: flex; align-items: center; gap: 10px; min-height: 48px; border-bottom: 1px solid #1f4650; }
-.seat-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.seat-note { color: var(--soft); font-size: 14px; }
+.seat-name { min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.seat-note { color: var(--soft); font-size: 14px; } .seat > .seat-note { flex: none; }
 .seat .btn { margin-left: auto; }
 .seat.is-free { color: var(--soft); }
 .active-games { max-height: 200px; overflow-y: auto; }
@@ -228,7 +228,7 @@ details { border-bottom: 1px solid #1f4650; } summary { padding: 9px 0; cursor: 
   .commissions ul { max-height: none; } .commission { min-height: 40px; font-size: 14px; }
   .market .tag { height: 86px; } .market-actions .btn { min-height: 48px; }
   .log { flex: none; } .log ol { max-height: 220px; }
-  .shore-page { grid-template: 34dvh 1fr / 1fr; }
+  .shore-page { grid-template: 34dvh 1fr / minmax(0, 1fr); }
   .shore-chart { grid-area: 1 / 1; } .shore-panel { grid-area: 2 / 1; justify-content: start; padding: 24px 18px; border: 0; border-top: 1px solid var(--edge); }
   .shore-chart .chart { overflow: hidden; } .shore-chart svg { width: 760px; height: 494px; margin: -60px 0 0 -190px; overflow: visible; } .title { font-size: 44px; }
 }

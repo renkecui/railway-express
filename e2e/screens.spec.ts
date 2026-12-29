@@ -26,6 +26,9 @@ for (const screen of SCREENS) {
       const small = await page.locator("button:visible").evaluateAll((all) =>
         all.filter((b) => !b.closest("[inert]") && b.getBoundingClientRect().height < 40).map((b) => b.textContent));
       expect(small).toEqual([]);
+      // Phones differ in fonts, and some are much wider than the ones on this machine.
+      await page.addStyleTag({ content: ":root { --sans: Verdana, 'DejaVu Sans', sans-serif !important; }" });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     }
     expect(problems).toEqual([]);
   });

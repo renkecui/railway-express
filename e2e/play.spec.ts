@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { host, isOver, join, keepCommissions, maybePlay, person } from "./table.ts";
 
 test("two friends and a bot play a whole game, then go again", async ({ browser, contextOptions }) => {
+  test.setTimeout(200_000); // Usually about 30 s, but CI machines are slow.
   const problems: string[] = [];
   const ada = await person(browser, contextOptions, problems);
   const bo = await person(browser, contextOptions, problems);
@@ -17,7 +18,7 @@ test("two friends and a bot play a whole game, then go again", async ({ browser,
   await expect(async () => {
     for (const page of [ada, bo]) if (!(await isOver(page))) played[await maybePlay(page)]++;
     expect(await isOver(ada)).toBe(1);
-  }).toPass({ timeout: 70_000, intervals: [100] });
+  }).toPass({ timeout: 170_000, intervals: [100] });
   expect(played.lit).toBeGreaterThan(5);
 
   const scores = (page: typeof ada) => page.getByRole("dialog").locator("tbody tr td:last-child").allTextContents();

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ADDONS, seatsFor } from "../../shared/expansions/index.ts";
+import { ADDONS } from "../../shared/expansions/index.ts";
 import { applyAction, createGame, viewFor, type GameState } from "../../shared/game.ts";
 import { play, seats } from "./harness.ts";
 
@@ -22,10 +22,9 @@ describe("mystery-passengers", () => {
   });
   it("plays with 5", () => { for (const wild of [false, true]) play(on(""), 5, 3, wild); });
 
-  it.each(["", "stay-at-home", "india", "switzerland"])("plays with every other add-on on chart '%s'", { timeout: 60_000 }, (chart) => {
-    const voyage = { chart, addons: ADDONS.map((a) => a.id) };
-    const { min, max } = seatsFor(voyage);
-    for (let n = min; n <= max; n++) for (const wild of [false, true]) play(voyage, n, 5, wild);
+  // The same check is spread over the tests of long-hauls (italy), leviathans (france) and stay-at-home.
+  it.each([2, 3, 4, 5])("plays with every other add-on on the home chart, %i players", (n) => {
+    for (const wild of [false, true]) play({ chart: "", addons: ADDONS.map((a) => a.id) }, n, 5, wild);
   });
 
   it("deals different passengers and shows each only to its owner", () => {

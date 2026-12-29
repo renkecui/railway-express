@@ -91,3 +91,4 @@
 [data-theme="japan"] :is(.route-line, .route-ring) { stroke: #d23c24; opacity: 1; }
 [data-theme="japan"] .route-ring { stroke-width: 5; }
 [data-theme="japan"] .mark rect { fill: #fffaf0; stroke: #d23c24; } [data-theme="japan"] .mark text { fill: #14284a; }
+[data-theme="japan"] .market .tag-name { font-size: 10px; }

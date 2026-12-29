@@ -1,7 +1,7 @@
 /* Wycinanki: bright paper cut-outs, pasted in layers on cream and black. */
 [data-theme="poland"][data-theme] {
   color-scheme: light;
-  --deep: #17447a; --sea-1: #17447a; --sea-2: #1d5190; --sea-3: #2a62a4; --sea-4: #3a74b6; --contour: #5b8fc8;
+  --deep: #f6ead0; --sea-1: #17447a; --sea-2: #1d5190; --sea-3: #2a62a4; --sea-4: #3a74b6; --contour: #5b8fc8;
   --panel: #fbf3df; --raised: #f3e2bd; --edge: #c9ae7c;
   --ink: #1a1411; --text: #1f1714; --soft: #655243;
   --lamp: #c2183a; --lamp-deep: #9c0f2c; --land: #fbf0d6; --land-edge: #1a1411; --sand: #3f8f4a;
@@ -52,6 +52,7 @@
 [data-theme="poland"] .tide-stop { fill: #1a1411; }
 
 /* The chart: sheets of paper */
+[data-theme="poland"] :is(.sea, .shore-chart) { background: #17447a; }
 [data-theme="poland"] .pl-sea { fill: #17447a; }
 [data-theme="poland"] .pl-wave { fill: none; stroke: #5b9ad8; stroke-width: 1.6; opacity: .35; }
 [data-theme="poland"] .pl-under { fill: #120d0b; opacity: .5; }
@@ -99,3 +100,4 @@
 [data-theme="poland"] .lane-hit:focus-visible .lane-ring { stroke: #1a141188; }
 [data-theme="poland"] .mark rect { fill: #1a1411; stroke: #f8b71c; }
 [data-theme="poland"] .mark text { fill: #fff6e2; }
+[data-theme="poland"] .market .tag-name { font-size: 10px; }

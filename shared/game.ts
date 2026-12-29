@@ -62,9 +62,15 @@ function courseOf(voyage: Voyage): Course {
 const course = (s: GameState) => courseOf(s.voyage ?? NO_VOYAGE);
 
 /** Every active twist with the table as it sees it. */
-function twistsOf(s: GameState): { twist: Twist; t: Table }[] {
-  return course(s).twists.map(({ id, twist }) => ({ twist, t: tableFor(s, id) }));
+function twistsOf(s: GameState): Active[] {
+  let active = tables.get(s);
+  if (!active) tables.set(s, active = course(s).twists.map(({ id, twist }) => ({ id, twist, t: tableFor(s, id) })));
+  return active;
 }
+
+interface Active { id: string; twist: Twist; t: Table }
+/** Tables only point at their state, so one set serves for as long as the state lives. */
+const tables = new WeakMap<GameState, Active[]>();
 
 function tableFor(s: GameState, id: string): Table {
   const c = course(s);
@@ -77,8 +83,13 @@ function tableFor(s: GameState, id: string): Table {
     get data() { return s.twists?.[id]; },
     set data(value) { (s.twists ??= {})[id] = value; },
     chart: c.chart, tuning: c.tuning,
-    phase: s.phase, players: s.players, current: s.players[s.turn]!,
-    round: s.round, tide: tideOf(s), pile: s.pile, lit: s.lit,
+    get phase() { return s.phase; },
+    get players() { return s.players; },
+    get current() { return s.players[s.turn]!; },
+    get round() { return s.round; },
+    get tide() { return tideOf(s); },
+    get pile() { return s.pile; },
+    get lit() { return s.lit; },
     get market() { return s.market; },
     player: (who) => {
       const p = s.players.find((q) => q.id === who);
@@ -270,8 +281,7 @@ const awaited = (s: GameState): PlayerId[] =>
 /** Choices with the expansion that offers them; ids are made unique across expansions. */
 function choicesFor(s: GameState, p: PlayerState): (Choice & { run: (on: GameState) => void })[] {
   const waiting = awaited(s).length > 0;
-  return course(s).twists.flatMap(({ id, twist }) => {
-    const t = tableFor(s, id);
+  return twistsOf(s).flatMap(({ id, twist, t }) => {
     // While the game waits, only the expansions that are waiting may offer anything.
     if (waiting && !twist.waiting?.(t).includes(p.id)) return [];
     return (twist.choices?.(t, p) ?? []).map((choice) => ({

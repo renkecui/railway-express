@@ -75,3 +75,4 @@
 [data-theme="old-west"] .tide-low .is-shoal .float { fill: #3d2430; }
 [data-theme="old-west"] .ow-lantern path { fill: currentColor; stroke: #21101a; stroke-width: 1.4; stroke-linejoin: round; }
 [data-theme="old-west"] .ow-lantern .ow-bail { fill: none; stroke: #21101a; stroke-width: 2; }
+[data-theme="old-west"] .market .tag-name { font-size: 10px; }

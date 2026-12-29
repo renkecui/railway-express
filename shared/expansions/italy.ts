@@ -241,7 +241,7 @@ export const italy: Expansion = {
   ],
   players: { min: 2, max: 5 },
   chart,
-  tuning: { lanterns: 33, setupOffer: 5, setupKeep: 3, playOffer: 4, pathPoints: 0 },
+  tuning: { setupOffer: 5, setupKeep: 3, playOffer: 4, pathPoints: 0 },
   twist: defineTwist<Data>({
     setup: (t) => ({ ferries: Object.fromEntries(t.players.map((p) => [p.id, 0])) }),
     payments(t, p, lane, options) {

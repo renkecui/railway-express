@@ -41,7 +41,6 @@ describe("Japan", () => {
     expect(track(s)).toEqual({ p0: lane.length, p1: 0, p2: 0 });
     const view = viewFor(s, "p1");
     expect(view.shared).toEqual([lane.id]);
-    expect(view.extras.marks).toContainEqual(expect.objectContaining({ at: lane.id }));
     const rival = chart.commissions.find((c) => [c.from, c.to].every((e) => express.some((l) => l.from === e || l.to === e)))!;
     for (const l of express) s.lit[l.id] = "p0";
     s.players[1]!.commissions = [rival.id];

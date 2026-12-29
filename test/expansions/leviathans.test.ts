@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CHARTS, chartOf, HOME } from "../../shared/expansions/index.ts";
+import { ADDONS, CHARTS, chartOf, HOME } from "../../shared/expansions/index.ts";
 import { applyAction, createGame, viewFor, type GameState } from "../../shared/game.ts";
 import type { Action } from "../../shared/types.ts";
 import { play, seats } from "./harness.ts";
@@ -23,6 +23,10 @@ describe("leviathans", () => {
     for (const n of [2, 4]) for (const wild of [false, true]) for (const seed of [3, 8]) play(on(chart), n, seed, wild);
   });
   it("plays with 5", () => { for (const wild of [false, true]) play(on(""), 5, 3, wild); });
+
+  it.each([2, 3, 4, 5])("plays with every add-on on chart 'france', %i players", (n) => {
+    for (const wild of [false, true]) play({ chart: "france", addons: ADDONS.map((a) => a.id) }, n, 5, wild);
+  });
 
   it.each([HOME, ...CHARTS.map((c) => c.id)])("starts at two places away from ports on chart '%s'", (id) => {
     const { gulper, marrow } = dataOf(createGame(seats(2), 4, on(id))).at;

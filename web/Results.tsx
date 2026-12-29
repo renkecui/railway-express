@@ -35,6 +35,10 @@ export function Results({ room, game, final, live, onRematch }: {
   );
 }
 
+/** With more kinds of bonus than this, the table adds them up and the details list them. */
+const MANY = 2;
+const bonus = (s: FinalScore, label?: string) => s.bonuses.filter((b) => !label || b.label === label).reduce((sum, b) => sum + b.points, 0);
+
 function ScoreTable({ game, final }: { game: GameView; final: FinalScore[] }) {
   const ranked = final.toSorted((a, b) => Number(b.winner) - Number(a.winner) || b.total - a.total);
   const labels = [...new Set(final.flatMap((s) => s.bonuses.map((b) => b.label)))];
@@ -43,13 +47,13 @@ function ScoreTable({ game, final }: { game: GameView; final: FinalScore[] }) {
       <div className="score-scroll">
         <table className="scores">
           <thead>
-            <tr><th scope="col">Player</th><th scope="col">Lanes</th><th scope="col">Commissions</th><th scope="col">Longest path</th>{labels.map((l) => <th key={l} scope="col">{l}</th>)}<th scope="col">Total</th></tr>
+            <tr><th scope="col">Player</th><th scope="col">Lanes</th><th scope="col">Commissions</th><th scope="col">Longest path</th>{labels.length > MANY ? <th scope="col">Bonuses</th> : labels.map((l) => <th key={l} scope="col">{l}</th>)}<th scope="col">Total</th></tr>
           </thead>
           <tbody>
             {ranked.map((s) => (
               <tr key={s.player} className={s.winner ? "is-winner" : undefined}>
                 <th scope="row"><Emblem seat={game.players.findIndex((p) => p.id === s.player)} size={24} />{playerName(game, s.player)}</th>
-                <td>{s.lanes}</td><td>{s.commissionPoints}</td><td>{s.pathBonus}</td>{labels.map((l) => <td key={l}>{s.bonuses.filter((b) => b.label === l).reduce((sum, b) => sum + b.points, 0)}</td>)}<td>{s.total}</td>
+                <td>{s.lanes}</td><td>{s.commissionPoints}</td><td>{s.pathBonus}</td>{labels.length > MANY ? <td>{bonus(s)}</td> : labels.map((l) => <td key={l}>{bonus(s, l)}</td>)}<td>{s.total}</td>
               </tr>
             ))}
           </tbody>
@@ -61,6 +65,7 @@ function ScoreTable({ game, final }: { game: GameView; final: FinalScore[] }) {
         <details key={s.player}>
           <summary>{playerName(game, s.player)}: {s.commissions.filter((c) => c.done).length} of {s.commissions.length} joined, longest path {s.longestPath}</summary>
           <ul>
+            {labels.length > MANY && s.bonuses.map((b, i) => <li key={i}>{b.label}: {b.points}</li>)}
             {s.commissions.map((c) => <li key={c.id}>{commissionName(c, game.voyage)}: {c.done ? `joined, plus ${c.value}` : `not joined, minus ${c.value}`}</li>)}
           </ul>
         </details>

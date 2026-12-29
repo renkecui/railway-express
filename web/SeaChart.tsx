@@ -112,7 +112,7 @@ export function SeaChart({ state, open, routes, onPick, onLook }: Props) {
         ))}
         {routes.map((r) => <RouteMark key={`${r.from}>${r.to}`} route={r} drawing={drawingOf(chartOf(voyage))} />)}
         {names}
-        {extras?.marks.map((m) => <Mark key={`${m.at} ${m.text} ${m.title}`} mark={m} seat={seatOf(m.owner)} drawing={drawingOf(chartOf(voyage))} />)}
+        {extras?.marks.map((m, i, all) => <Mark nth={all.slice(0, i).filter((o) => o.at === m.at).length} key={`${m.at} ${m.text} ${m.title}`} mark={m} seat={seatOf(m.owner)} drawing={drawingOf(chartOf(voyage))} />)}
         {lanes.map((lane) => {
           const isOpen = openLanes.has(lane.id);
           const ownerName = state.players[seatOf(state.lit[lane.id])]?.name;
@@ -209,16 +209,17 @@ function RouteMark({ route, drawing: { islandAt, lanes } }: { route: Route; draw
 const tagClasses = (lane: DrawnLane) => (lane.tags ?? []).map((t) => ` tag-lane-${t}`).join("");
 
 /** A badge that an expansion puts beside an island or on a lane. */
-function Mark({ mark, seat, drawing: { islandAt, lanes } }: { mark: Extras["marks"][number]; seat: number; drawing: Drawing }) {
+function Mark({ mark, nth, seat, drawing: { islandAt, lanes } }: { mark: Extras["marks"][number]; /** How many others the place already has. */ nth: number; seat: number; drawing: Drawing }) {
   const island = islandAt.get(mark.at);
   const at = island ? { x: island.x - 15, y: island.y - 13 } : lanes.find((l) => l.id === mark.at)?.middle;
   if (!at) return null;
   const half = 5 + mark.text.length * 4;
+  const y = at.y - nth * 17;
   return (
     <g className="mark" style={seat >= 0 ? { color: playerColour(seat) } : undefined}>
       <title>{mark.title}</title>
-      <rect x={at.x - half} y={at.y - 9} width={half * 2} height="18" rx="9" />
-      <text x={at.x} y={at.y + 4} textAnchor="middle">{mark.text}</text>
+      <rect x={at.x - half} y={y - 9} width={half * 2} height="18" rx="9" />
+      <text x={at.x} y={y + 4} textAnchor="middle">{mark.text}</text>
     </g>
   );
 }

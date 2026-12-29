@@ -118,7 +118,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .route-lane { fill: none; stroke: #fff; stroke-width: 30; stroke-linecap: round; opacity: .45; }
 .mark { color: var(--lamp); pointer-events: none; } .mark rect { fill: var(--panel); stroke: currentColor; stroke-width: 2; }
 .mark text { font: 700 12px var(--sans); fill: var(--text); }
-.extras-status { padding: 5px 12px; background: var(--panel); border-bottom: 1px solid var(--edge); font-size: 14px; text-align: center; }
+.extras-status { position: relative; z-index: 1; padding: 5px 12px; background: var(--panel); border-bottom: 1px solid var(--edge); font-size: 14px; text-align: center; }
 
 /* Expansions */
 .choices { display: grid; gap: 6px; } .choices ul { display: grid; gap: 5px; max-height: 270px; overflow-y: auto; } .choices.is-must ul { max-height: none; }

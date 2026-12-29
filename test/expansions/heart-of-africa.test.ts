@@ -71,7 +71,12 @@ describe("heart of africa", () => {
   it("scores 10 for the most commissions and nothing for the longest path", () => {
     const s = table({}, "forest", 0, 0);
     s.players[0]!.commissions = [chart.commissions[0]!.id];
-    for (const l of chart.lanes) s.lit[l.id] = "p0";
+    // Just enough lanes to join every place: finding the longest path through all of them at once would take for ever.
+    const joined = new Set([chart.islands[0]!.id]);
+    for (let lane; (lane = chart.lanes.find((l) => joined.has(l.from) !== joined.has(l.to)));) {
+      s.lit[lane.id] = "p0";
+      joined.add(lane.from).add(lane.to);
+    }
     s.phase = "over";
     const [a, b] = viewFor(s, "p0").final!;
     expect(a).toMatchObject({ pathBonus: 0, bonuses: [{ label: "Most commissions", points: 10 }] });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chartOf } from "../../shared/expansions/index.ts";
+import { ADDONS, chartOf } from "../../shared/expansions/index.ts";
 import { longHauls } from "../../shared/expansions/long-hauls.ts";
 import { createGame, viewFor } from "../../shared/game.ts";
 import { play, seats } from "./harness.ts";
@@ -12,6 +12,10 @@ describe("long-hauls", () => {
   });
   it("plays with 5", () => { for (const wild of [false, true]) play(on(""), 5, 3, wild); });
 
+  it.each([2, 3, 4, 5])("plays with every add-on on chart 'italy', %i players", (n) => {
+    for (const wild of [false, true]) play({ chart: "italy", addons: ADDONS.map((a) => a.id) }, n, 5, wild);
+  });
+
   it("pays 5 more when joined and costs the plain value when not", () => {
     const chart = chartOf(on(""));
     const haul = longHauls.commissions!(chart)[0]!;
@@ -22,9 +26,7 @@ describe("long-hauls", () => {
     expect(viewFor(s, "p0").extras.status).toBe(null);
     s.phase = "over";
     expect(viewFor({ ...s, lit: {} }, "p0").final!.map((f) => f.commissionPoints)).toEqual([-haul.value, -haul.value]);
-    // Joined through a chain of lanes; the search for the longest path cannot take the whole chart.
     s.lit = {};
-    let here = haul.from;
     const path = (at: string, seen: string[]): string[] | null => {
       if (at === haul.to) return [];
       for (const l of chart.lanes) {
@@ -35,8 +37,7 @@ describe("long-hauls", () => {
       }
       return null;
     };
-    for (const id of path(here, [here])!) s.lit[id] = "p0";
-    here = haul.to;
+    for (const id of path(haul.from, [haul.from])!) s.lit[id] = "p0";
     expect(viewFor(s, "p0").final!.map((f) => f.commissionPoints)).toEqual([haul.value + 5, -haul.value]);
   });
 });

@@ -25,7 +25,7 @@ export const grandLedger: Expansion = {
     final(t) {
       const counts = t.players.map((p) => ({ player: p.id, count: completed(t, p.id) }));
       const best = leaders(counts);
-      return counts.map(({ player }) => ({ player, label: "Most commissions", points: best.has(player) ? MOST : 0 }));
+      return counts.map(({ player }) => ({ player, label: "Grand ledger", points: best.has(player) ? MOST : 0 }));
     },
   }),
 };

@@ -3,7 +3,8 @@ import { chartFrom } from "../charting.ts";
 import type { Lane } from "../chart.ts";
 import { defineTwist, type Expansion, type Table } from "../expansion.ts";
 import type { PlayerState } from "../state.ts";
-import type { PlayerId } from "../types.ts";
+import type { Choice, PlayerId } from "../types.ts";
+import { draftChoices, draftChoose, draftStatus, draftWaiting, startDraft, type Drafting } from "./iberia-draft.ts";
 
 const chart = chartFrom({
   places: {
@@ -162,11 +163,20 @@ const chart = chartFrom({
   ],
 });
 
-/** Each province, and the place where the chart shows who leads there. */
-export const PROVINCES: Record<string, string> = {
-  Gyeonggi: "suwon", Gangwon: "sokcho", Chungcheong: "cheonan", Jeolla: "gwangju", Gyeongbuk: "andong", Gyeongnam: "changwon",
-};
-const names = Object.keys(PROVINCES);
+/** Every tag on a lane is the name of its province. */
+export const PROVINCES = [...new Set(chart.lanes.flatMap((l) => l.tags ?? []))];
+const cargoOf = (province: string) => chart.lanes.find((l) => l.tags?.includes(province))!.cargo!;
+export const provinceOf = (lane: Lane) => lane.tags?.find((tag) => PROVINCES.includes(tag));
+/** Where the chart shows who leads in a province: its place with the most lanes of that province. */
+const badgeAt = Object.fromEntries(PROVINCES.map((name) => {
+  const lanes = (id: string) => chart.lanes.filter((l) => provinceOf(l) === name && (l.from === id || l.to === id)).length;
+  return [name, chart.islands.filter((i) => i.tags?.includes(name)).map((i) => i.id).reduce((a, b) => (lanes(b) > lanes(a) ? b : a))];
+}));
+/** Dealt to each player in the draft, and how many of those they keep, as published. */
+const PACKET = 6;
+const KEEP = 4;
+/** Commissions drawn on a turn before an express card adds to them. */
+const EXTRA_COMMISSIONS = 3;
 /** Steps on each province's board. */
 const STEPS = 8;
 /** Everyone's express cards, as published. */
@@ -174,16 +184,16 @@ export const EXPRESS = [1, 2, 3];
 /** Points in each province from the first place down; one place fewer scores than there are players. As published. */
 const PLACES = [10, 6, 4, 2];
 
-interface Data {
+export interface Data {
+  draft: Drafting | null;
   express: Record<PlayerId, number[]>;
   /** Province -> who has a lantern on step 1, 2 and so on. */
   board: Record<string, (PlayerId | null)[]>;
   /** The current player has used an express card to draw this turn. */
   drawing: boolean;
+  /** A player who has lit an open lane and may put a lantern on any board. express: the card they add, or null before they say. */
+  open: { player: PlayerId; length: number; express: number | null } | null;
 }
-
-const cargoOf = (province: string) => chart.lanes.find((l) => l.tags?.includes(province))!.cargo!;
-export const provinceOf = (lane: Lane) => lane.tags?.find((tag) => tag in PROVINCES);
 
 interface Standing { player: PlayerId; total: number; best: number }
 /** Everyone with a lantern on the board, the leader first. */
@@ -217,28 +227,68 @@ function stepWorth(t: Table<Data>, province: string, p: PlayerState, step: numbe
 const list = (words: string[]) => (words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`);
 const variant = /(?:^|\+)step(?:-express-(\d))?$/;
 
+const say = (value: number) => (value > 0 ? ` with express ${value}` : "");
+
+/** Puts a lantern on the board and uses up the express card. */
+function place(t: Table<Data>, p: PlayerState, province: string, length: number, value: number): void {
+  const board = t.data.board[province]!;
+  const step = landing(board, length + value);
+  if (step === 0 || p.lanterns < 1) return;
+  spendExpress(t, p, value);
+  board[step - 1] = p.id;
+  p.lanterns--;
+  t.note(p.id, `put a lantern on step ${step} of ${province}${say(value)}`);
+}
+const spendExpress = (t: Table<Data>, p: PlayerState, value: number) => { t.data.express[p.id] = t.data.express[p.id]!.filter((v) => v !== value); };
+/** An express card is worth saving for a race, less so as the game runs out. */
+const price = (p: PlayerState, value: number) => (p.lanterns > 10 ? 0.7 : 0.1) * value;
+
+/** After an open lane: first whether to put a lantern on a board and with which express card, then on which. */
+function openChoices(t: Table<Data>, p: PlayerState, { length, express }: NonNullable<Data["open"]>): Choice[] {
+  const boards = (value: number) => PROVINCES.flatMap((name) => {
+    const step = landing(t.data.board[name]!, length + value);
+    return step > 0 ? [{ name, step, worth: stepWorth(t, name, p, step) - price(p, value) }] : [];
+  });
+  if (express !== null) {
+    return boards(express).map(({ name, step, worth }) => ({
+      id: `board-${name}`, label: `Step ${step} of ${name}`, group: "Put a lantern on a board", at: badgeAt[name]!, endsTurn: false, worth,
+    }));
+  }
+  const group = "An open lane counts for any province";
+  return [
+    { id: "none", label: "Put no lantern on a board", group, endsTurn: false, worth: 0 },
+    ...[0, ...t.data.express[p.id]!].map((value) => ({
+      id: `aim-${value}`, label: `Aim for step ${Math.min(STEPS, length + value)}${say(value)}`, detail: "Then choose the province.",
+      group, endsTurn: false, worth: Math.max(...boards(value).map((b) => b.worth)),
+    })),
+  ];
+}
+
 export const southKorea: Expansion = {
   id: "south-korea",
   name: "The Inlaid Night",
   inspiredBy: "Map Collection 8: South Korea",
   blurb: "Every province has a cargo of its own. Win its board, and pick the moment for your three express cards.",
   rules: [
-    `Every lane with a cargo belongs to a province, and a province has one cargo: ${names.map((name) => `${name} ${cargoOf(name)}`).join(", ")}. Open lanes belong to no province.`,
-    `Each province has a board of ${STEPS} steps. When you light one of its lanes, you may also put one lantern from your supply on the board, on the step equal to the lane's length. If that step is taken, it goes on the next free one below. The lanterns stay there and light nothing.`,
-    `Everyone starts with express cards ${list(EXPRESS.map(String))}. Each works once, and you may use one in a turn. It can move the lantern you put on a board that many steps higher, or give you that many cards from the deck before you take cards as usual. After drawing with an express card you cannot light a lane that turn.`,
+    `Every lane with a cargo belongs to a province, and a province has one cargo: ${PROVINCES.map((name) => `${name} ${cargoOf(name)}`).join(", ")}. Open lanes count for any.`,
+    `Each province has a board of ${STEPS} steps. When you light one of its lanes, you may also put one lantern from your supply on the board, on the step equal to the lane's length. For an open lane you choose the province. If that step is taken, it goes on the next free one below. The lanterns stay there and light nothing.`,
+    `Everyone starts with express cards ${list(EXPRESS.map(String))}. Each works once, and you may use one in a turn. It can move the lantern you put on a board that many steps higher, give you that many cards from the deck before you take cards as usual, or let you draw that many more commissions. After drawing cards with it you cannot light a lane that turn.`,
+    `Commissions are drafted at the start. Everyone is dealt ${PACKET}, picks one in secret and passes the rest to the left, until all are picked. Then you return two and keep exactly ${KEEP}.`,
     `At the end, add up the numbers of your steps in each province. First place scores ${PLACES[0]}, second ${PLACES[1]}, third ${PLACES[2]} and fourth ${PLACES[3]}, but always one place fewer than there are players: with 2 players only the first scores. If totals are equal, whoever has the highest step is ahead.`,
     "The badge in each province shows the leader's total.",
     "There are no points for the longest path.",
   ],
   players: { min: 2, max: 5 },
   chart,
-  tuning: { lanterns: 33, pathPoints: 0 },
+  tuning: { setupOffer: 0, pathPoints: 0 },
   twist: defineTwist<Data>({
     setup: (t) => ({
+      draft: startDraft(t, t.pile, PACKET, KEEP, true),
       express: Object.fromEntries(t.players.map((p) => [p.id, [...EXPRESS]])),
-      board: Object.fromEntries(names.map((name) => [name, Array<null>(STEPS).fill(null)])),
-      drawing: false,
+      board: Object.fromEntries(PROVINCES.map((name) => [name, Array<null>(STEPS).fill(null)])),
+      drawing: false, open: null,
     }),
+    waiting: ({ data: { draft, open } }) => (draft ? draftWaiting(draft) : open ? [open.player] : []),
     blocked: (t, p) => (t.data.drawing && t.current.id === p.id ? { why: "You used an express card to draw this turn." } : null),
     payments(t, p, lane, options) {
       const province = provinceOf(lane);
@@ -251,7 +301,7 @@ export const southKorea: Expansion = {
           const step = landing(board, lane.length + value);
           return step <= plain ? [] : [{
             with: `step-express-${value}`, label: `and express ${value} for step ${step} of ${province}`,
-            worth: stepWorth(t, province, p, step) - (p.lanterns > 10 ? 0.7 : 0.1) * value,
+            worth: stepWorth(t, province, p, step) - price(p, value),
           }];
         }),
       ];
@@ -261,55 +311,79 @@ export const southKorea: Expansion = {
     },
     lit(t, p, lane, payment) {
       const province = provinceOf(lane);
+      if (!province) {
+        if (p.lanterns > 0 && PROVINCES.some((name) => landing(t.data.board[name]!, lane.length) > 0)) t.data.open = { player: p.id, length: lane.length, express: null };
+        return;
+      }
       const chosen = variant.exec(payment.with ?? "");
-      if (!province || !chosen || p.lanterns < 1) return;
-      const value = Number(chosen[1] ?? 0);
-      const board = t.data.board[province]!;
-      const step = landing(board, lane.length + value);
-      if (step === 0) return;
-      if (value > 0) t.data.express[p.id] = t.data.express[p.id]!.filter((v) => v !== value);
-      board[step - 1] = p.id;
-      p.lanterns--;
-      t.note(p.id, `put a lantern on step ${step} of ${province}${value > 0 ? ` with express ${value}` : ""}`);
+      if (chosen) place(t, p, province, lane.length, Number(chosen[1] ?? 0));
     },
     choices(t, p) {
-      if (t.phase !== "playing" || t.current.id !== p.id || t.data.drawing) return [];
+      const { draft, open, drawing, express } = t.data;
+      if (draft) return draftChoices(t, p, draft);
+      if (open) return open.player === p.id ? openChoices(t, p, open) : [];
+      if (t.phase !== "playing" || t.current.id !== p.id || drawing) return [];
       const held = Object.values(p.hand).reduce((a, b) => a + b, 0);
-      return t.data.express[p.id]!.map((value) => ({
-        id: `draw-${value}`, label: `Use express ${value} to draw ${value} more ${value === 1 ? "card" : "cards"}`,
-        detail: "Then take cards as usual. You cannot light a lane this turn.",
-        group: "Express cards", endsTurn: false, worth: value === 1 && held <= 2 ? 0.5 : -1,
-      }));
+      return [
+        ...express[p.id]!.map((value) => ({
+          id: `draw-${value}`, label: `Use express ${value} to draw ${value} more ${value === 1 ? "card" : "cards"}`,
+          detail: "Then take cards as usual. You cannot light a lane this turn.",
+          group: "Express cards", endsTurn: false, worth: value === 1 && held <= 2 ? 0.5 : -1,
+        })),
+        ...(t.pile.length > t.tuning.playOffer ? express[p.id]! : []).map((value) => ({
+          id: `commissions-${value}`, label: `Use express ${value} to draw ${Math.min(t.pile.length, EXTRA_COMMISSIONS + value)} commissions`,
+          detail: "Keep at least one. This is your turn.", group: "Express cards", endsTurn: false, worth: -1,
+        })),
+      ];
     },
     choose(t, p, id) {
-      const value = Number(id.slice("draw-".length));
-      t.data.express[p.id] = t.data.express[p.id]!.filter((v) => v !== value);
+      const { draft, open } = t.data;
+      if (draft) {
+        if (!draftChoose(t, p, draft, id, t.pile)) return;
+        t.data.draft = null;
+        t.pile.push(...t.shuffle(t.pile.splice(0)));
+        return;
+      }
+      const value = Number(id.slice(id.indexOf("-") + 1));
+      if (open) {
+        if (id.startsWith("aim-")) { open.express = value; return; }
+        t.data.open = null;
+        if (id !== "none") place(t, p, id.slice("board-".length), open.length, open.express!);
+        return;
+      }
+      spendExpress(t, p, value);
+      if (id.startsWith("commissions-")) {
+        p.offer = t.pile.splice(0, EXTRA_COMMISSIONS + value);
+        t.note(p.id, `drew ${p.offer.length} commissions with express ${value}`);
+        return;
+      }
       t.data.drawing = true;
       for (let i = 0; i < value; i++) {
         const card = t.draw();
         if (card) t.gain(p, card);
       }
-      t.note(p.id, `drew ${value} more ${value === 1 ? "card" : "cards"} with express ${value}`);
+      t.note(p.id, `drew ${value} more ${value === 1 ? "card" : "cards"}${say(value)}`);
     },
     turnEnd(t) { t.data.drawing = false; },
     final: ({ data, players }) => players.map((p) => ({
-      player: p.id, label: "Provinces", points: names.reduce((sum, name) => sum + boardPoints(data.board[name]!, p.id, players.length), 0),
+      player: p.id, label: "Provinces", points: PROVINCES.reduce((sum, name) => sum + boardPoints(data.board[name]!, p.id, players.length), 0),
     })),
-    view({ data: { board, express }, players }, you) {
-      const placed = (place: number) => names.filter((name) => standings(board[name]!)[place]?.player === you);
+    view(t, you) {
+      const { data: { board, express, draft }, players } = t;
+      const placed = (place: number) => PROVINCES.filter((name) => standings(board[name]!)[place]?.player === you);
       const parts = [placed(0), placed(1)].flatMap((where, i) => (where.length > 0 ? [`${i === 0 ? "lead" : "are second"} in ${list(where)}`] : []));
       const nameOf = (id: PlayerId) => players.find((p) => p.id === id)!.name;
       return {
-        status: parts.length > 0 ? `You ${parts.join(" and ")}.` : null,
+        status: draft ? draftStatus(t, draft, you) : parts.length > 0 ? `You ${parts.join(" and ")}.` : null,
         tallies: players.flatMap((p) => [
           { player: p.id, label: "Express", value: express[p.id]!.join(" ") || "none" },
-          { player: p.id, label: "Province points", value: names.reduce((sum, name) => sum + boardPoints(board[name]!, p.id, players.length), 0) },
+          { player: p.id, label: "Province points", value: PROVINCES.reduce((sum, name) => sum + boardPoints(board[name]!, p.id, players.length), 0) },
         ]),
-        marks: names.flatMap((name) => {
+        marks: PROVINCES.flatMap((name) => {
           const all = standings(board[name]!);
           if (all.length === 0) return [];
           return [{
-            at: PROVINCES[name]!, text: String(all[0]!.total), owner: all[0]!.player,
+            at: badgeAt[name]!, text: String(all[0]!.total), owner: all[0]!.player,
             title: `${name}: ${all.map((s) => `${nameOf(s.player)} ${s.total}`).join(", ")}`,
           }];
         }),

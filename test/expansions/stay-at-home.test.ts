@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { ADDONS } from "../../shared/expansions/index.ts";
 import { stayAtHome } from "../../shared/expansions/stay-at-home.ts";
 import { applyAction, createGame, viewFor, type GameState } from "../../shared/game.ts";
 import { chartFaults, play, seats } from "./harness.ts";
@@ -21,6 +22,10 @@ describe("stay-at-home", () => {
   it("has a sound chart", () => expect(chartFaults(stayAtHome.chart!)).toEqual([]));
   it.each([2, 3, 4])("can be played by %i", (n) => {
     for (const wild of [false, true]) for (const seed of [3, 8]) play(voyage, n, seed, wild);
+  });
+
+  it.each([2, 3, 4])("plays with every add-on on chart 'stay-at-home', %i players", (n) => {
+    for (const wild of [false, true]) play({ chart: "stay-at-home", addons: ADDONS.map((a) => a.id) }, n, 5, wild);
   });
 
   it("lets a rival join a lit family lane for a card and a lantern, as a turn", () => {

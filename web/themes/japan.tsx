@@ -15,7 +15,7 @@ const TORII = "M-22-18c14 4 30 4 44 0l1 6c-14 3-32 3-46 0ZM-17-5h34v4h-34ZM-14-1
 const CRANE = "M-26-6C-14-8-6-4 0 2 6-6 16-12 30-12 22-4 14 2 8 6l14 6-15-2c-4 3-10 2-12-1l-14-3 11-1C-12 1-18-3-26-6Z";
 const JUNK = "M-24 8h48c-3 7-8 10-14 10h-20c-6 0-11-3-14-10ZM-1-30h2V8h-2ZM-18-26h36c-3 10-3 20 0 30h-36c3-10 3-20 0-30Z";
 /** One curling breaker with its back to the right. */
-const WAVE = "M-150 120C-120 70-96 20-40-14-4-36 40-36 60-8 40-18 22-14 14-2 6 12 16 30 34 36 80 50 130 20 200 30V160H-150Z";
+const WAVE = "M-150 120C-120 70-96 20-40-14-4-36 40-36 60-8 40-18 22-14 14-2 6 12 16 30 34 36 80 50 130 20 340 30V900H-900C-560 620-260 270-150 120Z";
 const WAVE_LINES = "M-126 116C-100 66-74 26-28 0M-98 118C-78 78-54 44-14 20M-66 118C-52 92-32 66 0 48M-30 118C-18 100 0 82 26 70M14 118C26 104 44 92 66 86M66 118C80 106 100 98 122 96";
 const CLAWS = "M60-8c-8 0-10 6-6 10-7-2-12 2-10 8-6-4-12-1-12 5-6-5-12-4-14 1 0-8-4-12-4-18 8-12 26-16 46-6Z";
 const MIST = "M0 0h190a7 7 0 0 1 0 14h-40a5 5 0 0 0 0 10h70a7 7 0 0 1 0 14H40a7 7 0 0 1 0-14h30a5 5 0 0 0 0-10H0A7 7 0 0 1 0 0Z";
@@ -53,8 +53,8 @@ function Ground() {
       <Print at="634 378" size={0.6}><path className="jp-blossom" d={CHERRY} /></Print>
       <Print at="560 214" size={0.95}><path className="jp-junk" d={JUNK} /></Print>
       <Print at="142 262" size={0.7} flip><path className="jp-junk" d={JUNK} /></Print>
-      <Print at="960 540"><path className="jp-wave" d={WAVE} /><path className="jp-wave-lines" d={WAVE_LINES} /><path className="jp-foam" d={CLAWS} /></Print>
       <Print at="760 624" size={0.5}><path className="jp-wave" d={WAVE} /><path className="jp-wave-lines" d={WAVE_LINES} /><path className="jp-foam" d={CLAWS} /></Print>
+      <Print at="960 540"><path className="jp-wave" d={WAVE} /><path className="jp-wave-lines" d={WAVE_LINES} /><path className="jp-foam" d={CLAWS} /></Print>
       <circle className="jp-foam" cx="1000" cy="506" r="3" /><circle className="jp-foam" cx="1012" cy="520" r="2" /><circle className="jp-foam" cx="986" cy="496" r="2" />
       <g className="jp-seal"><rect x="28" y="28" width="34" height="34" rx="3" /><path d="M36 38h18M45 34v22M37 48h16M36 56h18" /></g>
     </>

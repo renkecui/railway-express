@@ -128,7 +128,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .choice { width: 100%; text-align: left; line-height: 1.25; } .choice small { display: block; color: var(--soft); font-weight: 400; }
 .player-tallies { display: flex; flex-wrap: wrap; gap: 0 10px; color: var(--soft); font-size: 12.5px; } .player-tallies b { color: var(--text); }
 .voyage { display: grid; gap: 6px; }
-select { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--edge); border-radius: 5px; background: var(--deep); color: inherit; font: inherit; font-size: 16px; }
+select { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--edge); border-radius: 5px; background: var(--deep); color: inherit; font: inherit; font-size: 16px; overflow: hidden; text-overflow: ellipsis; }
 .addon { display: flex; gap: 10px; padding: 7px 0; cursor: pointer; }
 /* The host's lobby is the tallest panel; let it fit a small laptop. */
 @media (min-width: 960px) and (max-height: 860px) {

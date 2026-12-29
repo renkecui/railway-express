@@ -5,12 +5,16 @@
 import type { Cargo } from "./chart.ts";
 
 export type Card = Cargo | "moon";
-export type Tide = "high" | "falling" | "low" | "rising";
+/** What players call each card. */
+export const CARD_NAMES: Record<Card, string> = {
+  plum: "pink", pearl: "white", azure: "blue", amber: "yellow", copper: "orange", jet: "black", coral: "red", kelp: "green", moon: "locomotive",
+};
 export type PlayerId = string;
 export type Hand = Record<Card, number>;
 
 export type Action =
-  | { type: "sweep"; card: Card }
+  /** Draw one card, face up or from the deck. A turn is two draws; a face-up moon is a whole turn, and never the second draw. */
+  | { type: "take"; card: Card }
   | { type: "blind" }
   /** cargo: which cargo to pay with; "moon" pays entirely in moonlight. The rules work out the exact cards. */
   | { type: "light"; lane: string; cargo: Card }
@@ -23,7 +27,7 @@ export interface PaymentOption { cargo: Card; cargoCount: number; moonCount: num
 
 /** What a given player may do now. Empty/false when it is not their turn. */
 export interface Legal {
-  sweep: Card[];
+  take: Card[];
   blind: boolean;
   /** lane id -> ways to pay. A lane that cannot be lit is absent. */
   light: Record<string, PaymentOption[]>;
@@ -43,14 +47,13 @@ export interface PlayerView {
 }
 
 export type LogEntry =
-  | { kind: "swept"; player: PlayerId; card: Card; count: number; extra: number }
-  | { kind: "blind"; player: PlayerId; count: number }
+  | { kind: "took"; player: PlayerId; card: Card }
+  | { kind: "blind"; player: PlayerId }
+  /** Three face-up moons: the market was replaced. */
+  | { kind: "swept" }
   | { kind: "lit"; player: PlayerId; lane: string; points: number }
-  /** No longer written. Rooms saved before beacons were removed can still hold it. */
-  | { kind: "beacon"; player: PlayerId; island: string }
   | { kind: "kept"; player: PlayerId; count: number }
   | { kind: "passed"; player: PlayerId }
-  | { kind: "tide"; tide: Tide }
   | { kind: "lastTurns"; player: PlayerId };
 
 export interface FinalScore {
@@ -67,7 +70,9 @@ export interface GameView {
   you: PlayerId;
   players: PlayerView[];
   current: PlayerId | null;
-  tide: Tide; round: number;
+  round: number;
+  /** The current player has drawn one card and must draw another. */
+  drawn: boolean;
   market: Card[]; deck: number; commissionPile: number;
   hand: Hand;
   commissions: CommissionView[];

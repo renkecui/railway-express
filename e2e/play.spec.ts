@@ -1,8 +1,11 @@
 import { expect, test } from "@playwright/test";
 import { host, isOver, join, keepCommissions, maybePlay, person } from "./table.ts";
 
+// A picture of every frame is a large part of the work on a slow machine.
+test.use({ trace: { mode: "retain-on-failure", screenshots: false } });
+
 test("two friends and a bot play a whole game, then go again", async ({ browser, contextOptions }) => {
-  test.setTimeout(200_000); // Usually about 30 s, but CI machines are slow.
+  test.setTimeout(270_000); // Usually about 20 s, but CI machines are slow.
   const problems: string[] = [];
   const ada = await person(browser, contextOptions, problems);
   const bo = await person(browser, contextOptions, problems);
@@ -18,7 +21,7 @@ test("two friends and a bot play a whole game, then go again", async ({ browser,
   await expect(async () => {
     for (const page of [ada, bo]) if (!(await isOver(page))) played[await maybePlay(page)]++;
     expect(await isOver(ada)).toBe(1);
-  }).toPass({ timeout: 170_000, intervals: [100] });
+  }).toPass({ timeout: 240_000, intervals: [20] });
   expect(played.lit).toBeGreaterThan(5);
 
   const scores = (page: typeof ada) => page.getByRole("dialog").locator("tbody tr td:last-child").allTextContents();
@@ -80,17 +83,34 @@ test("a cut connection recovers by itself and keeps the hand", async ({ page }) 
   const before = await hand.locator(".tag-count").allTextContents();
   cut();
   await expect(page.getByText("Connection lost. Trying to get you back in.")).toBeVisible();
-  await expect(page.getByRole("button", { name: /^Draw blind/ })).toBeDisabled();
-  await expect(page.getByRole("button", { name: /^Draw blind/ })).toBeEnabled();
+  await expect(page.getByRole("button", { name: /^Draw from the deck/ })).toBeDisabled();
+  await expect(page.getByRole("button", { name: /^Draw from the deck/ })).toBeEnabled();
   expect(await hand.locator(".tag-count").allTextContents()).toEqual(before);
 
-  await page.getByRole("button", { name: /^Draw blind/ }).click();
+  await page.getByRole("button", { name: /^Draw from the deck/ }).click();
   await expect(hand.locator(".tag-gain").first()).toBeVisible();
   await expect(hand.getByText(/^You got /)).toHaveCount(1);
   const tag = hand.locator(".tag", { has: page.locator(".tag-gain") }).first();
   const [badge, number] = [(await tag.locator(".tag-gain").boundingBox())!, (await tag.locator(".tag-count").boundingBox())!];
   expect(badge.y + badge.height).toBeLessThanOrEqual(number.y + 1);
   await tag.screenshot({ path: test.info().outputPath("gain.png") });
+});
+
+test("the keyboard keeps its place between the two draws", async ({ page, isMobile }) => {
+  test.skip(isMobile, "keyboard");
+  await host(page, "Ada");
+  await page.getByRole("button", { name: "Add a bot" }).click();
+  await page.getByRole("button", { name: "Start the game" }).click();
+  await keepCommissions(page);
+  await expect(page).toHaveTitle(/^Your turn/);
+  const deck = page.getByRole("button", { name: /^Draw from the deck/ });
+  await deck.focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveTitle(/draw a second card/);
+  await expect(deck).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).not.toHaveTitle(/draw a second card/);
+  await expect(deck).toBeFocused();
 });
 
 test("wrong codes and links are explained", async ({ page }) => {

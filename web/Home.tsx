@@ -44,7 +44,7 @@ export function Home() {
   return (
     <Backdrop>
       <h1 className="title">Lantern Tide</h1>
-      <p className="lede">The continent has gone dark. String lanterns along its lanes before your rivals do.</p>
+      <p className="lede">Claim railway routes across North America and connect your cities before your rivals do.</p>
       {games.length > 0 && (
         <section>
           <h2>{games.length === 1 ? "Your active game" : "Your active games"}</h2>

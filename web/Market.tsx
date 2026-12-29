@@ -1,44 +1,40 @@
-import { useState } from "react";
 import type { Action, Card, GameView } from "../shared/types.ts";
 import { cardName, CardShape } from "./symbols.tsx";
 
 export function Market({ game, live, act }: { game: GameView; live: boolean; act: (action: Action) => void }) {
-  const [aimed, setAimed] = useState<number | null>(null);
-  const { market, legal } = game;
-  const aimedCard = aimed === null ? undefined : market[aimed];
-  const goesTogether = (card: Card, i: number) => i === aimed || (card === aimedCard && card !== "moon");
-  const taking = (card: Card) => (card === "moon" ? 1 : market.filter((c) => c === card).length);
-  const sweepText = (card: Card) =>
-    card === "moon" ? "Take this moonlight, nothing else"
-      : taking(card) === 1 ? `Sweep 1 ${cardName(card)} and draw 1 from the deck`
-        : `Sweep all ${taking(card)} ${cardName(card)}`;
+  const { market, legal, drawn } = game;
+  const takeText = (card: Card) => (card === "moon" ? "Take this locomotive as your only card" : `Take this ${cardName(card)} card`);
+  const hint = drawn
+    ? "Draw your second card. A face-up locomotive cannot be the second."
+    : legal.take.length > 0 ? "Draw two cards. A face-up locomotive counts as both." : "";
+
+  /** Unavailable buttons stay focusable, so that the keyboard keeps its place while a draw is answered. */
+  const button = (allowed: boolean, action: Action) => ({
+    type: "button" as const, "aria-disabled": !live || !allowed, onClick: () => { if (live && allowed) act(action); },
+  });
 
   return (
     <section className="market" aria-labelledby="market-title">
-      <h2 id="market-title">Market</h2>
-      <div className="market-cards" onPointerLeave={() => setAimed(null)}>
+      <h2 id="market-title">Train cards</h2>
+      <div className="market-cards">
         {market.map((card, i) => (
-          <button key={i} type="button" className={`tag tag-${card}${goesTogether(card, i) ? " is-aimed" : ""}`}
-            disabled={!live || !legal.sweep.includes(card)} aria-label={sweepText(card)}
-            onPointerEnter={() => setAimed(i)} onFocus={() => setAimed(i)} onBlur={() => setAimed(null)}
-            onClick={() => { setAimed(null); act({ type: "sweep", card }); }}>
+          <button key={i} className={`tag tag-${card}`} title={takeText(card)} aria-label={takeText(card)}
+            {...button(legal.take.includes(card), { type: "take", card })}>
             <CardShape card={card} size={30} />
             <span className="tag-name">{cardName(card)}</span>
           </button>
         ))}
-        {market.length === 0 && <p className="hint">The market is empty.</p>}
+        {market.length === 0 && <p className="hint">No cards are face up.</p>}
       </div>
-      <p className="market-hint" aria-hidden="true">
-        {aimedCard ? `${sweepText(aimedCard)}.` : legal.sweep.length > 0 ? "Pick a cargo to sweep it from the market." : ""}
-      </p>
+      <p className="market-hint">{hint}</p>
       <div className="market-actions">
-        <button type="button" className="btn" disabled={!live || !legal.blind} onClick={() => act({ type: "blind" })}>
-          Draw blind <small>{game.deck} in the deck</small>
+        <button className="btn" {...button(legal.blind, { type: "blind" })}>
+          Draw from the deck <small>{game.deck} cards</small>
         </button>
-        <button type="button" className="btn" disabled={!live || !legal.commissions} onClick={() => act({ type: "commissions" })}>
-          Commissions <small>{game.commissionPile} in the pile</small>
+        <button className="btn" {...button(legal.commissions, { type: "commissions" })}>
+          Draw tickets <small>{game.commissionPile} left</small>
         </button>
-        {legal.pass && <button type="button" className="btn btn-primary" disabled={!live} onClick={() => act({ type: "pass" })}>Pass</button>}
+        {legal.pass && <button className="btn btn-primary" {...button(true, { type: "pass" })}>Pass</button>}
       </div>
     </section>
   );

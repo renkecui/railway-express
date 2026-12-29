@@ -10,7 +10,6 @@ import { Results } from "./Results.tsx";
 import { navigate } from "./router.ts";
 import { RulesButton } from "./Rules.tsx";
 import { SeaChart, type Route } from "./SeaChart.tsx";
-import { TideGauge } from "./TideGauge.tsx";
 import { count, describeLane, freshLanes, laneById, latestMove, turnText } from "./words.ts";
 
 export function Game({ room, game, live, send }: { room: RoomView; game: GameView; live: boolean; send: (m: ClientMessage) => void }) {
@@ -43,7 +42,6 @@ export function Game({ room, game, live, send }: { room: RoomView; game: GameVie
         <span className="wordmark">Lantern Tide</span>
         <h1 className="turn">{turn}</h1>
         <p className="sr" aria-live="polite">{turn}</p>
-        <TideGauge tide={game.tide} />
         <div className="bar-actions">
           <RulesButton />
           <button type="button" className="btn btn-quiet" aria-label="Quit to the lobby" title="Quit to the lobby. Your seat is kept."
@@ -53,11 +51,11 @@ export function Game({ room, game, live, send }: { room: RoomView; game: GameVie
 
       <section className="sea" aria-label="Map">
         {game.lastTurns !== null && game.phase !== "over" && (
-          <p className="last-turns" role="status">The oil is running out. {count(game.lastTurns, "turn")} left in the game.</p>
+          <p className="last-turns" role="status">Last turns! {count(game.lastTurns, "turn")} left in the game.</p>
         )}
         {absent && (
           <div className="absent" role="status">
-            <p>{absent.name} is offline and {game.phase === "setup" ? "has not chosen commissions" : "it is their turn"}.{room.you !== room.host && " The host can let a bot play."}</p>
+            <p>{absent.name} is offline and {game.phase === "setup" ? "has not chosen tickets" : "it is their turn"}.{room.you !== room.host && " The host can let a bot play."}</p>
             {room.you === room.host && (
               <button type="button" className="btn btn-small" disabled={!live} onClick={() => send({ t: "autopilot", seat: absent.id, on: true })}>Let a bot play</button>
             )}
@@ -66,7 +64,7 @@ export function Game({ room, game, live, send }: { room: RoomView; game: GameVie
         <SeaChart state={game} fresh={freshLanes(game)} open={live ? Object.keys(game.legal.light) : []} routes={routes} onPick={setPicked} onLook={(lane) => setLook({ lane, at: latest })} />
         <p className="lane-note" aria-hidden="true">
           {lookedAt
-            ? <>{describeLane(lookedAt, game.tide)}{owner && ` Lit by ${owner.id === game.you ? "you" : owner.name}.`}</>
+            ? <>{describeLane(lookedAt)}{owner && ` Claimed by ${owner.id === game.you ? "you" : owner.name}.`}</>
             : latestMove(game)}
         </p>
       </section>
@@ -87,7 +85,7 @@ export function Game({ room, game, live, send }: { room: RoomView; game: GameVie
       </div>
 
       {pickedLane && payments && (
-        <LaneDialog key={pickedLane.id} lane={pickedLane} payments={payments} tide={game.tide} live={live}
+        <LaneDialog key={pickedLane.id} lane={pickedLane} payments={payments} live={live}
           lanterns={game.players.find((p) => p.id === game.you)?.lanterns ?? 0}
           onClose={() => setPicked(null)}
           onLight={(cargo) => { setPicked(null); act({ type: "light", lane: pickedLane.id, cargo }); }} />

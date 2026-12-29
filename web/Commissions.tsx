@@ -5,14 +5,14 @@ import { commissionName, count } from "./words.ts";
 
 type Mark = (routes: Route[]) => void;
 
-/** Point or focus to see a commission on the chart; press to keep it marked. */
+/** Point or focus to see a ticket on the map; press to keep it marked. */
 export function Commissions({ commissions, onMark }: { commissions: CommissionView[]; onMark: Mark }) {
   const [pinned, setPinned] = useState<string | null>(null);
   const showPinned = () => onMark(commissions.filter((c) => c.id === pinned));
 
   return (
     <section className="commissions" aria-labelledby="commissions-title">
-      <h2 id="commissions-title">Your commissions</h2>
+      <h2 id="commissions-title">Your tickets</h2>
       {commissions.length === 0 && <p className="hint">None yet.</p>}
       <ul>
         {commissions.map((c) => (
@@ -27,7 +27,7 @@ export function Commissions({ commissions, onMark }: { commissions: CommissionVi
               }}>
               <span className="commission-value">{c.value}</span>
               <span>{commissionName(c)}</span>
-              {c.done && <span className="commission-done">joined</span>}
+              {c.done && <span className="commission-done">connected</span>}
             </button>
           </li>
         ))}
@@ -52,7 +52,7 @@ export function Offer({ offer, live, onKeep, onMark }: {
   return (
     <section className="offer" aria-labelledby="offer-title">
       <h2 id="offer-title">Keep at least {offer.min}</h2>
-      <p className="hint">Join both cities with your own lanes to score a commission. Miss it and you lose its value.</p>
+      <p className="hint">Connect both cities with your own routes to score a ticket. Miss it and you lose its value.</p>
       <ul>
         {offer.commissions.map((c) => (
           <li key={c.id}>
@@ -60,14 +60,14 @@ export function Offer({ offer, live, onKeep, onMark }: {
               <input type="checkbox" checked={kept.includes(c.id)} onChange={() => toggle(c.id)} onFocus={() => onMark([c])} onBlur={showKept} />
               <span className="commission-value">{c.value}</span>
               <span>{commissionName(c)}</span>
-              {c.done && <span className="commission-done">joined</span>}
+              {c.done && <span className="commission-done">connected</span>}
             </label>
           </li>
         ))}
       </ul>
       <button type="button" className="btn btn-primary" disabled={!live || kept.length < offer.min}
         onClick={() => { onMark([]); onKeep(kept); }}>
-        {kept.length < offer.min ? `Choose ${offer.min - kept.length} more` : `Keep ${count(kept.length, "commission")}`}
+        {kept.length < offer.min ? `Choose ${offer.min - kept.length} more` : `Keep ${count(kept.length, "ticket")}`}
       </button>
     </section>
   );

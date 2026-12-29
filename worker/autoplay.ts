@@ -29,7 +29,7 @@ function* candidates(view: GameView): Generator<() => Action> {
   for (const [lane, options] of Object.entries(view.legal.light)) {
     for (const { cargo } of options) yield () => ({ type: "light", lane, cargo });
   }
-  for (const card of view.legal.sweep) yield () => ({ type: "sweep", card });
+  for (const card of view.legal.take) yield () => ({ type: "take", card });
   if (view.legal.blind) yield () => ({ type: "blind" });
   if (view.legal.commissions) yield () => ({ type: "commissions" });
   if (view.legal.pass) yield () => ({ type: "pass" });

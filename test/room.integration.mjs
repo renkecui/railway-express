@@ -110,14 +110,14 @@ const upgradeHeaders = {
 /** A legal move, preferring lanes so that games end quickly. Null if nothing is wanted from this player. */
 function chooseMove(game) {
   if (game.offer) return { type: "keep", commissions: game.offer.commissions.slice(0, game.offer.min).map((c) => c.id) };
-  const { light, sweep, blind, commissions, pass } = game.legal;
+  const { light, take, blind, commissions, pass } = game.legal;
   const lanes = Object.entries(light);
   if (lanes.length) {
     const [lane, options] = lanes[Math.floor(Math.random() * lanes.length)];
     return { type: "light", lane, cargo: options[0].cargo };
   }
   if (blind) return { type: "blind" };
-  if (sweep.length) return { type: "sweep", card: sweep[0] };
+  if (take.length) return { type: "take", card: take[0] };
   if (commissions) return { type: "commissions" };
   if (pass) return { type: "pass" };
   return null;
@@ -130,7 +130,7 @@ function autoPlay(client) {
     if (!game || game.phase === "over") return;
     const move = chooseMove(game);
     // Views also arrive when nothing about the game changed; answer each position once.
-    const position = JSON.stringify([game.log.at(-1)?.n, game.current, game.offer, game.hand, game.tide, game.round]);
+    const position = JSON.stringify([game.log.at(-1)?.n, game.current, game.offer, game.hand, game.drawn, game.round]);
     if (!move || position === last) return;
     last = position;
     client.send({ t: "act", action: move });
@@ -140,10 +140,10 @@ function autoPlay(client) {
 
 const ROOM_KEYS = ["code", "game", "host", "seats", "you"];
 const SEAT_KEYS = ["autopilot", "bot", "connected", "id", "name"];
-const GAME_KEYS = ["commissionPile", "commissions", "current", "deck", "final", "hand", "lastTurns", "legal", "lit",
-  "log", "market", "offer", "phase", "players", "round", "tide", "you"];
+const GAME_KEYS = ["commissionPile", "commissions", "current", "deck", "drawn", "final", "hand", "lastTurns", "legal", "lit",
+  "log", "market", "offer", "phase", "players", "round", "you"];
 const PLAYER_KEYS = ["cards", "choosing", "commissions", "id", "lanterns", "name", "score"];
-const BLIND_KEYS = ["count", "kind", "n", "player"];
+const BLIND_KEYS = ["kind", "n", "player"];
 const keys = (object) => Object.keys(object).sort();
 
 /** Every frame every client received: only contract fields, only their own token, only their own view. */
@@ -351,7 +351,7 @@ await test("mid-game: hosting passes on; then the game is played to the end", as
     assert.ok(client.room.game.final.some((f) => f.winner));
   }
   const botId = bo.room.seats.find((s) => s.bot).id;
-  assert.ok(bo.room.game.players.find((p) => p.id === botId).lanterns < 30, "the bot lit lanes");
+  assert.ok(bo.room.game.players.find((p) => p.id === botId).lanterns < 45, "the bot lit lanes");
 });
 
 await test("rematch keeps the seats and can start again", async () => {

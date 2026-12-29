@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { MOCKS } from "../playwright.config.ts";
 
-const SCREENS = ["home", "lobby", "guest", "offer", "more", "game", "low", "waiting", "absent", "busy", "lost", "last", "pass", "over", "error", "failed", "connecting"];
+const SCREENS = ["home", "lobby", "guest", "offer", "more", "game", "waiting", "absent", "busy", "lost", "last", "pass", "over", "error", "failed", "connecting"];
 
 for (const screen of SCREENS) {
   test(`${screen} is accessible and fits`, async ({ page, isMobile }, info) => {

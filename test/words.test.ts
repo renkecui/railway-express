@@ -32,7 +32,6 @@ describe("wording", () => {
       [{ kind: "beacon", player: "b", island: "wrenhaven" }, "Bo lit the beacon at Winnipeg."],
       [{ kind: "kept", player: "a", count: 2 }, "You kept 2 commissions."],
       [{ kind: "passed", player: "b" }, "Bo passed."],
-      [{ kind: "tide", tide: "low" }, "The tide is now low."],
       [{ kind: "lastTurns", player: "a" }, "You are nearly out of lanterns. Everyone else gets one last turn."],
     ];
     for (const [entry, sentence] of entries) expect(logSentence(base, entry)).toBe(sentence);
@@ -48,13 +47,13 @@ describe("wording", () => {
 
   it("marks only what rivals lit since your last move", () => {
     const lit = (player: string, lane: string): LogEntry => ({ kind: "lit", player, lane, points: 3 });
-    const v = view({ log: log(lit("b", "old"), lit("a", "mine"), { kind: "tide", tide: "low" }, lit("b", "new"), { kind: "beacon", player: "b", island: "wrenhaven" }) });
+    const v = view({ log: log(lit("b", "old"), lit("a", "mine"), lit("b", "new"), { kind: "beacon", player: "b", island: "wrenhaven" }) });
     expect(freshLanes(v)).toEqual(["new"]);
     expect(freshLanes(view({ log: log(lit("b", "one"), lit("a", "mine")) }))).toEqual([]);
   });
 
-  it("keeps the last real move in view, past beacons and tides", () => {
-    expect(latestMove(view({ log: log({ kind: "passed", player: "b" }, { kind: "tide", tide: "high" }) }))).toBe("Bo passed.");
+  it("keeps the last real move in view, past beacons", () => {
+    expect(latestMove(view({ log: log({ kind: "passed", player: "b" }, { kind: "beacon", player: "b", island: "wrenhaven" }) }))).toBe("Bo passed.");
     expect(latestMove(view({ log: [] }))).toBe("");
   });
 });

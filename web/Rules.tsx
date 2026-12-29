@@ -30,7 +30,6 @@ function Rules() {
       </dl>
       <h3>Lanes</h3>
       <p>Each lane has one owner. You can never own both of a twin pair, and with two or three players only one of the two can be lit.</p>
-      <p>Lanes over a sandbar are shoals. They cost one card less at high tide and are closed at low tide. The tide turns after every full round.</p>
       <h3>Scoring</h3>
       <table>
         <thead><tr><th scope="row">Lane length</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr></thead>

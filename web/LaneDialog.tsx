@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { LANE_POINTS, type Lane } from "../shared/chart.ts";
-import type { Card, PaymentOption, Tide } from "../shared/types.ts";
+import type { Card, PaymentOption } from "../shared/types.ts";
 import { Modal } from "./Modal.tsx";
 import { CardShape } from "./symbols.tsx";
-import { count, describePayment, laneName, TIDE_WORDS } from "./words.ts";
+import { count, describePayment, laneName } from "./words.ts";
 
-export function LaneDialog({ lane, payments, tide, lanterns, live, onClose, onLight }: {
-  lane: Lane; payments: PaymentOption[]; tide: Tide; lanterns: number; live: boolean;
+export function LaneDialog({ lane, payments, lanterns, live, onClose, onLight }: {
+  lane: Lane; payments: PaymentOption[]; lanterns: number; live: boolean;
   onClose: () => void; onLight: (cargo: Card) => void;
 }) {
   const [chosen, setChosen] = useState<Card | null>(payments.length === 1 ? payments[0]!.cargo : null);
@@ -16,7 +16,6 @@ export function LaneDialog({ lane, payments, tide, lanterns, live, onClose, onLi
     <Modal title={laneName(lane)} onClose={onClose}>
       <p>
         Places {count(lane.length, "lantern")} of your {lanterns} and scores {count(LANE_POINTS[lane.length] ?? 0, "point")}.
-        {lane.shoal && ` ${TIDE_WORDS[tide].shoals} at this tide.`}
       </p>
       <fieldset className="payments">
         <legend>Pay with</legend>

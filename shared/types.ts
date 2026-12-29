@@ -5,7 +5,6 @@
 import type { Cargo } from "./chart.ts";
 
 export type Card = Cargo | "moon";
-export type Tide = "high" | "falling" | "low" | "rising";
 export type PlayerId = string;
 export type Hand = Record<Card, number>;
 
@@ -50,7 +49,6 @@ export type LogEntry =
   | { kind: "beacon"; player: PlayerId; island: string }
   | { kind: "kept"; player: PlayerId; count: number }
   | { kind: "passed"; player: PlayerId }
-  | { kind: "tide"; tide: Tide }
   | { kind: "lastTurns"; player: PlayerId };
 
 export interface FinalScore {
@@ -67,7 +65,6 @@ export interface GameView {
   you: PlayerId;
   players: PlayerView[];
   current: PlayerId | null;
-  tide: Tide; round: number;
   market: Card[]; deck: number; commissionPile: number;
   hand: Hand;
   commissions: CommissionView[];

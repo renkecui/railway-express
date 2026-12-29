@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import { SeaChart } from "./SeaChart.tsx";
 
 const EVENING = {
-  tide: "falling" as const,
   players: [0, 1, 2, 3, 4].map((i) => ({ id: String(i), name: "" })),
   lit: {
     "wrenhaven-cinder": "0", "cinder-midwater": "0", "midwater-gannet": "0", "gannet-osprey": "0", "ashby-osprey": "0",

@@ -6,7 +6,7 @@ Most points when the oil runs out wins.
 ## Setup
 - Each player: 30 lanterns and 4 secret commissions, of which they keep at least 2. Everyone chooses at once.
 - Deck: 14 each of six cargoes plus 12 moonlight (wild) = 96. Five cards lie face up in the market.
-- Tide starts High. Turn order is seat order; the first player is random.
+- Turn order is seat order; the first player is random.
 - The first player starts with 4 cargo cards, the second with 5, the third with 6, and so on, to make up for going later.
 
 ## On your turn, do exactly one thing
@@ -20,10 +20,6 @@ If none of these is possible, you pass. An empty deck reshuffles the discards.
 ## Lanes
 - One owner per lane. Twin lanes run side by side: one player may never own both, and with 2-3 players only one of the pair can be lit.
 - You need at least as many lanterns as the lane's length.
-
-## The tide
-Turns after each full round: High, Falling, Low, Rising, High...
-Only shoal lanes care. At High they cost one card fewer (you still place full lanterns). At Low they cannot be lit.
 
 ## Scoring
 - Lane length 1/2/3/4/5 scores 1/2/4/7/10 at once. (A length of 6 would score 15.)

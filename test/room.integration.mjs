@@ -130,7 +130,7 @@ function autoPlay(client) {
     if (!game || game.phase === "over") return;
     const move = chooseMove(game);
     // Views also arrive when nothing about the game changed; answer each position once.
-    const position = JSON.stringify([game.log.at(-1)?.n, game.current, game.offer, game.hand, game.tide, game.round]);
+    const position = JSON.stringify([game.log.at(-1)?.n, game.current, game.offer, game.hand]);
     if (!move || position === last) return;
     last = position;
     client.send({ t: "act", action: move });
@@ -141,7 +141,7 @@ function autoPlay(client) {
 const ROOM_KEYS = ["code", "game", "host", "seats", "you"];
 const SEAT_KEYS = ["autopilot", "bot", "connected", "id", "name"];
 const GAME_KEYS = ["commissionPile", "commissions", "current", "deck", "final", "hand", "lastTurns", "legal", "lit",
-  "log", "market", "offer", "phase", "players", "round", "tide", "you"];
+  "log", "market", "offer", "phase", "players", "you"];
 const PLAYER_KEYS = ["cards", "choosing", "commissions", "id", "lanterns", "name", "score"];
 const BLIND_KEYS = ["count", "kind", "n", "player"];
 const keys = (object) => Object.keys(object).sort();

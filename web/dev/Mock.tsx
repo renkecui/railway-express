@@ -1,7 +1,7 @@
-/** Every screen without a server: /?mock=lobby, guest, offer, more, game, low, waiting, absent, busy, lost, last, pass, over, error, failed, connecting */
+/** Every screen without a server: /?mock=lobby, guest, offer, more, game, waiting, absent, busy, lost, last, pass, over, error, failed, connecting */
 import { useState } from "react";
 import { COMMISSIONS, LANES, type Cargo } from "../../shared/chart.ts";
-import type { CommissionView, FinalScore, GameView, Legal, PaymentOption, RoomView, Seat, Tide } from "../../shared/types.ts";
+import type { CommissionView, FinalScore, GameView, Legal, PaymentOption, RoomView, Seat } from "../../shared/types.ts";
 import { RoomScreen } from "../Room.tsx";
 import type { Status } from "../useRoom.ts";
 
@@ -20,11 +20,11 @@ const hand = { coral: 2, amber: 4, kelp: 1, azure: 0, pearl: 3, plum: 1, moon: 2
 const nothing: Legal = { sweep: [], blind: false, light: {}, commissions: false, pass: false };
 const commission = (id: string, done = false): CommissionView => ({ ...COMMISSIONS.find((c) => c.id === id)!, done });
 
-function legalFor(tide: Tide): Legal {
+function legalFor(): Legal {
   const light: Record<string, PaymentOption[]> = {};
   for (const lane of LANES) {
-    if (lit[lane.id] || (lane.shoal && tide === "low")) continue;
-    const cost = lane.length - (lane.shoal && tide === "high" ? 1 : 0);
+    if (lit[lane.id]) continue;
+    const cost = lane.length;
     const options = (lane.cargo ? [lane.cargo] : (["coral", "amber", "kelp", "azure", "pearl", "plum"] as Cargo[]))
       .filter((c) => hand[c] > 0 && hand[c] + hand.moon >= cost)
       .map((cargo) => ({ cargo, cargoCount: Math.min(cost, hand[cargo]), moonCount: Math.max(0, cost - hand[cargo]) }));
@@ -34,17 +34,17 @@ function legalFor(tide: Tide): Legal {
 }
 
 const playing: GameView = {
-  phase: "playing", you: "p0", current: "p0", tide: "high", round: 9,
+  phase: "playing", you: "p0", current: "p0",
   players: names.map((name, i) => ({ id: ids[i]!, name, cards: 13 - i * 2, lanterns: 21 - i, commissions: 3 + (i % 2), score: [10, 20, 7, 10, 6][i]!, choosing: false })),
   market: ["coral", "pearl", "coral", "moon", "coral"], deck: 41, commissionPile: 19, hand,
   commissions: [commission("cinder>gannet", true), commission("wrenhaven>last"), commission("pellin>osprey"), commission("merrow>midwater")],
   offer: null, lit,
-  lastTurns: null, legal: legalFor("high"), final: null,
+  lastTurns: null, legal: legalFor(), final: null,
   log: [
     { n: 1, kind: "kept", player: "p0", count: 3 }, { n: 2, kind: "blind", player: "p1", count: 2 },
     { n: 3, kind: "swept", player: "p2", card: "kelp", count: 1, extra: 1 }, { n: 4, kind: "lit", player: "p0", lane: "wrenhaven-cinder", points: 2 },
-    { n: 5, kind: "lit", player: "p4", lane: "skerrin-last", points: 2 }, { n: 6, kind: "tide", tide: "rising" }, { n: 7, kind: "passed", player: "p3" },
-    { n: 8, kind: "swept", player: "p4", card: "amber", count: 3, extra: 0 }, { n: 9, kind: "tide", tide: "high" },
+    { n: 5, kind: "lit", player: "p4", lane: "skerrin-last", points: 2 }, { n: 6, kind: "passed", player: "p3" },
+    { n: 7, kind: "swept", player: "p4", card: "amber", count: 3, extra: 0 },
   ],
 };
 
@@ -68,11 +68,10 @@ const setup: GameView = {
 };
 const games: Record<string, GameView | null> = {
   lobby: null, guest: null, game: playing, busy: playing, lost: playing, error: playing, offer: setup,
-  low: { ...playing, tide: "low", legal: legalFor("low") },
   more: { ...playing, legal: nothing, offer: { commissions: ["brack>thistlay", "ivory>skerrin", "cinder>tamsin"].map((id) => commission(id)), min: 1 } },
-  waiting: { ...playing, tide: "falling", current: "p1", legal: nothing },
+  waiting: { ...playing, current: "p1", legal: nothing },
   absent: { ...playing, current: "p2", legal: nothing },
-  last: { ...playing, tide: "rising", lastTurns: 3, legal: legalFor("rising") },
+  last: { ...playing, lastTurns: 3 },
   pass: { ...playing, market: [], deck: 0, legal: { ...nothing, pass: true } },
   over: { ...playing, phase: "over", current: null, legal: nothing, final },
 };

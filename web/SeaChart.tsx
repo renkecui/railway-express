@@ -7,7 +7,7 @@ import { WORLD_MAP } from "./WorldMap.tsx";
 
 export interface Route { from: string; to: string }
 
-type ChartState = Pick<GameView, "lit" | "tide"> & { players: { id: string; name: string }[] };
+type ChartState = Pick<GameView, "lit"> & { players: { id: string; name: string }[] };
 
 interface Props {
   state: ChartState;
@@ -85,16 +85,13 @@ export function SeaChart({ state, open, fresh, routes, onPick, onLook, still = f
     <div className={shrunk ? "chart is-whole" : "chart"} ref={scroller} onScroll={rememberPlace}
       // With no lane to focus, the scrolling area itself has to be reachable by keyboard.
       role="group" aria-label="Map view" tabIndex={ordered.length > 0 ? undefined : 0}>
-      <svg viewBox={`${VIEW.left} 0 ${VIEW.width} 650`} className={`tide-${state.tide}`} role="group" aria-label={ordered.length > 0 ? "Map of North America. Arrow keys move between lanes you can light" : "Map of North America"}>
+      <svg viewBox={`${VIEW.left} 0 ${VIEW.width} 650`} role="group" aria-label={ordered.length > 0 ? "Map of North America. Arrow keys move between lanes you can light" : "Map of North America"}>
         <defs>
           <radialGradient id="glow">
             <stop offset="0" stopColor="#ffd27a" stopOpacity=".62" />
             <stop offset=".5" stopColor="#ffb347" stopOpacity=".2" />
             <stop offset="1" stopColor="#ffb347" stopOpacity="0" />
           </radialGradient>
-          <pattern id="sand" width="9" height="9" patternUnits="userSpaceOnUse">
-            <path className="grains" d="M1.5 2h0M6 1h0M4 5.5h0M8 7h0M1 8h0" />
-          </pattern>
         </defs>
         {WORLD_MAP}
         {DRAWN_LANES.map((lane) => {
@@ -114,7 +111,7 @@ export function SeaChart({ state, open, fresh, routes, onPick, onLook, still = f
           const ownerName = state.players[seatOf(state.lit[lane.id])]?.name;
           const pick = isOpen ? {
             role: "button", tabIndex: lane.id === tabStop ? 0 : -1,
-            "aria-label": `Light ${describeLane(lane, state.tide)}`,
+            "aria-label": `Light ${describeLane(lane)}`,
             onClick: () => onPick(lane.id),
             onFocus: () => { setFocused(lane.id); onLook(lane.id); },
             onBlur: () => onLook(null),
@@ -130,7 +127,7 @@ export function SeaChart({ state, open, fresh, routes, onPick, onLook, still = f
             },
           } : {
             role: "img",
-            "aria-label": `${describeLane(lane, state.tide)} ${ownerName ? `Lit by ${ownerName}.` : "Dark."}`,
+            "aria-label": `${describeLane(lane)} ${ownerName ? `Lit by ${ownerName}.` : "Dark."}`,
             onClick: () => onLook(lane.id),
           };
           return (
@@ -172,9 +169,7 @@ function centre(box: HTMLElement, x: number, y: number, glide: boolean) {
 
 function DarkLane({ lane, open, muted }: { lane: DrawnLane; open: boolean; muted: boolean }) {
   return (
-    <g className={`lane${open ? " is-open" : ""}${muted ? " is-muted" : ""}${lane.shoal ? " is-shoal" : ""}`} style={{ color: cargoColour(lane.cargo) }}>
-      {lane.shoal && <path className="sandbar" d={lane.hit} />}
-      {lane.shoal && <path className="sandbar-grain" d={lane.hit} />}
+    <g className={`lane${open ? " is-open" : ""}${muted ? " is-muted" : ""}`} style={{ color: cargoColour(lane.cargo) }}>
       <path className="rope" d={lane.rope} />
       {lane.floats.map((p, i) => (
         <g key={i}>

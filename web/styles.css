@@ -3,7 +3,7 @@
   --deep: #0b2730; --sea-1: #0f303a; --sea-2: #143c46; --sea-3: #1a4a53; --sea-4: #235c62; --contour: #2a5f69;
   --panel: #0e2c36; --raised: #17404b; --edge: #2f5c67;
   --ink: #0b2027; --text: #edeadb; --soft: #a9c3c4;
-  --lamp: #ffc15e; --lamp-deep: #f0a53a; --land: #cfd2b8; --land-edge: #f1efd9; --sand: #d9bf8b;
+  --lamp: #ffc15e; --lamp-deep: #f0a53a; --land: #cfd2b8; --land-edge: #f1efd9;
   --coral: #ff8b78; --amber: #f3b53a; --kelp: #7ecb7c; --azure: #6cb9f5; --pearl: #efe6d8; --plum: #cf9ae6; --moon: #c8d6f2; --open: #9db4b6;
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
   --sans: "Avenir Next", "Segoe UI", "Noto Sans", "Helvetica Neue", sans-serif;
@@ -81,13 +81,6 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .tray { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; padding: 8px 16px 10px; background: var(--panel); border-top: 1px solid var(--edge); }
 .side { grid-area: 2 / 2 / 4 / 3; display: flex; flex-direction: column; gap: 12px; min-height: 0; padding: 10px 14px; background: var(--panel); border-left: 1px solid var(--edge); overflow-y: auto; }
 
-/* Tide */
-.tide { display: flex; align-items: center; gap: 10px; font-size: 14px; line-height: 1.25; }
-.tide-shoals { display: block; color: var(--soft); font-size: 13px; }
-.tide-water { fill: #1d5560; } .tide-line { fill: none; stroke: #7fb9bd; stroke-width: 1.5; }
-.tide-stop { fill: #7fb9bd; } .tide-next { fill: var(--panel); stroke: var(--lamp); stroke-width: 2; }
-.tide-now { fill: var(--lamp); stroke: var(--ink); stroke-width: 1.5; }
-
 /* Chart */
 .chart { flex: 1; min-height: 0; }
 .chart svg { display: block; width: 100%; height: 100%; overflow: visible; }
@@ -111,12 +104,6 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .lane.is-muted { opacity: .7; }
 .lane.is-open .float { fill: #3b3a26; stroke-width: 2.8; }
 .lane.is-open .rope { stroke: var(--lamp); stroke-width: 3; opacity: .9; }
-.sandbar { fill: none; stroke: var(--sand); stroke-width: 29; stroke-linecap: round; opacity: .2; }
-.sandbar-grain { fill: none; stroke: url(#sand); stroke-width: 31; stroke-linecap: round; opacity: .85; }
-.grains { stroke: #f3dcaa; stroke-width: 1.5; stroke-linecap: round; }
-.tide-high .sandbar { opacity: .13; } .tide-high .sandbar-grain { opacity: .6; }
-.tide-low .sandbar { opacity: .5; } .tide-low .is-shoal .float { fill: #1c2f31; stroke-dasharray: 3.2 3; }
-.tide-low .is-shoal.is-muted { opacity: .8; }
 .fresh { fill: none; stroke: #fff; stroke-width: 34; stroke-linecap: round; opacity: .3; }
 .lit-rope { fill: none; stroke: currentColor; stroke-width: 3.5; }
 .lantern { fill: currentColor; stroke: #0b2027; stroke-width: 1.4; stroke-linejoin: round; }
@@ -181,7 +168,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .player-score { font: 600 20px/1 var(--sans); font-variant-numeric: tabular-nums; }
 .log { flex: 1 1 90px; min-height: 90px; display: flex; flex-direction: column; }
 .log ol { flex: 1; min-height: 0; overflow-y: auto; font-size: 13.5px; margin-top: 2px; }
-.log li { padding: 2px 0; } .log-tide { color: #8fd0d2; } .log-lastTurns { color: var(--lamp); }
+.log li { padding: 2px 0; } .log-lastTurns { color: var(--lamp); }
 
 .notices { position: fixed; z-index: 5; left: 50%; top: 60px; translate: -50%; width: max-content; max-width: calc(100vw - 24px); display: grid; gap: 6px; pointer-events: none; }
 .notice { padding: 9px 16px; border-radius: 5px; background: var(--text); color: var(--ink); font-weight: 600; }
@@ -217,10 +204,9 @@ details { border-bottom: 1px solid #1f4650; } summary { padding: 9px 0; cursor: 
 @media (max-width: 959px) {
   .game { display: flex; flex-direction: column; height: auto; padding-bottom: 24px; }
   .bar { position: sticky; top: 0; z-index: 3; height: 52px; gap: 8px; padding: 0 4px 0 10px; }
-  .wordmark, .tide-shoals { display: none; }
+  .wordmark { display: none; }
   .bar-actions .btn { padding-inline: 6px; }
   .turn { font-size: 15px; padding: 5px 9px; line-height: 1.15; }
-  .tide { font-size: 12px; gap: 6px; } .tide svg { width: 66px; height: 24px; } .tide p { width: 82px; }
   .sea { position: sticky; top: 52px; z-index: 2; flex: none; height: 42dvh; min-height: 250px; border-bottom: 1px solid var(--edge); }
   .chart { overflow: auto; overscroll-behavior: contain; }
   .chart svg { width: 1050px; height: 650px; overflow: hidden; }

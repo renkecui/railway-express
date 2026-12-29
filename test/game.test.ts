@@ -22,7 +22,7 @@ function refused(state: GameState, player: string, action: unknown): string {
 function playing(n = 2, seed = 1): GameState {
   let s = createGame(seats(n), seed);
   for (const { id } of seats(n)) s = act(s, id, { type: "keep", commissions: viewFor(s, id).offer!.commissions.slice(0, 2).map((c) => c.id) });
-  s.first = s.turn = 0;
+  s.turn = 0;
   return s;
 }
 const own = (s: GameState, player: string, ...lanes: string[]) => {
@@ -33,14 +33,14 @@ const own = (s: GameState, player: string, ...lanes: string[]) => {
 };
 
 describe("setup", () => {
-  it("deals cards by turn order, 30 lanterns and an offer of 4 to everyone at high tide", () => {
+  it("deals cards by turn order, 30 lanterns and an offer of 4 to everyone", () => {
     const game = createGame(seats(3), 5);
     const v = viewFor(game, "p1");
-    expect(v).toMatchObject({ phase: "setup", tide: "high", round: 1, current: null, deck: 96 - (4 + 5 + 6) - 5, commissionPile: 38 - 12 });
+    expect(v).toMatchObject({ phase: "setup", current: null, deck: 96 - (4 + 5 + 6) - 5, commissionPile: 38 - 12 });
     expect(v.market).toHaveLength(5);
     expect(v.offer).toMatchObject({ min: 2 });
     expect(v.offer!.commissions).toHaveLength(4);
-    expect(v.players.every((p, i, all) => p.cards === 4 + ((i - game.first + all.length) % all.length) && p.lanterns === 30 && p.choosing)).toBe(true);
+    expect(v.players.every((p, i, all) => p.cards === 4 + ((i - game.turn + all.length) % all.length) && p.lanterns === 30 && p.choosing)).toBe(true);
   });
 
   it("lets players choose in any order and starts once all have", () => {
@@ -61,7 +61,7 @@ describe("setup", () => {
   it("is repeatable from a seed and varies the first player", () => {
     expect(createGame(seats(4), 9)).toEqual(createGame(seats(4), 9));
     expect(createGame(seats(4), 9)).not.toEqual(createGame(seats(4), 9 + 2 ** 32));
-    expect(new Set(Array.from({ length: 60 }, (_, i) => createGame(seats(4), i).first)).size).toBe(4);
+    expect(new Set(Array.from({ length: 60 }, (_, i) => createGame(seats(4), i).turn)).size).toBe(4);
   });
 });
 
@@ -106,7 +106,7 @@ describe("drawing", () => {
 describe("lighting a lane", () => {
   it.each([[1, 1], [2, 2], [3, 4], [4, 7], [5, 10]])("scores length %i as %i", (length, points) => {
     const s = playing();
-    const lane = LANES.find((l) => l.length === length && !l.shoal)!;
+    const lane = LANES.find((l) => l.length === length)!;
     s.players[0]!.hand = hand({ [lane.cargo ?? "coral"]: length });
     const next = act(s, "p0", { type: "light", lane: lane.id, cargo: lane.cargo ?? "coral" });
     expect(viewFor(next, "p1").players[0]).toMatchObject({ score: points, lanterns: 30 - length, cards: 0 });
@@ -141,38 +141,6 @@ describe("lighting a lane", () => {
     s.players[0]!.lanterns = 4;
     expect(viewFor(s, "p0").legal.light["wrenhaven-merrow"]).toBeUndefined();
     expect(refused(s, "p0", { type: "light", lane: "wrenhaven-merrow", cargo: "coral" })).toMatch(/lanterns/);
-  });
-});
-
-describe("the tide", () => {
-  it("turns after each full round", () => {
-    const s = playing(2);
-    s.first = s.turn = 1;
-    const tides = [];
-    let next = s;
-    for (let i = 0; i < 10; i++) {
-      tides.push(viewFor(next, "p0").tide);
-      next = act(next, waitingOn(next)[0]!, { type: "blind" });
-    }
-    expect(tides).toEqual(["high", "high", "falling", "falling", "low", "low", "rising", "rising", "high", "high"]);
-    expect(next.round).toBe(6);
-  });
-
-  it("makes shoals cheaper at high and closes them at low", () => {
-    const s = playing();
-    const lane = "fogmere-kestrel"; // kelp, 3, shoal
-    const pay = (round: number, kelp: number) => {
-      s.round = round;
-      s.players[0]!.hand = hand({ kelp });
-      return viewFor(s, "p0").legal.light[lane];
-    };
-    expect(pay(1, 2)).toEqual([{ cargo: "kelp", cargoCount: 2, moonCount: 0 }]);
-    expect(act(s, "p0", { type: "light", lane, cargo: "kelp" }).players[0]).toMatchObject({ lanterns: 27, lanePoints: 4 });
-    expect(pay(2, 2)).toBeUndefined();
-    expect(pay(2, 3)).toHaveLength(1);
-    expect(pay(3, 9)).toBeUndefined();
-    expect(refused(s, "p0", { type: "light", lane, cargo: "kelp" })).toMatch(/low tide/);
-    expect(pay(4, 3)).toHaveLength(1);
   });
 });
 
@@ -363,7 +331,7 @@ describe("hidden information", () => {
     for (const c of COMMISSIONS) if (!mine.has(c.id)) expect(text).not.toContain(c.id);
     expect(Object.keys(v).sort()).toEqual([
       "commissionPile", "commissions", "current", "deck", "final", "hand", "lastTurns", "legal", "lit", "log",
-      "market", "offer", "phase", "players", "round", "tide", "you",
+      "market", "offer", "phase", "players", "you",
     ]);
     expect(Object.keys(v.players[0]!).sort()).toEqual(["cards", "choosing", "commissions", "id", "lanterns", "name", "score"]);
     expect(v.final).toBeNull();

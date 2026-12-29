@@ -5,7 +5,7 @@
 import { CARGOES, COMMISSIONS, LANE_POINTS, LANES } from "./chart.ts";
 import type { Commission, Lane } from "./chart.ts";
 import type {
-  Action, Card, CommissionView, FinalScore, GameView, Hand, Legal, LogEntry, PaymentOption, PlayerId, Tide,
+  Action, Card, CommissionView, FinalScore, GameView, Hand, Legal, LogEntry, PaymentOption, PlayerId,
 } from "./types.ts";
 
 const LANTERNS = 30;
@@ -20,7 +20,6 @@ const PLAY_KEEP = 1;
 const END_LANTERNS = 2;
 const PATH_POINTS = 10;
 const LOG_LIMIT = 40;
-const TIDES: readonly Tide[] = ["high", "falling", "low", "rising"];
 const CARDS: readonly Card[] = [...CARGOES, "moon"];
 
 const LANE_BY_ID = new Map(LANES.map((l) => [l.id, l]));
@@ -45,9 +44,8 @@ export interface GameState {
   phase: "setup" | "playing" | "over";
   rng: [number, number, number, number];
   players: PlayerState[];
-  /** Seat indexes. */
-  first: number; turn: number;
-  round: number;
+  /** Seat index. */
+  turn: number;
   /** The end of the array is the top. */
   deck: Card[]; discards: Card[]; market: Card[];
   /** The start of the array is the top. */
@@ -148,13 +146,12 @@ function laneBlocked(s: GameState, p: PlayerState, lane: Lane): string | null {
   const twinOwner = twin === undefined ? undefined : s.lit[twin];
   if (twinOwner === p.id) return "You already own the lane beside that one.";
   if (twinOwner !== undefined && s.players.length <= 3) return "With 2 or 3 players only one of those twin lanes can be lit.";
-  if (lane.shoal && tideOf(s) === "low") return "Shoal lanes cannot be lit at low tide.";
   if (p.lanterns < lane.length) return "You do not have enough lanterns for that lane.";
   return null;
 }
 
 function paymentsFor(s: GameState, p: PlayerState, lane: Lane): PaymentOption[] {
-  const cost = Math.max(1, lane.length - (lane.shoal && tideOf(s) === "high" ? 1 : 0));
+  const cost = lane.length;
   const options: PaymentOption[] = [];
   for (const cargo of lane.cargo ? [lane.cargo] : CARGOES) {
     const cargoCount = Math.min(p.hand[cargo], cost);
@@ -184,8 +181,6 @@ function legalFor(s: GameState, p: PlayerState): Legal {
 
 // ---- Turn flow ----
 
-const tideOf = (s: GameState): Tide => TIDES[(s.round - 1) % TIDES.length]!;
-
 function record(s: GameState, entry: LogEntry): void {
   s.log.push({ ...entry, n: s.logCount++ });
   if (s.log.length > LOG_LIMIT) s.log.shift();
@@ -207,10 +202,6 @@ function endTurn(s: GameState): void {
     return;
   }
   s.turn = (s.turn + 1) % s.players.length;
-  if (s.turn === s.first) {
-    s.round++;
-    record(s, { kind: "tide", tide: tideOf(s) });
-  }
 }
 
 // ---- Actions ----
@@ -305,17 +296,17 @@ export function createGame(players: { id: PlayerId; name: string }[], seed: numb
       hand: { coral: 0, amber: 0, kelp: 0, azure: 0, pearl: 0, plum: 0, moon: 0 },
       lanterns: LANTERNS, commissions: [], offer: null, lanePoints: 0,
     })),
-    first: 0, turn: 0, round: 1,
+    turn: 0,
     deck: [], discards: [], market: [], pile: [],
     lit: {}, lastTurns: null, passes: 0, log: [], logCount: 0,
   };
   for (let i = 0; i < 12; i++) random(s); // mix the seed in
-  s.first = s.turn = Math.floor(random(s) * players.length);
+  s.turn = Math.floor(random(s) * players.length);
   s.deck = shuffle(s, CARDS.flatMap((c) => Array<Card>(c === "moon" ? MOON_CARDS : CARDS_PER_CARGO).fill(c)));
   s.pile = shuffle(s, COMMISSIONS.map((c) => c.id));
   for (const [seat, p] of s.players.entries()) {
     // Going later is a handicap, so each place in turn order is worth one more card.
-    const place = (seat - s.first + s.players.length) % s.players.length;
+    const place = (seat - s.turn + s.players.length) % s.players.length;
     drawInto(s, p, STARTING_CARDS + place);
     p.offer = s.pile.splice(0, SETUP_OFFER);
   }
@@ -412,7 +403,6 @@ export function viewFor(state: GameState, player: PlayerId): GameView {
       choosing: p.offer !== null,
     })),
     current: state.phase === "playing" ? state.players[state.turn]!.id : null,
-    tide: tideOf(state), round: state.round,
     market: [...state.market], deck: state.deck.length, commissionPile: state.pile.length,
     hand: { ...me.hand },
     commissions: commissionViews(me.commissions, groups),

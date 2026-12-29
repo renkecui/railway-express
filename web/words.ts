@@ -1,6 +1,6 @@
 /** How the game says things. */
 import { ISLANDS, LANES, type Lane } from "../shared/chart.ts";
-import type { CommissionView, GameView, LogEntry, PaymentOption, PlayerId, Tide } from "../shared/types.ts";
+import type { CommissionView, GameView, LogEntry, PaymentOption, PlayerId } from "../shared/types.ts";
 import { cardName } from "./symbols.tsx";
 
 const islandNames = new Map(ISLANDS.map((i) => [i.id, i.name]));
@@ -16,17 +16,9 @@ export const joinWords = (words: string[]) =>
 export const laneName = (lane: Lane) => `${islandName(lane.from)} to ${islandName(lane.to)}`;
 export const commissionName = (c: Pick<CommissionView, "from" | "to">) => `${islandName(c.from)} to ${islandName(c.to)}`;
 
-export const TIDE_WORDS: Record<Tide, { name: string; shoals: string }> = {
-  high: { name: "High", shoals: "Shoal lanes cost 1 less" },
-  falling: { name: "Falling", shoals: "Shoal lanes cost the usual" },
-  low: { name: "Low", shoals: "Shoal lanes are closed" },
-  rising: { name: "Rising", shoals: "Shoal lanes cost the usual" },
-};
-
-export function describeLane(lane: Lane, tide: Tide) {
+export function describeLane(lane: Lane) {
   const cargo = lane.cargo ? cardName(lane.cargo) : "of any one cargo";
-  const shoal = lane.shoal ? ` ${TIDE_WORDS[tide].shoals}.` : "";
-  return `${laneName(lane)}: ${lane.length} ${cargo}.${shoal}`;
+  return `${laneName(lane)}: ${lane.length} ${cargo}.`;
 }
 
 export const describePayment = ({ cargo, cargoCount, moonCount }: PaymentOption) =>
@@ -49,7 +41,7 @@ export function turnText(game: GameView) {
 
 /** Lanes rivals have lit since you last did anything. */
 export function freshLanes({ log, you }: GameView): string[] {
-  const mine = log.findLastIndex((e) => e.kind !== "tide" && e.player === you);
+  const mine = log.findLastIndex((e) => e.player === you);
   return log.slice(mine + 1).flatMap((e) => (e.kind === "lit" && e.player !== you ? [e.lane] : []));
 }
 
@@ -60,7 +52,6 @@ export function latestMove(game: GameView): string {
 }
 
 export function logSentence(game: GameView, entry: LogEntry) {
-  if (entry.kind === "tide") return `The tide is now ${TIDE_WORDS[entry.tide].name.toLowerCase()}.`;
   const who = playerName(game, entry.player);
   switch (entry.kind) {
     case "swept":

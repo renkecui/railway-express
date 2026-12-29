@@ -303,6 +303,8 @@ const awaited = (s: GameState): PlayerId[] =>
 /** Choices with the expansion that offers them; ids are made unique across expansions. */
 function choicesFor(s: GameState, p: PlayerState): (Choice & { run: (on: GameState) => void })[] {
   const waiting = awaited(s).length > 0;
+  // Actions come from the network: whoever is not waited for has a choice only on their own turn.
+  if (!waiting && (s.phase !== "playing" || s.players[s.turn]!.id !== p.id)) return [];
   return twistsOf(s).flatMap(({ id, twist, t }) => {
     // While the game waits, only the expansions that are waiting may offer anything.
     if (waiting && !twist.waiting?.(t).includes(p.id)) return [];

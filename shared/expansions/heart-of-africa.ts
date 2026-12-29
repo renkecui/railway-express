@@ -186,7 +186,8 @@ export const heartOfAfrica: Expansion = {
       t.note(p.id, `spent ${spent} to double a route`);
       return true;
     },
-    choices({ data, players }, p) {
+    choices({ data, players, phase, current }, p) {
+      if (phase !== "playing" || current.id !== p.id) return [];
       const held = data.held[p.id]!;
       const total = TERRAINS.reduce((sum, terrain) => sum + held[terrain], 0);
       // Two or three cards are enough to double something; beyond that they mostly go unspent.

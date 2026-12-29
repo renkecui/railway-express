@@ -107,3 +107,17 @@ test("wrong codes and links are explained", async ({ page }) => {
   await page.goto("/r/nope");
   await expect(page.getByRole("heading", { name: "That is not a table code" })).toBeVisible();
 });
+
+test("quitting keeps the seat, and the start page leads back to the game", async ({ page }) => {
+  const link = await host(page, "Ada");
+  await page.getByRole("button", { name: "Add a bot" }).click();
+  await page.getByRole("button", { name: "Start the game" }).click();
+  await keepCommissions(page);
+  const hand = page.getByRole("region", { name: "Your cards" }).locator(".tag-count");
+  const before = await hand.allTextContents();
+  await page.getByRole("button", { name: "Quit to the lobby" }).click();
+  const code = link.split("/").at(-1)!;
+  await page.getByRole("button", { name: `Return to table ${code}` }).click();
+  await expect(page).toHaveURL(link);
+  await expect(hand).toHaveText(before);
+});

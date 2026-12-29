@@ -10,7 +10,7 @@ const TURN_EFFORT = 0.6;
 /** Points a choice must promise before it is worth a whole turn. */
 const CHOICE_WORTH = 4;
 
-interface Waters { lanes: readonly Lane[]; at: Map<string, Lane[]> }
+interface Waters { lanes: readonly Lane[]; at: Map<string, Lane[]>; deadEnds: Set<string> }
 const charted = new WeakMap<Chart, Waters>();
 
 function waters(view: GameView): Waters {
@@ -20,6 +20,7 @@ function waters(view: GameView): Waters {
     known = {
       lanes: chart.lanes,
       at: new Map(chart.islands.map((i) => [i.id, chart.lanes.filter((l) => l.from === i.id || l.to === i.id)])),
+      deadEnds: new Set(chart.islands.filter((i) => i.deadEnd).map((i) => i.id)),
     };
     charted.set(chart, known);
   }
@@ -51,6 +52,7 @@ function route(from: string, to: string, usable: ReadonlySet<Lane>, free: Readon
     if (here === undefined) return null;
     if (here === to) break;
     settled.add(here);
+    if (here !== from && waters(view).deadEnds.has(here)) continue;
     for (const lane of waters(view).at.get(here)!) {
       if (!usable.has(lane) && !free.has(lane)) continue;
       const next = lane.from === here ? lane.to : lane.from;

@@ -2,7 +2,7 @@
 [data-theme="legendary-asia"]:root, [data-theme="legendary-asia"][data-theme] {
   --deep: #cfdccf; --panel: #1f3330; --raised: #2f4c46; --edge: #55776d; --contour: #55776d;
   --ink: #1c2423; --text: #f5ecd8; --soft: #b9cabb; --lamp: #f0a68a; --lamp-deep: #c4442f; --land: #eadfc4; --land-edge: #2b3330; --sand: #7d9fa0;
-  --coral: #ff9077; --amber: #f3bd4f; --kelp: #86cf8a; --azure: #7dc0f2; --pearl: #f5ecdb; --plum: #d8a5e6; --moon: #ced9f0; --open: #b4bdb4;
+  --coral: #e8574b; --amber: #f3cb3c; --kelp: #63b86c; --azure: #5aa8ee; --pearl: #faf5e8; --plum: #ee98c2; --copper: #f08c34; --jet: #1d1b22; --moon: #ced9f0; --open: #b4bdb4;
   --serif: "Hoefler Text", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
 }
 [data-theme="legendary-asia"] :is(.side, .tray, .shore-panel) { background-image: radial-gradient(120% 60px at 50% 100%, #3c8f7838, transparent), linear-gradient(#ffffff05, transparent 120px); }
@@ -21,10 +21,8 @@
 [data-theme="legendary-asia"] .modal { border: 1px solid #a98a4e; border-radius: 3px; box-shadow: inset 0 0 0 4px #1f3330, inset 0 0 0 5px #a98a4e80; }
 [data-theme="legendary-asia"] .modal::backdrop { background: #14201dbf; }
 [data-theme="legendary-asia"] .last-turns { background: #a5301f; }
-[data-theme="legendary-asia"] .log-tide { color: #9fd3c6; }
 [data-theme="legendary-asia"] .tag { clip-path: none; border-radius: 9px 9px 3px 3px; }
 [data-theme="legendary-asia"] .tag-moon { --cargo: #3a5480; }
-[data-theme="legendary-asia"] .tide-water { fill: #2f6d62; } [data-theme="legendary-asia"] .tide-line { stroke: #a9d0bf; } [data-theme="legendary-asia"] .tide-stop { fill: #a9d0bf; }
 
 [data-theme="legendary-asia"] .la-sea { fill: #cfdccf; }
 [data-theme="legendary-asia"] .la-wave { fill: none; stroke: #8fb1ab; stroke-width: 1; opacity: .5; }
@@ -46,20 +44,17 @@
 [data-theme="legendary-asia"] .la-tower { fill: #f0d9a8; stroke: #1c2423; stroke-width: 1; } [data-theme="legendary-asia"] .la-roof { fill: #b83a28; stroke: #1c2423; stroke-width: 1; stroke-linejoin: round; }
 
 [data-theme="legendary-asia"] .la-path { fill: none; stroke: #faf3e2; stroke-width: 7; opacity: .75; }
-[data-theme="legendary-asia"] .la-path-ink { fill: none; stroke: #3c4541; stroke-width: 1.6; stroke-dasharray: 7 4; }
 [data-theme="legendary-asia"] .la-path.is-lit { stroke: #1c2423; stroke-width: 6; opacity: 1; }
-[data-theme="legendary-asia"] .la-space { fill: #26302e; stroke: currentColor; stroke-width: 2.4; }
 [data-theme="legendary-asia"] .lane.is-open .la-path { stroke: #c4442f; stroke-width: 8; opacity: 1; }
-[data-theme="legendary-asia"] .lane.is-open .la-path-ink { stroke: #ffe9cf; }
-[data-theme="legendary-asia"] .lane.is-open .la-space { fill: #59180f; stroke-width: 3; }
 [data-theme="legendary-asia"] .lane.is-muted { opacity: .66; }
 [data-theme="legendary-asia"] .la-toll-peak { fill: #2f6697; stroke: #13212c; stroke-width: 1.3; stroke-linejoin: round; } [data-theme="legendary-asia"] .la-toll-snow { fill: #fffaf0; }
-[data-theme="legendary-asia"] .la-cap { fill: #1c2423; } [data-theme="legendary-asia"] .la-paper { fill: currentColor; stroke: #1c2423; stroke-width: 1.8; } [data-theme="legendary-asia"] .la-glow { fill: #fff3d6; }
-[data-theme="legendary-asia"] .sandbar { stroke: #4f8f97; opacity: .35; } [data-theme="legendary-asia"] .grains { stroke: #f6fbf2; }
-[data-theme="legendary-asia"] .tide-high .sandbar { opacity: .55; }
-[data-theme="legendary-asia"] .tide-low .sandbar { stroke: #46535f; opacity: .5; } [data-theme="legendary-asia"] .tide-low .is-shoal .la-space { stroke-dasharray: 3 3; }
 [data-theme="legendary-asia"] .island-name { fill: #161d1c; stroke: #f8f0dc; stroke-width: 4; }
 [data-theme="legendary-asia"] :is(.route-line, .route-ring) { stroke: #b83a28; } [data-theme="legendary-asia"] .route-lane { stroke: #b83a28; opacity: .35; }
 [data-theme="legendary-asia"] .lane-hit:focus-visible .lane-ring { stroke: #b83a2899; }
 [data-theme="legendary-asia"] body { background: var(--panel); }
-[data-theme="legendary-asia"] .market .tag-name { font-size: 10.5px; letter-spacing: -.02em; }
+[data-theme="legendary-asia"] .market .tag-name { font-size: 10px; letter-spacing: -.04em; }
+[data-theme="legendary-asia"] .log-swept { color: #9fd3c6; }
+[data-theme="legendary-asia"] .space { fill: color-mix(in srgb, currentColor 90%, #1c2423); stroke: #1c2423; stroke-width: 1.4; }
+[data-theme="legendary-asia"] .lane.is-open .space { stroke: #b83a28; stroke-width: 2.6; }
+[data-theme="legendary-asia"] .train { stroke: #1c2423; stroke-width: 1.8; }
+[data-theme="legendary-asia"] .tag-jet { --cargo: #3a4643; }

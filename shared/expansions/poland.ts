@@ -1,4 +1,4 @@
-import type { Lane } from "../chart.ts";
+import type { Chart, Lane } from "../chart.ts";
 import { chartFrom } from "../charting.ts";
 import { defineTwist, type Expansion, type Table } from "../expansion.ts";
 import type { PlayerState } from "../state.ts";
@@ -42,42 +42,44 @@ const chart = chartFrom({
     rzeszow: "Rzeszów @ 704,478",
   },
   lanes: [
-    "berlin dresden 3 open", "praha olomouc 6 open", "alytus kaunas 2 open",
-    "lviv lutsk 3 coral", "czestochowa katowice 2 open", "czestochowa lodz 2 coral",
-    "czestochowa lodz 2 pearl", "bialystok hrodna 2 kelp", "chernyakhovsk suwalki 1 open",
-    "lodz plock 2 plum", "lodz plock 2 open", "katowice zilina 2 open",
-    "kielce lodz 2 open", "kielce lodz 2 coral", "kaunas suwalki 2 open",
-    "katowice krakow 2 kelp", "kaliningrad olsztyn 2 open", "lodz warszawa 2 amber",
-    "lodz warszawa 2 kelp", "olsztyn plock 2 coral", "hrodna suwalki 2 azure",
-    "bialystok suwalki 2 open", "bialystok brest 2 pearl", "bydgoszcz poznan 2 azure",
-    "kielce krakow 2 plum", "poznan zielona 2 kelp", "brest lublin 2 open",
-    "lublin rzeszow 2 coral", "kielce warszawa 2 azure", "kielce warszawa 2 azure",
-    "czestochowa wroclaw 2 kelp", "czestochowa wroclaw 2 plum", "poznan wroclaw 2 pearl",
-    "poznan wroclaw 2 open", "berlin szczecin 2 pearl", "kielce rzeszow 2 open",
-    "bydgoszcz plock 2 plum", "bydgoszcz plock 2 kelp", "bydgoszcz gdansk 3 coral",
-    "chernyakhovsk olsztyn 3 pearl", "plock warszawa 3 amber", "plock warszawa 3 pearl",
-    "katowice olomouc 2 open", "alytus suwalki 3 open", "kosice krakow 2 open",
-    "kielce lublin 3 amber", "krakow rzeszow 2 amber", "wroclaw zielona 3 open",
-    "kosice rzeszow 2 kelp", "gdansk kaliningrad 3 kelp", "stralsund szczecin 2 kelp",
-    "olomouc wroclaw 2 open", "olsztyn warszawa 3 kelp", "lublin warszawa 3 open",
-    "koszalin szczecin 3 plum", "bialystok warszawa 4 coral", "krakow zilina 4 pearl",
-    "gdansk plock 3 azure", "szczecin zielona 3 open", "lviv rzeszow 3 plum",
-    "dresden zielona 4 pearl", "gdansk olsztyn 3 open", "katowice lodz 4 azure",
-    "berlin zielona 5 open", "bydgoszcz koszalin 4 pearl", "katowice wroclaw 4 amber",
-    "lublin lviv 5 open", "koszalin poznan 4 coral", "czestochowa plock 4 open",
-    "bialystok chernyakhovsk 4 open", "bydgoszcz czestochowa 4 open", "bialystok olsztyn 5 plum",
-    "praha zielona 5 azure", "gdansk koszalin 4 amber", "poznan szczecin 5 amber",
-    "lublin lutsk 5 plum", "praha wroclaw 6 coral", "koszalin stralsund 6 azure",
+    "berlin dresden 3 open", "praha olomouc 6 amber", "alytus kaunas 2 azure",
+    "lviv lutsk 3 plum", "czestochowa katowice 2 kelp", "czestochowa lodz 2 jet",
+    "czestochowa lodz 2 coral", "bialystok hrodna 2 coral", "chernyakhovsk suwalki 1 amber",
+    "lodz plock 2 copper", "lodz plock 2 open", "katowice zilina 2 amber",
+    "kielce lodz 2 kelp", "kielce lodz 2 azure", "kaunas suwalki 2 copper",
+    "katowice krakow 2 jet", "kaliningrad olsztyn 2 plum", "lodz warszawa 2 pearl",
+    "lodz warszawa 2 plum", "olsztyn plock 2 azure", "hrodna suwalki 2 azure",
+    "bialystok suwalki 2 open", "bialystok brest 2 jet", "bydgoszcz poznan 2 open",
+    "kielce krakow 2 pearl", "poznan zielona 2 plum", "brest lublin 2 open",
+    "lublin rzeszow 2 kelp", "kielce warszawa 2 open", "kielce warszawa 2 amber",
+    "czestochowa wroclaw 2 open", "czestochowa wroclaw 2 copper", "poznan wroclaw 2 amber",
+    "poznan wroclaw 2 pearl", "berlin szczecin 2 open", "kielce rzeszow 2 open",
+    "bydgoszcz plock 2 kelp", "bydgoszcz plock 2 jet", "bydgoszcz gdansk 3 open",
+    "chernyakhovsk olsztyn 3 jet", "plock warszawa 3 azure", "plock warszawa 3 coral",
+    "katowice olomouc 2 coral", "alytus suwalki 3 open", "kosice krakow 2 copper",
+    "kielce lublin 3 open", "krakow rzeszow 2 amber", "wroclaw zielona 3 kelp",
+    "kosice rzeszow 2 open", "gdansk kaliningrad 3 coral", "stralsund szczecin 2 pearl",
+    "olomouc wroclaw 2 azure", "olsztyn warszawa 3 open", "lublin warszawa 3 open",
+    "koszalin szczecin 3 amber", "bialystok warszawa 4 kelp", "krakow zilina 4 plum",
+    "gdansk plock 3 plum", "szczecin zielona 3 open", "lviv rzeszow 3 azure",
+    "dresden zielona 4 copper", "gdansk olsztyn 3 copper", "katowice lodz 4 open",
+    "berlin zielona 5 jet", "bydgoszcz koszalin 4 pearl", "katowice wroclaw 4 plum",
+    "lublin lviv 5 open", "koszalin poznan 4 jet", "czestochowa plock 4 pearl",
+    "bialystok chernyakhovsk 4 open", "bydgoszcz czestochowa 4 open", "bialystok olsztyn 5 open",
+    "praha zielona 5 azure", "gdansk koszalin 4 kelp", "poznan szczecin 5 open",
+    "lublin lutsk 5 copper", "praha wroclaw 6 open", "koszalin stralsund 6 coral",
+    "berlin szczecin 2 coral", "lviv rzeszow 3 pearl", "katowice zilina 2 open",
+    "chernyakhovsk olsztyn 3 kelp", "kaliningrad olsztyn 2 open", "katowice krakow 2 pearl",
+    "gdansk olsztyn 3 amber",
   ],
   trips: [
-    "lodz olsztyn", "czestochowa krakow", "bialystok kaunas", "dresden zielona", "brest suwalki",
-    "chernyakhovsk plock", "hrodna warszawa", "dresden poznan", "suwalki warszawa", "bialystok lodz",
-    "lutsk rzeszow", "czestochowa olsztyn", "kielce suwalki", "lublin zilina", "olomouc plock",
-    "chernyakhovsk czestochowa", "lublin wroclaw", "olsztyn szczecin", "kaliningrad wroclaw", "katowice szczecin",
-    "gdansk kaunas", "dresden plock", "brest zilina", "chernyakhovsk katowice", "rzeszow zielona",
-    "koszalin rzeszow", "alytus bydgoszcz", "kielce praha", "kaliningrad stralsund", "gdansk praha",
-    "bydgoszcz lutsk", "lviv poznan", "kaunas lviv", "hrodna zielona", "kosice stralsund",
-    "alytus olomouc", "koszalin lutsk", "berlin kosice", "berlin brest",
+    "lodz olsztyn", "czestochowa krakow", "bialystok kaunas", "brest suwalki", "chernyakhovsk plock",
+    "hrodna warszawa", "dresden poznan", "suwalki warszawa", "bialystok lodz", "lutsk rzeszow",
+    "czestochowa olsztyn", "kielce suwalki", "olomouc plock", "chernyakhovsk czestochowa", "lublin wroclaw",
+    "olsztyn szczecin", "kaliningrad wroclaw", "katowice szczecin", "dresden plock", "brest zilina",
+    "chernyakhovsk katowice", "rzeszow zielona", "alytus bydgoszcz", "koszalin rzeszow", "kielce praha",
+    "kaliningrad stralsund", "gdansk praha", "bydgoszcz lutsk", "lviv poznan", "kaunas lviv",
+    "hrodna zielona", "kosice stralsund", "berlin kosice", "alytus olomouc", "koszalin lutsk",
   ],
 });
 
@@ -97,8 +99,10 @@ const STACKS = {
   // Unverified: the last card.
   russia: { name: "Russia", cards: [7, 4, 2] },
 } as const;
-/** The published 35 of 45 trains, on this game's scale of 30. */
-const LANTERNS = 23;
+/** As published. */
+const LANTERNS = 35;
+/** From this many players on, both lanes of a pair inside Poland may be used. */
+const TWIN_SEATS = 4;
 type Neighbour = keyof typeof STACKS;
 const NEIGHBOURS = Object.keys(STACKS) as Neighbour[];
 const neighbourOf = new Map(chart.islands.flatMap((i) => {
@@ -121,6 +125,10 @@ function giving(t: T, player: PlayerId, network: ReadonlySet<string>): Neighbour
   return joined.length >= 2 && joined.some((n) => !t.data.met[player]!.includes(n)) ? joined : [];
 }
 
+/** The lane beside this one, if that closes it: pairs that reach a neighbour are open to everyone at any number of players. */
+const twinInPoland = (chart: Chart, lane: Lane) => (lane.side === undefined || neighbourOf.has(lane.from) || neighbourOf.has(lane.to) ? undefined
+  : chart.lanes.find((l) => l.id !== lane.id && l.from === lane.from && l.to === lane.to));
+
 /** The player's network around a lane, as if it were lit. */
 function networkWith(t: T, p: PlayerState, lane: Lane): Set<string> {
   const joined = t.groups(p.id).filter((g) => g.has(lane.from) || g.has(lane.to));
@@ -138,7 +146,7 @@ function collect(t: T, p: PlayerState): void {
       t.data.cards[p.id]!.push(value);
       return [`${STACKS[n].name} ${value}`];
     });
-    if (taken.length > 0) t.note(p.id, `took neighbour cards: ${taken.join(", ")}`);
+    if (taken.length > 0) t.note(p.id, `took country cards: ${taken.join(", ")}`);
   }
 }
 
@@ -150,6 +158,12 @@ const twist = defineTwist<Borders>({
     met: Object.fromEntries(t.players.map((p) => [p.id, []])),
     cards: Object.fromEntries(t.players.map((p) => [p.id, []])),
   }),
+  blocked(t, _p, lane) {
+    if (t.players.length >= TWIN_SEATS) return null;
+    const twin = twinInPoland(t.chart, lane);
+    return twin && t.lit[twin.id] !== undefined
+      ? { why: `With fewer than ${TWIN_SEATS} players only one route of a double inside Poland can be claimed.`, forever: true } : null;
+  },
   payments(t, p, lane, options) {
     if (options.length === 0) return options;
     let worth = sum(giving(t, p.id, networkWith(t, p, lane)).map((n) => t.data.stacks[n][0] ?? 0));
@@ -161,10 +175,10 @@ const twist = defineTwist<Borders>({
   lit: (t, p) => collect(t, p),
   // Add-ons may change who owns a lane in other ways.
   turnEnd: (t, p) => collect(t, p),
-  final: (t) => t.players.map((p) => ({ player: p.id, label: "Neighbour cards", points: sum(t.data.cards[p.id]!) })),
+  final: (t) => t.players.map((p) => ({ player: p.id, label: "Country cards", points: sum(t.data.cards[p.id]!) })),
   view: (t) => ({
     status: null,
-    tallies: t.players.map((p) => ({ player: p.id, label: "Neighbour cards", value: sum(t.data.cards[p.id]!) })),
+    tallies: t.players.map((p) => ({ player: p.id, label: "Country cards", value: sum(t.data.cards[p.id]!) })),
     marks: [...neighbourOf].flatMap(([place, n]) => {
       const [top, ...rest] = t.data.stacks[n];
       return top === undefined ? [] : [{ at: place, text: String(top), title: `${STACKS[n].name}: the next card is worth ${top}${rest.length > 0 ? `, then ${rest.join(", ")}` : ", and it is the last"}` }];
@@ -174,13 +188,15 @@ const twist = defineTwist<Borders>({
 
 export const poland: Expansion = {
   id: "poland", name: "Poland", inspiredBy: "Map Collection 6½: Poland",
-  blurb: "Join the lands around Poland and take their cards before your rivals do.",
+  blurb: "Join the countries around Poland and take their cards before your rivals do.",
   rules: [
-    "Neighbours: seven lands surround Poland, and each has two or three places on the edge of the chart. Each land has a stack of cards, best on top. The number beside its places is the value of the next card.",
-    "Taking cards: when a lane joins a neighbour to a network of yours that holds at least one other neighbour, you take the top card from every neighbour in that network, even those you have cards from already. Each neighbour can set this off only once for you. An empty stack gives nothing.",
-    "Places in the same land count as one neighbour. Linking two networks brings no cards if you have already taken cards for every neighbour in them.",
+    `Everyone has ${LANTERNS} trains. You are dealt 4 tickets and keep at least 2. Later you draw 3 and keep at least 1.`,
+    "Countries: seven countries surround Poland, and each has two or three cities on the edge of the map. Each country has a stack of cards, best on top. The number beside its cities is the value of the next card.",
+    "Taking cards: when you reach a country with a network that also holds at least one other country, you take the top card of every country in that network, even those you have cards from already. Each country can set this off only once for you. An empty stack gives nothing.",
+    "Cities in the same country count as one. Linking two networks brings no cards if you have already taken cards for every country in them.",
     `The stacks: ${NEIGHBOURS.map((n) => `${STACKS[n].name} ${STACKS[n].cards.join(", ")}`).join("; ")}. Your cards score their value at the end.`,
-    `Everyone starts with ${LANTERNS} lanterns. There is no bonus for the longest path.`,
+    `Double routes: with 2 or 3 players only one route of a double inside Poland can be claimed. Doubles that reach another country are always open to two different players.`,
+    "There is no bonus for the longest path.",
   ],
-  players: { min: 2, max: 4 }, tuning: { lanterns: LANTERNS, pathPoints: 0 }, chart, twist,
+  players: { min: 2, max: 4 }, tuning: { lanterns: LANTERNS, setupOffer: 4, setupKeep: 2, pathPoints: 0, twinSeats: 2 }, chart, twist,
 };

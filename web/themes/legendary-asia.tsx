@@ -54,8 +54,8 @@ const Junk = ({ x, y }: { x: number; y: number }) => (
 
 const Ground = () => (
   <>
-    <rect className="la-sea" x="-200" y="-150" width="1400" height="950" />
-    <rect fill="url(#legendary-asia-waves)" x="-200" y="-150" width="1400" height="950" />
+    <rect className="la-sea" x="-500" y="-400" width="2000" height="1500" />
+    <rect fill="url(#legendary-asia-waves)" x="-500" y="-400" width="2000" height="1500" />
     <path className="la-wash" d={land} />
     <path className="la-land" d={land} />
     <path className="la-lake" d={lakes} />
@@ -71,7 +71,7 @@ const Ground = () => (
     <Bamboo x={452} y={342} /><Bamboo x={598} y={264} /><Bamboo x={312} y={458} />
     <Crane x={830} y={400} /><Crane x={868} y={436} /><Crane x={226} y={92} />
     <Junk x={600} y={440} /><Junk x={880} y={520} /><Junk x={130} y={520} />
-    <rect fill="url(#legendary-asia-silk)" x="-200" y="-150" width="1400" height="950" />
+    <rect fill="url(#legendary-asia-silk)" x="-500" y="-400" width="2000" height="1500" />
   </>
 );
 
@@ -91,43 +91,18 @@ const Landmark = ({ island: { x, y } }: { island: DrawnIsland }) => (
   </g>
 );
 
-/** One small peak for every lantern the pass costs. */
-const Way = ({ lane, lit }: { lane: DrawnLane; lit: boolean }) => {
+const Way = ({ lane, lit }: { lane: DrawnLane; lit: boolean }) => <path className={lit ? "la-path is-lit" : "la-path"} d={lane.rope} />;
+
+/** One peak for every train the pass costs, on its first spaces. */
+const Sign = ({ lane, index }: { lane: DrawnLane; index: number }) => {
   const peaks = lane.tags?.includes("pass") ? (lane.length <= 3 ? 1 : 2) : 0;
-  const { floats } = lane;
-  return (
-    <>
-      <path className={lit ? "la-path is-lit" : "la-path"} d={lane.rope} />
-      {!lit && <path className="la-path-ink" d={lane.rope} />}
-      {Array.from({ length: peaks }, (_, i) => {
-        const a = floats[lane.length > 3 ? i * (lane.length - 2) : 0]!, b = floats[lane.length > 3 ? i * (lane.length - 2) + 1 : 1]!;
-        return (
-          <g key={i} className="la-toll" transform={`translate(${(a.x + b.x) / 2} ${(a.y + b.y) / 2 - 15})`}>
-            <path className="la-toll-peak" d="M-15 10Q-7 2-3-9 0-14 4-9 8 2 15 10Z" /><path className="la-toll-snow" d="M-4-6Q0-15 5-6L2-3 0-6-2-2Z" />
-          </g>
-        );
-      })}
-    </>
-  );
+  return index < peaks ? <><path className="la-toll-peak" d="M-9.5 5.5-3-4Q0-8 3-4L9.5 5.5Z" /><path className="la-toll-snow" d="M-3.2-3.6Q0-8 3.2-3.6L1.4-1.4 0-3.4-1.4-1.4Z" /></> : null;
 };
 
-const Space = () => <circle className="la-space" r="9.6" />;
-
-/** A paper lantern with ribs. */
-const Lantern = () => (
-  <>
-    <path className="la-cap" d="M-5-13.5H5V-9H-5ZM-4 9H4v4.5H-4Z" />
-    <ellipse className="la-paper" rx="12.5" ry="10.5" />
-    <circle className="la-glow" r="7.2" />
-  </>
-);
-
 export const legendaryAsia: Theme = {
-  Defs, Ground, Place, Landmark, Way, Space, Lantern,
+  Defs, Ground, Place, Landmark, Way, Sign,
   terms: {
     place: "city", places: "cities",
-    tide: "wind", tides: { high: "Following", falling: "Easing", low: "Typhoon", rising: "Turning" },
-    shoal: "island passage", shoals: "island passages",
     ending: "The scroll is full",
   },
 };

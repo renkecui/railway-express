@@ -1,4 +1,4 @@
-/** Drafting commissions, for the charts that deal them that way: pick one in secret, pass the rest on, return some at the end. */
+/** Drafting destination tickets, for the charts that deal them that way: pick one in secret, pass the rest on, return some at the end. */
 import type { Table } from "../expansion.ts";
 import type { PlayerState } from "../state.ts";
 import type { Choice, PlayerId } from "../types.ts";
@@ -12,7 +12,7 @@ export interface Drafting {
   drafted: Record<PlayerId, string[]>;
   toLeft: boolean;
   keep: number;
-  /** All picked: these players still have commissions to return. Null before that. */
+  /** All picked: these players still have tickets to return. Null before that. */
   returning: PlayerId[] | null;
 }
 
@@ -41,7 +41,7 @@ function passOn(t: AnyTable, d: Drafting): void {
   d.returning = ids;
 }
 
-/** Returned commissions are added to `rest`. True when the draft is over. */
+/** Returned tickets are added to `rest`. True when the draft is over. */
 export function draftChoose(t: AnyTable, p: PlayerState, d: Drafting, id: string, rest: string[]): boolean {
   const commission = id.slice(id.indexOf("-") + 1);
   if (!d.returning) {
@@ -53,7 +53,7 @@ export function draftChoose(t: AnyTable, p: PlayerState, d: Drafting, id: string
   rest.push(commission);
   if (d.drafted[p.id]!.length > d.keep) return false;
   p.commissions.push(...d.drafted[p.id]!);
-  t.note(p.id, `kept ${d.keep} commissions`);
+  t.note(p.id, `kept ${d.keep} tickets`);
   d.returning = d.returning.filter((who) => who !== p.id);
   return d.returning.length === 0;
 }
@@ -85,7 +85,7 @@ export function draftChoices(t: AnyTable, p: PlayerState, d: Drafting): Choice[]
     const group = `Pick one, then pass the rest to the ${d.toLeft ? "left" : "right"}`;
     return d.packets[p.id]!.map((id) => ({ id: `pick-${id}`, label: tripName(t, id), group, ...offer(id), worth: estimate(t, p, id, [...p.commissions, ...mine]) }));
   }
-  const group = `Return ${mine.length - d.keep} of the commissions you drafted`;
+  const group = `Return ${mine.length - d.keep} of the tickets you drafted`;
   return mine.map((id) => ({
     id: `return-${id}`, label: `Return ${tripName(t, id)}`, group, ...offer(id),
     worth: -estimate(t, p, id, [...p.commissions, ...mine.filter((c) => c !== id)]),
@@ -94,7 +94,7 @@ export function draftChoices(t: AnyTable, p: PlayerState, d: Drafting): Choice[]
 
 /** For the player's own eyes. */
 export function draftStatus(t: AnyTable, d: Drafting, you: PlayerId): string {
-  if (d.returning && !d.returning.includes(you)) return "The others are still returning commissions.";
+  if (d.returning && !d.returning.includes(you)) return "The others are still returning tickets.";
   const mine = [...d.drafted[you]!, ...(d.picks[you] ? [d.picks[you]] : [])];
   return `You have drafted ${mine.length > 0 ? mine.map((id) => tripName(t, id)).join(", ") : "nothing yet"}.`;
 }

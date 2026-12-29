@@ -15,10 +15,6 @@ const PEAKS = [
 const HILLS = [[250, 235, 34], [130, 290, 26], [245, 135, 30], [330, 95, 26], [130, 165, 34], [420, 245, 26], [600, 128, 22], [715, 185, 26], [445, 125, 18], [640, 60, 26], [860, 150, 30], [860, 95, 38], [40, 170, 36], [25, 380, 30]] as const;
 const FIRS = [[405, 225], [417, 229], [265, 290], [600, 240], [612, 244], [715, 215], [330, 330], [230, 160], [205, 140], [60, 330], [70, 425], [95, 440], [820, 190], [832, 194], [880, 110], [520, 130], [150, 480], [500, 235]] as const;
 
-const angleOf = ({ hit }: DrawnLane) => {
-  const n = hit.match(/-?[\d.]+/g)!.map(Number), l = n.length;
-  return (Math.atan2(n[l - 1]! - n[1]!, n[l - 2]! - n[0]!) * 180) / Math.PI;
-};
 const isTunnel = (lane: DrawnLane) => lane.tags?.includes("tunnel") ?? false;
 
 function Peak({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {
@@ -106,24 +102,12 @@ export const switzerland: Theme = {
     : isTunnel(lane)
       ? <><path className="ch-bed" d={lane.rope} /><path className="ch-tunnel-edge" d={lane.hit} /><path className="ch-tunnel" d={lane.hit} /></>
       : <path className="ch-bed" d={lane.rope} />,
-  Space: ({ lane }) => (
-    <g transform={`rotate(${angleOf(lane).toFixed(1)})`}>
-      {isTunnel(lane)
-        ? <><rect className="ch-portal" x="-9.300" y="-9.300" width="18.600" height="18.600" rx="9" /><circle className="ch-car" r="7.600" /></>
-        : <rect className="ch-car" x="-8.800" y="-7.200" width="17.600" height="14.400" />}
-    </g>
-  ),
-  Lantern: () => (
-    <g stroke="#13263a" strokeWidth="1.700" strokeLinejoin="round">
-      <path fill="none" d="M0-12.500V-8M-6-12.500H6" />
-      <path fill="currentColor" d="M-8-8.500H8L11 0L8.500 10H-8.500L-11 0Z" />
-      <path fill="#fff6d8" strokeWidth=".9" d="M-6.500-6H6.500L8 1L6.500 7H-6.500L-8 1Z" />
-    </g>
-  ),
+  // Every space of a tunnel carries an arch, which still shows on top of a train.
+  Sign: ({ lane, lit }) => isTunnel(lane)
+    ? <path className={lit ? "ch-arch is-lit" : "ch-arch"} d={`M${-lane.size / 2} 5.600V0Q${-lane.size / 2}-5.600 0-5.600T${lane.size / 2} 0V5.600`} />
+    : null,
   terms: {
     place: "town", places: "towns",
-    tide: "season", tides: { high: "Summer", falling: "Autumn", low: "Winter", rising: "Spring" },
-    shoal: "mountain pass", shoals: "mountain passes",
     ending: "The last cable car is down",
   },
 };

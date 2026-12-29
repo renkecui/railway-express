@@ -12,10 +12,6 @@ const TULIPS = [[250, 350], [262, 354], [238, 356], [225, 440], [390, 390], [402
 /** Ships at sea: x, y and size. */
 const SHIPS = [[90, 130, 1.700], [230, 235, 1.100], [75, 330, 1], [515, 165, .75], [255, 60, 1]] as const;
 
-const ends = ({ hit }: DrawnLane) => {
-  const n = hit.match(/-?[\d.]+/g)!.map(Number), l = n.length;
-  return (Math.atan2(n[l - 1]! - n[1]!, n[l - 2]! - n[0]!) * 180) / Math.PI;
-};
 const tollOf = (lane: DrawnLane) => Number(lane.tags?.find((t) => t.startsWith("toll-"))?.slice(5) ?? 0);
 
 function Ground() {
@@ -74,9 +70,6 @@ export const nederland: Theme = {
       <pattern id="nl-sea" width="58" height="30" patternUnits="userSpaceOnUse">
         <path d="M4 9q5-5 10 0t10 0M33 24q5-5 10 0t10 0" fill="none" stroke="#7ba0d4" strokeWidth="1.300" strokeLinecap="round" opacity=".7" />
       </pattern>
-      <pattern id="nl-ripple" width="12" height="7" patternUnits="userSpaceOnUse">
-        <path d="M0 4q3-3 6 0t6 0" fill="none" stroke={BLUE} strokeWidth="1" />
-      </pattern>
     </>
   ),
   Ground,
@@ -99,26 +92,11 @@ export const nederland: Theme = {
     ? <><path className="nl-quay" d={lane.rope} /><path className="nl-quay-in" d={lane.rope} /></>
     : <>
       <path className="nl-canal" d={lane.rope} /><path className="nl-canal-in" d={lane.rope} />
-      {lane.spaces.slice(0, tollOf(lane)).map((p, i) => (
-        <path key={i} className="nl-toll" transform={`translate(${p.x} ${p.y}) rotate(${ends(lane).toFixed(1)})`} d="M-6-7L0-13L6-7ZM-6 7L0 13L6 7Z" />
-      ))}
     </>,
-  Space: ({ lane }) => (
-    <g transform={`rotate(${ends(lane).toFixed(1)})`}>
-      <rect className="nl-tile" x="-8.700" y="-8.200" width="17.400" height="16.400" rx="1.500" />
-      <rect className="nl-glaze" x="-7" y="-6.500" width="14" height="13" rx="1" />
-    </g>
-  ),
-  Lantern: () => (
-    <g stroke="#10244f" strokeWidth="1.500" strokeLinejoin="round">
-      <path fill="currentColor" d="M-10 11V-3H-7V-7H-4V-11H4V-7H7V-3H10V11Z" />
-      <circle cy="1" r="6.900" fill="#fffbe6" strokeWidth=".9" />
-    </g>
-  ),
+  // Orange points on as many spaces as the toll.
+  Sign: ({ lane, index, lit }) => !lit && index < tollOf(lane) ? <path className="nl-toll" d="M-4.500-5.600L0-9.500L4.500-5.600ZM-4.500 5.600L0 9.500L4.500 5.600Z" /> : null,
   terms: {
     place: "town", places: "towns",
-    tide: "wind", tides: { high: "Strong", falling: "Easing", low: "Calm", rising: "Freshening" },
-    shoal: "sailing lane", shoals: "sailing lanes",
     ending: "The bridges are up for the night",
   },
 };

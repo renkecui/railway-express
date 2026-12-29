@@ -1,4 +1,4 @@
-/** Cloud Passes: mountain lanes that swallow lanterns and pay for them. */
+/** Cloud Passes: mountain routes that use up extra trains and pay for them. */
 import type { Chart, Lane } from "../chart.ts";
 import { chartFrom } from "../charting.ts";
 import { defineTwist, type Expansion } from "../expansion.ts";
@@ -38,24 +38,29 @@ const chart: Chart = chartFrom({
     makassar: "Makassar @ 735,584",
   },
   lanes: [
-    "mandalay yangon 3 pearl", "taipei manila 2 open", "kathmandu lhasa 2 pearl pass", "kolkata mandalay 2 open pass",
-    "brunei makassar 2 amber", "vladivostok tokyo 3 pearl", "saigon jakarta 3 open", "hanoi saigon 2 plum",
-    "hanoi saigon 2 open", "mandalay bangkok 3 open", "xining chengdu 2 open pass", "harbin vladivostok 3 open",
-    "chengdu wuhan 2 open", "chengdu wuhan 2 amber", "golmud hami 3 amber", "yangon bangkok 3 kelp",
-    "irkutsk xining 3 kelp", "shanghai guangzhou 3 plum", "shanghai guangzhou 3 open", "irkutsk ulaanbaatar 3 amber",
-    "manila brunei 2 open", "guangzhou taipei 3 amber", "kagoshima taipei 2 open", "chengdu hanoi 2 azure",
-    "chengdu hanoi 2 open", "singapore jakarta 2 plum", "kathmandu kolkata 3 open pass", "seoul shanghai 2 kelp",
-    "lhasa golmud 3 plum pass", "harbin seoul 3 open", "ulaanbaatar beijing 3 pearl", "beijing wuhan 2 plum",
-    "brunei jakarta 3 open", "manila makassar 2 open", "leh kathmandu 3 plum pass", "harbin beijing 2 kelp",
-    "ulaanbaatar wuhan 3 open", "tokyo kagoshima 3 amber", "kagoshima seoul 3 azure", "guangzhou manila 3 pearl",
-    "bangkok singapore 3 pearl", "kunming bangkok 3 azure", "kunming bangkok 3 coral", "vladivostok seoul 3 open",
-    "shanghai taipei 3 open", "kunming mandalay 3 azure pass", "kunming hanoi 3 amber", "kunming hanoi 3 kelp",
-    "yangon singapore 3 azure", "tokyo seoul 3 plum", "kolkata yangon 3 coral", "saigon singapore 3 amber",
-    "ulaanbaatar chengdu 3 open", "ulaanbaatar chengdu 3 plum", "xining kunming 4 plum pass", "lhasa kunming 3 open pass",
-    "kagoshima shanghai 4 pearl", "lhasa kolkata 4 kelp pass", "ulaanbaatar xining 3 open", "leh hami 3 kelp",
-    "wuhan hanoi 4 coral", "wuhan hanoi 4 azure", "golmud irkutsk 4 pearl", "seoul beijing 4 open",
-    "guangzhou brunei 4 open", "guangzhou brunei 4 kelp", "guangzhou saigon 4 open", "guangzhou saigon 4 coral",
-    "kathmandu golmud 4 coral pass", "leh golmud 5 azure pass", "jakarta makassar 5 coral", "hami irkutsk 5 coral",
+    "mandalay yangon 3 coral", "mandalay yangon 3 jet", "taipei manila 2 open", "taipei manila 2 copper",
+    "kathmandu lhasa 2 coral pass", "kolkata mandalay 2 copper pass", "brunei makassar 2 open", "vladivostok tokyo 3 pearl",
+    "saigon jakarta 3 open", "saigon jakarta 3 jet", "hanoi saigon 2 kelp", "hanoi saigon 2 coral",
+    "mandalay bangkok 3 azure", "mandalay bangkok 3 open", "xining chengdu 2 amber pass", "harbin vladivostok 3 open",
+    "chengdu wuhan 2 coral", "chengdu wuhan 2 pearl", "golmud hami 3 open", "yangon bangkok 3 open",
+    "yangon bangkok 3 open", "irkutsk xining 3 open", "irkutsk xining 3 open", "shanghai guangzhou 3 open",
+    "shanghai guangzhou 3 kelp", "irkutsk ulaanbaatar 3 azure", "irkutsk ulaanbaatar 3 open", "manila brunei 2 coral",
+    "manila brunei 2 amber", "guangzhou taipei 3 plum", "guangzhou taipei 3 coral", "kagoshima taipei 2 kelp",
+    "chengdu hanoi 2 jet", "chengdu hanoi 2 azure", "singapore jakarta 2 azure", "kathmandu kolkata 3 amber pass",
+    "seoul shanghai 2 open", "lhasa golmud 3 azure pass", "harbin seoul 3 open", "ulaanbaatar beijing 3 open",
+    "ulaanbaatar beijing 3 jet", "beijing wuhan 2 kelp", "beijing wuhan 2 azure", "brunei jakarta 3 copper",
+    "brunei jakarta 3 pearl", "manila makassar 2 kelp", "leh kathmandu 3 kelp pass", "harbin beijing 2 copper",
+    "ulaanbaatar wuhan 3 jet", "ulaanbaatar wuhan 3 amber", "tokyo kagoshima 3 open", "kagoshima seoul 3 plum",
+    "guangzhou manila 3 pearl", "guangzhou manila 3 jet", "bangkok singapore 3 plum", "bangkok singapore 3 pearl",
+    "kunming bangkok 3 jet", "kunming bangkok 3 amber", "vladivostok seoul 3 open", "shanghai taipei 3 azure",
+    "shanghai taipei 3 amber", "kunming mandalay 3 pearl pass", "kunming hanoi 3 open", "kunming hanoi 3 copper",
+    "yangon singapore 3 amber", "tokyo seoul 3 open", "kolkata yangon 3 open", "saigon singapore 3 amber",
+    "saigon singapore 3 open", "ulaanbaatar chengdu 3 open", "ulaanbaatar chengdu 3 open", "xining kunming 4 plum pass",
+    "lhasa kunming 3 kelp pass", "kagoshima shanghai 4 open", "lhasa kolkata 4 open pass", "ulaanbaatar xining 3 copper",
+    "ulaanbaatar xining 3 coral", "leh hami 3 azure", "wuhan hanoi 4 plum", "wuhan hanoi 4 copper",
+    "golmud irkutsk 4 pearl", "seoul beijing 4 open", "guangzhou brunei 4 open", "guangzhou brunei 4 open",
+    "guangzhou saigon 4 open", "guangzhou saigon 4 copper", "kathmandu golmud 4 open pass", "leh golmud 5 plum pass",
+    "jakarta makassar 5 coral", "hami irkutsk 5 kelp",
   ],
   trips: [
     "xining kunming", "wuhan hanoi", "chengdu saigon", "kathmandu golmud", "taipei makassar", "bangkok jakarta",
@@ -68,38 +73,38 @@ const chart: Chart = chartFrom({
   ],
 });
 
-const POINTS_PER_LOST_LANTERN = 2;
+const POINTS_PER_LOST_TRAIN = 2;
 const EXPLORER_POINTS = 10;
 
-/** Lanterns lost on the way over: 1 on a pass of up to 3 lanterns, 2 on a longer one. The theme draws one peak for each. */
+/** Trains lost on the way over: 1 on a pass of up to 3 spaces, 2 on a longer one. The theme draws one peak for each. */
 export const crossings = (lane: Pick<Lane, "length" | "tags">) => (lane.tags?.includes("pass") ? (lane.length <= 3 ? 1 : 2) : 0);
-const lanterns = (n: number) => `${n} lantern${n === 1 ? "" : "s"}`;
+const trains = (n: number) => `${n} train${n === 1 ? "" : "s"}`;
 
 const twist = defineTwist<Record<string, number>>({
   setup: (t) => Object.fromEntries(t.players.map((p) => [p.id, 0])),
   lanterns: (_t, _p, lane, count) => count + crossings(lane),
-  points: (_t, _p, lane, _payment, points) => points + crossings(lane) * POINTS_PER_LOST_LANTERN,
+  points: (_t, _p, lane, _payment, points) => points + crossings(lane) * POINTS_PER_LOST_TRAIN,
   payments(_t, _p, lane, options) {
     const lost = crossings(lane);
     if (lost === 0) return options;
-    const label = `and lose ${lanterns(lost)} for ${lost * POINTS_PER_LOST_LANTERN} points`;
-    // A lost lantern scores 2, but would have been worth about 1.3 on a lane.
+    const label = `and lose ${trains(lost)} for ${lost * POINTS_PER_LOST_TRAIN} points`;
+    // A lost train scores 2, but would have been worth about 1.3 on a route.
     return options.map((o) => ({ ...o, label: o.label ? `${o.label}, ${label}` : label, worth: (o.worth ?? 0) + 0.7 * lost }));
   },
   lit(t, p, lane) {
     const lost = crossings(lane);
     if (lost === 0) return;
     t.data[p.id] = (t.data[p.id] ?? 0) + lost;
-    t.note(p.id, `lost ${lanterns(lost)} in the mountains for ${lost * POINTS_PER_LOST_LANTERN} points`);
+    t.note(p.id, `lost ${trains(lost)} in the mountains for ${lost * POINTS_PER_LOST_TRAIN} points`);
   },
   final(t) {
     const sizes = t.players.map((p) => Math.max(0, ...t.groups(p.id).map((g) => g.size)));
     const widest = Math.max(...sizes);
-    return t.players.map((p, i) => ({ player: p.id, label: "Most places joined", points: widest > 0 && sizes[i] === widest ? EXPLORER_POINTS : 0 }));
+    return t.players.map((p, i) => ({ player: p.id, label: "Most cities connected", points: widest > 0 && sizes[i] === widest ? EXPLORER_POINTS : 0 }));
   },
   view: (t) => ({
     tallies: t.players.flatMap((p) => [
-      { player: p.id, label: "Joined", value: Math.max(0, ...t.groups(p.id).map((g) => g.size)) },
+      { player: p.id, label: "Connected cities", value: Math.max(0, ...t.groups(p.id).map((g) => g.size)) },
       { player: p.id, label: "Lost in the mountains", value: t.data[p.id] ?? 0 },
     ]),
   }),
@@ -107,12 +112,12 @@ const twist = defineTwist<Record<string, number>>({
 
 export const legendaryAsia: Expansion = {
   id: "legendary-asia", name: "Cloud Passes", inspiredBy: "Map Collection 1: Legendary Asia",
-  blurb: "High passes swallow extra lanterns, and every lantern lost scores.",
+  blurb: "High passes use up extra trains, and every train lost scores.",
   rules: [
-    "Lanes marked with peaks are passes. Lighting one uses up lanterns from your supply beyond the lane's length: 1 more on a pass of up to 3 lanterns, 2 more on a longer one. You pay cards for the length only.",
-    "Every lantern lost this way scores 2 points at once, on top of the lane's own points. You need enough lanterns for the lane and the loss together.",
+    "Routes marked with peaks are passes. Claiming one uses up trains from your supply beyond the route's length: 1 more on a pass of up to 3 spaces, 2 more on a longer one. You pay cards for the length only.",
+    "Every train lost this way scores 2 points at once, on top of the route's own points. You need enough trains for the route and the loss together.",
     "Passes empty your supply sooner, so they also bring the end of the game nearer.",
-    "There is no bonus for the longest path. Instead, the player with the most places joined in one network scores 10 points. All tied players score.",
+    "There is no bonus for the longest path. Instead, the player with the most cities connected in one network scores 10 points. All tied players score.",
   ],
   players: { min: 2, max: 5 }, tuning: { pathPoints: 0 }, chart, twist,
 };

@@ -20,8 +20,8 @@ function start(n: number, id: string): { s: GameState; me: string } {
   s.phase = "playing";
   for (const p of s.players) { p.commissions = p.offer!.slice(0, 2); p.offer = null; }
   const p = s.players[s.turn]!;
-  p.hand = { coral: 9, amber: 9, kelp: 9, azure: 9, pearl: 9, plum: 9, moon: 9 };
-  expect(s.twists![id]).toBeDefined();
+  p.hand = { plum: 9, pearl: 9, azure: 9, amber: 9, copper: 9, jet: 9, coral: 9, kelp: 9, moon: 9 };
+  expect(s.twists[id]).toBeDefined();
   return { s, me: p.id };
 }
 const act = (s: GameState, me: string, action: Action) => {
@@ -30,7 +30,7 @@ const act = (s: GameState, me: string, action: Action) => {
   return r.state;
 };
 
-/** Lights the shortest way for each of the player's commissions. */
+/** Claims the shortest way for each of the player's tickets. */
 function joinAll(s: GameState, me: string) {
   const { lanes, commissions } = pennsylvania.chart!;
   const t = { lanesAt: (id: string) => lanes.filter((l) => l.from === id || l.to === id) } as unknown as Table;
@@ -42,15 +42,31 @@ function joinAll(s: GameState, me: string) {
 
 describe("shares", () => {
   const lanes = pennsylvania.chart!.lanes;
-  const both = lanes.find((l) => l.tags?.length === 2 && !l.shoal)!, single = lanes.find((l) => l.tags?.length === 1 && !l.shoal)!, none = lanes.find((l) => !l.tags)!;
+  const both = lanes.find((l) => l.tags?.length === 2)!, single = lanes.find((l) => l.tags?.length === 1 && !l.tags.includes("ferry"))!, none = lanes.find((l) => !l.tags)!;
   interface Data { taken: Record<string, { by: string; lot?: number }[]>; owing: unknown }
-  const data = (s: GameState) => s.twists!.pennsylvania as Data;
+  const data = (s: GameState) => s.twists.pennsylvania as Data;
   const light = (s: GameState, me: string, lane: string) => act(s, me, { type: "light", lane, cargo: "moon" });
+  it("hides what the others hold until the end", () => {
+    const { s } = start(2, "pennsylvania");
+    data(s).taken.keystone = [{ by: "p0" }, { by: "p1" }, { by: ESTATE, lot: 0.5 }];
+    const shown = (who: string, phase: GameState["phase"]) => viewFor({ ...s, phase }, who).extras;
+    expect(shown("p0", "playing").tallies.map((t) => t.value)).toEqual(["Keystone 1", "1 face down"]);
+    expect(shown("p0", "playing").status).toContain("The estate holds 1 face down.");
+    expect(shown("p0", "over").tallies.map((t) => t.value)).toEqual(["Keystone 1", "Keystone 1"]);
+  });
+
+  it("asks a locomotive for the ferries to Ontario", () => {
+    const { s, me } = start(3, "pennsylvania");
+    const ferry = lanes.find((l) => l.tags?.includes("ferry"))!;
+    expect(viewFor(s, me).legal.light[ferry.id]!.every((o) => o.moonCount > 0)).toBe(true);
+    expect(Object.values(data(light(s, me, ferry.id)).taken).flat()).toEqual([]);
+  });
+
   const row = (s: GameState, who: string) => viewFor({ ...s, phase: "over" }, who).final!.find((f) => f.player === who)!;
 
   it("has 60 shares, and every tag is a company", () => {
     expect(COMPANIES.reduce((sum, c) => sum + c.shares, 0)).toBe(60);
-    for (const tag of lanes.flatMap((l) => l.tags ?? [])) expect(COMPANIES.map((c) => c.tag)).toContain(tag);
+    for (const tag of lanes.flatMap((l) => l.tags ?? []).filter((t) => t !== "ferry")) expect(COMPANIES.map((c) => c.tag)).toContain(tag);
   });
 
   it("asks only when there is a choice", () => {
@@ -90,10 +106,10 @@ describe("shares", () => {
     expect(row(end, "p0").bonuses.find((b) => b.label === "Shares")!.points).toBe(14);
   });
 
-  it("scores 15 for most joined and nothing for the longest path", () => {
+  it("scores 15 for most tickets and nothing for the longest path", () => {
     const { s, me } = start(3, "pennsylvania");
     joinAll(s, me);
     expect(row(s, me)).toMatchObject({ pathBonus: 0 });
-    expect(row(s, me).bonuses).toContainEqual({ label: "Most joined", points: 15 });
+    expect(row(s, me).bonuses).toContainEqual({ label: "Most tickets", points: 15 });
   });
 });

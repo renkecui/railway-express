@@ -40,6 +40,29 @@ describe("Poland", () => {
     for (const seed of [3, 8]) { play(voyage, n, seed); play(voyage, n, seed, true); }
   });
 
+  it("deals 4 tickets of 35 and 35 trains", () => {
+    const s = createGame(seats(2), 7, voyage);
+    expect(viewFor(s, "p0").offer).toMatchObject({ min: 2 });
+    expect(viewFor(s, "p0").offer!.commissions).toHaveLength(4);
+    expect(s.players[0]!.lanterns).toBe(35);
+    expect(chart.commissions).toHaveLength(35);
+  });
+
+  it("closes the second route of a double with few players, except towards another country", () => {
+    const abroad = (id: string) => chart.islands.find((i) => i.id === id)!.tags !== undefined;
+    const pairs = chart.lanes.filter((l) => l.side === 1);
+    const inside = pairs.find((l) => !abroad(l.from) && !abroad(l.to))!, border = pairs.find((l) => abroad(l.from) !== abroad(l.to))!;
+    const second = (n: number, lane: typeof inside, who: number) => {
+      const s = started(n);
+      s.lit[lane.id.replace(/-2$/, "")] = "p0";
+      s.turn = who;
+      return applyAction(s, `p${who}`, { type: "light", lane: lane.id, cargo: "moon" }).ok;
+    };
+    expect([2, 3, 4].map((n) => second(n, inside, 1))).toEqual([false, false, true]);
+    expect([2, 3, 4].map((n) => second(n, border, 1))).toEqual([true, true, true]);
+    expect(second(2, border, 0)).toBe(false); // never both for one player
+  });
+
   it("pays when a network joins two neighbours, and again for a third", () => {
     let s = light(started(), 0, "berlin", "szczecin");
     s = light(s, 0, "berlin", "dresden"); // the same land twice
@@ -54,7 +77,7 @@ describe("Poland", () => {
     expect([...data(s).cards.p0!].sort((a, b) => a - b)).toEqual([4, 6, 7, 7, 10]);
     expect(data(s).stacks).toMatchObject({ germany: [3], czechia: [4, 2], slovakia: [4, 2] });
     const final = viewFor({ ...s, phase: "over" }, "p0").final!;
-    expect(final[0]!.bonuses).toEqual([{ label: "Neighbour cards", points: 34 }]);
+    expect(final[0]!.bonuses).toEqual([{ label: "Country cards", points: 34 }]);
     expect(final[0]!.pathBonus).toBe(0);
   });
 

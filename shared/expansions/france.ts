@@ -1,15 +1,13 @@
 import { CARGOES, type Cargo, type Lane } from "../chart.ts";
 import { chartFrom } from "../charting.ts";
-import { defineTwist, STANDARD, type Expansion, type Table } from "../expansion.ts";
+import { defineTwist, type Expansion, type Table } from "../expansion.ts";
 import type { PlayerState } from "../state.ts";
-import type { PlayerId } from "../types.ts";
+import { CARD_NAMES, type PlayerId } from "../types.ts";
 import { cheapestWay, isJoined, mostJoined, stillFree, twinOf } from "./france-ways.ts";
 
-/** Markers of each cargo by lane length. Unverified: the published set has 64 pieces, but how they divide is not in its rules. */
-export const MARKERS: readonly number[] = [0, 0, 3, 3, 2, 1, 1];
+/** Track pieces of each colour by length: 8 in all, 64 for the eight colours as published. Unverified: how they divide by length. */
+export const MARKERS: readonly number[] = [0, 0, 2, 3, 1, 1, 1];
 const PAGE = 8;
-/** Published: 40 trains against the usual 45. */
-const LANTERNS = Math.round((STANDARD.lanterns * 40) / 45);
 
 interface Data {
   /** lane id -> the marker laid there. It stays on record when the lane is lit, but is back in the supply. */
@@ -27,10 +25,10 @@ export function markersLeft(t: Pick<T, "data" | "lit" | "lane">, cargo: Cargo, l
   return MARKERS[length]! - out.length;
 }
 
-/** With 2 or 3 players only one lane of a pair is ever charted. */
+/** With 2 or 3 players only one route of a double is ever built. */
 const shutByTwin = (t: T, lane: Lane): boolean => {
   const twin = twinOf(t, lane);
-  return t.players.length <= 3 && twin !== undefined && (t.data.charted[twin.id] !== undefined || t.lit[twin.id] !== undefined);
+  return t.players.length < t.tuning.twinSeats && twin !== undefined && (t.data.charted[twin.id] !== undefined || t.lit[twin.id] !== undefined);
 };
 
 function chartable(t: T): { lane: Lane; cargoes: Cargo[] }[] {
@@ -98,7 +96,7 @@ const twist = defineTwist<Data>({
   cargo: (t, lane) => t.data.charted[lane.id],
   blocked(t, _p, lane) {
     if (!isMarkerLane(lane) || t.data.charted[lane.id]) return null;
-    return shutByTwin(t, lane) ? { why: "With 2 or 3 players only one of those twin lanes can be charted.", forever: true } : { why: "Nobody has charted that lane yet." };
+    return shutByTwin(t, lane) ? { why: "With 2 or 3 players only one route of a double can be built.", forever: true } : { why: "Nobody has built that track yet." };
   },
   drew(t, p) {
     t.data.owing = chartable(t).length > 0 ? p.id : null;
@@ -111,11 +109,11 @@ const twist = defineTwist<Data>({
     const name = (id: string) => t.island(id).name;
     return [
       ...page.map(({ lane, cargo, worth, onWay }) => ({
-        id: `${cargo} ${lane.id}`, label: `${name(lane.from)} to ${name(lane.to)}: ${lane.length} ${cargo}`,
-        detail: `You hold ${p.hand[cargo]} ${cargo}.${onWay ? " On the way to a commission of yours." : ""}`,
-        group: "Chart a lane", at: lane.id, endsTurn: false, worth,
+        id: `${cargo} ${lane.id}`, label: `${name(lane.from)} to ${name(lane.to)}: ${lane.length} ${CARD_NAMES[cargo]}`,
+        detail: `You hold ${p.hand[cargo]} ${CARD_NAMES[cargo]}.${onWay ? " On the way for a ticket of yours." : ""}`,
+        group: "Build a track", at: lane.id, endsTurn: false, worth,
       })),
-      ...(more ? [{ id: "more", label: "Show other lanes", group: "Chart a lane", endsTurn: false, worth: -100 }] : []),
+      ...(more ? [{ id: "more", label: "Show other tracks", group: "Build a track", endsTurn: false, worth: -100 }] : []),
     ];
   },
   choose(t, p, id) {
@@ -124,29 +122,29 @@ const twist = defineTwist<Data>({
     t.data.charted[lane] = cargo;
     t.data.owing = null;
     const { from, to, length } = t.lane(lane);
-    t.note(p.id, `charted ${t.island(from).name} to ${t.island(to).name} for ${length} ${cargo}`);
+    t.note(p.id, `built ${t.island(from).name} to ${t.island(to).name}: ${length} ${CARD_NAMES[cargo]}`);
   },
   final: mostJoined,
   view(t) {
     const open = chartable(t).length;
-    return { status: open > 0 ? `${open} lanes can still be charted.` : "No lane is left to chart." };
+    return { status: open > 0 ? `${open} track${open === 1 ? "" : "s"} can still be built.` : "No track is left to build." };
   },
 });
 
 export const france: Expansion = {
   id: "france", name: "Uncharted France", inspiredBy: "Map Collection 6: France",
-  blurb: "Most lanes have no cargo until someone charts them, so every card you draw also shapes the map.",
+  blurb: "Most routes have no colour until someone builds their track, so every card you draw also shapes the map.",
   rules: [
-    "Lanes marked as marker lanes start uncharted, with no cargo, and nobody may light them yet. The other lanes are ready from the start.",
-    "Each time you draw cards, from the market or the deck, you must then chart one uncharted lane: lay a cargo marker of its length on it. From then on anyone may light it with that cargo.",
-    `Each cargo has ${MARKERS[2]} markers of length 2, ${MARKERS[3]} of length 3, ${MARKERS[4]} of length 4, ${MARKERS[5]} of length 5 and ${MARKERS[6]} of length 6. When a marked lane is lit, its marker goes back to the supply.`,
-    "You are shown 8 markers at a time, first those on the way to your own commissions. Ask for other lanes to see the rest.",
-    "With 2 or 3 players only one lane of a pair can be charted. If no lane can be charted, you skip it.",
-    `You start with 8 cards and ${LANTERNS} lanterns. You are dealt 5 commissions and keep at least 3. Later you draw 4 and keep at least 1.`,
-    "At the end the longest path scores 10 and whoever joined the most commissions scores 15. Everyone tied for either scores.",
+    "The pale, dashed routes are track beds. Nobody may claim one until its track is built. The other routes are ready from the start.",
+    "Each time you draw cards, you must then build one track: lay a track piece of the same length on a track bed. Its colour becomes the colour of the route, and anyone may claim it from then on.",
+    `Each colour has ${MARKERS[2]} pieces of 2 spaces, ${MARKERS[3]} of 3, and ${MARKERS[4]} each of 4, 5 and 6: 64 pieces in all. When a route is claimed, its piece goes back to the supply.`,
+    "You are shown 8 possible tracks at a time, first those on the way for your own tickets. Ask for other tracks to see the rest.",
+    "With 2 or 3 players only one route of a double can be built. If no track can be built, you skip it.",
+    "Everyone has 40 trains and starts with 8 cards. You are dealt 5 tickets and keep at least 3. Later you draw 4 and keep at least 1.",
+    "At the end the longest path scores 10 and whoever completed the most tickets scores 15. Everyone tied for either scores.",
   ],
   players: { min: 2, max: 5 },
-  tuning: { lanterns: LANTERNS, startingCards: 8, setupOffer: 5, setupKeep: 3, playOffer: 4 },
+  tuning: { lanterns: 40, startingCards: 8, setupOffer: 5, setupKeep: 3, playOffer: 4 },
   twist,
   chart: chartFrom({
     places: {
@@ -160,34 +158,35 @@ export const france: Expansion = {
       toulouse: "Toulouse @ 468,580", montpellier: "Montpellier @ 655,570", marseille: "Marseille @ 768,590 port", nice: "Nice @ 910,570",
     },
     lanes: [
-      "calais rouen 2 open marker-lane", "calais lille 3 pearl", "calais lehavre 4 open marker-lane", "lille reims 2 coral", "amiens rouen 1 kelp",
-      "amiens paris 1 coral", "amiens lille 2 open", "amiens calais 2 amber", "lehavre rouen 2 open", "cherbourg saintmalo 2 open",
-      "cherbourg lehavre 2 open marker-lane", "brest lorient 2 coral", "brest saintmalo 4 open marker-lane", "brest cherbourg 6 open marker-lane",
-      "rennes saintmalo 2 azure", "lorient saintmalo 2 kelp", "lorient rennes 3 plum", "lorient nantes 3 open marker-lane",
+      "calais rouen 2 open marker-lane", "calais lille 3 pearl", "calais lehavre 4 open marker-lane", "lille reims 2 amber", "amiens rouen 1 pearl",
+      "amiens paris 1 azure", "amiens lille 2 open", "amiens calais 2 kelp", "lehavre rouen 2 open", "cherbourg saintmalo 2 open",
+      "cherbourg lehavre 2 open marker-lane", "brest lorient 2 jet", "brest saintmalo 4 open marker-lane", "brest cherbourg 6 open marker-lane",
+      "rennes saintmalo 2 amber", "lorient saintmalo 2 plum", "lorient rennes 3 azure", "lorient nantes 3 open marker-lane",
       "nantes tours 3 open marker-lane", "nantes rennes 2 open marker-lane", "lemans paris 3 open marker-lane", "lemans paris 3 open marker-lane",
       "lemans tours 2 open marker-lane", "lemans rennes 2 open marker-lane", "lemans orleans 3 open marker-lane", "paris troyes 3 open marker-lane",
       "paris troyes 3 open marker-lane", "paris reims 3 open marker-lane", "paris reims 3 open marker-lane", "paris rouen 2 open marker-lane",
       "paris rouen 2 open marker-lane", "reims troyes 2 open", "metz reims 3 open marker-lane", "metz strasbourg 3 open marker-lane",
-      "metz mulhouse 4 open marker-lane", "orleans paris 2 open marker-lane", "orleans paris 2 open marker-lane",
-      "orleans tours 3 open marker-lane", "orleans tours 3 open marker-lane", "dijon lyon 2 open marker-lane", "dijon lyon 2 open marker-lane",
-      "dijon troyes 3 open marker-lane", "dijon mulhouse 3 open marker-lane", "mulhouse strasbourg 2 plum", "geneve grenoble 2 open",
-      "geneve mulhouse 2 open marker-lane", "geneve lyon 3 open marker-lane", "bourges dijon 4 open marker-lane",
-      "bourges clermont 2 open marker-lane", "bourges orleans 2 open marker-lane", "bourges troyes 3 open marker-lane", "poitiers tours 1 open",
-      "larochelle nantes 2 amber", "larochelle poitiers 3 open marker-lane", "limoges poitiers 2 amber", "limoges toulouse 2 open",
-      "clermont lyon 3 open marker-lane", "clermont lyon 3 open marker-lane", "clermont montpellier 2 open",
-      "clermont limoges 2 kelp", "lyon marseille 3 open marker-lane", "grenoble marseille 2 azure",
-      "grenoble lyon 2 open marker-lane", "grenoble nice 2 open marker-lane", "bordeaux limoges 4 open marker-lane",
-      "bordeaux larochelle 2 pearl", "bordeaux poitiers 2 open marker-lane", "bordeaux toulouse 3 open marker-lane", "bayonne bordeaux 2 azure",
+      "metz mulhouse 4 open marker-lane", "orleans paris 2 open marker-lane", "orleans paris 2 open marker-lane", "orleans tours 3 open marker-lane",
+      "orleans tours 3 open marker-lane", "dijon lyon 2 open marker-lane", "dijon lyon 2 open marker-lane", "dijon troyes 3 open marker-lane",
+      "dijon mulhouse 3 open marker-lane", "mulhouse strasbourg 2 coral", "geneve grenoble 2 open", "geneve mulhouse 2 open marker-lane",
+      "geneve lyon 3 open marker-lane", "bourges dijon 4 open marker-lane", "bourges clermont 2 open marker-lane",
+      "bourges orleans 2 open marker-lane", "bourges troyes 3 open marker-lane", "poitiers tours 1 open", "larochelle nantes 2 kelp",
+      "larochelle poitiers 3 open marker-lane", "limoges poitiers 2 copper", "limoges toulouse 2 open", "clermont lyon 3 open marker-lane",
+      "clermont lyon 3 open marker-lane", "clermont montpellier 2 open", "clermont limoges 2 jet", "lyon marseille 3 open marker-lane",
+      "grenoble marseille 2 copper", "grenoble lyon 2 open marker-lane", "grenoble nice 2 open marker-lane", "bordeaux limoges 4 open marker-lane",
+      "bordeaux larochelle 2 coral", "bordeaux poitiers 2 open marker-lane", "bordeaux toulouse 3 open marker-lane", "bayonne bordeaux 2 plum",
       "bayonne larochelle 3 open marker-lane", "bayonne nantes 5 open marker-lane", "montpellier toulouse 5 open marker-lane",
       "marseille montpellier 2 open marker-lane", "marseille montpellier 2 open marker-lane", "marseille nice 4 open marker-lane",
     ],
     trips: [
       "nantes poitiers", "lehavre paris", "rennes tours", "clermont toulouse", "marseille nice", "brest saintmalo", "metz mulhouse", "orleans rouen",
       "amiens bourges", "bayonne tours", "limoges lyon", "calais cherbourg", "grenoble strasbourg", "reims strasbourg", "bayonne lemans",
-      "clermont reims", "limoges troyes", "bordeaux lorient", "lyon orleans", "dijon lille", "marseille orleans", "bordeaux bourges", "amiens limoges",
-      "lille lyon", "calais dijon", "lehavre tours", "poitiers troyes", "larochelle paris", "dijon toulouse", "geneve reims", "bourges larochelle",
-      "lemans montpellier", "montpellier rouen", "nantes strasbourg", "brest metz", "cherbourg grenoble", "nice rennes", "geneve saintmalo",
-      "lorient mulhouse",
+      "clermont reims", "limoges troyes", "bordeaux lorient", "lyon orleans", "dijon lille", "marseille orleans", "bordeaux bourges", "rouen lorient",
+      "amiens limoges", "lille lyon", "calais dijon", "lehavre tours", "poitiers troyes", "larochelle paris", "dijon toulouse", "geneve reims",
+      "bourges larochelle", "lemans montpellier", "montpellier rouen", "nantes montpellier", "lehavre poitiers", "grenoble lille", "calais bordeaux",
+      "marseille amiens", "bordeaux geneve", "poitiers mulhouse", "metz cherbourg", "brest clermont", "troyes bayonne", "metz nantes",
+      "larochelle nice", "toulouse lehavre", "grenoble rennes", "saintmalo marseille", "larochelle mulhouse", "nantes strasbourg", "brest metz",
+      "cherbourg grenoble", "nice rennes", "geneve saintmalo", "lorient mulhouse", "nice cherbourg", "brest strasbourg",
     ],
   }),
 };

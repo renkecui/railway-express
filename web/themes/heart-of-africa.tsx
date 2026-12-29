@@ -13,11 +13,6 @@ const BAOBABS = [[820, 460], [195, 530], [470, 610], [675, 555]] as const;
 const MOUNTAINS = [[770, 150, 24], [800, 170, 18], [900, 130, 22], [735, 180, 16], [845, 265, 20], [650, 265, 15], [575, 345, 15], [660, 365, 16], [640, 445, 18], [720, 520, 18], [815, 390, 13], [590, 470, 16], [120, 200, 15], [285, 600, 18], [200, 545, 13], [585, 560, 14], [680, 420, 14]] as const;
 const RIVERS = "M150 424Q190 420 238 395Q300 360 330 318Q350 280 400 262Q450 262 492 295Q520 340 515 400Q512 460 540 505M330 300Q325 240 330 195M390 415Q350 380 300 362M640 40Q640 110 630 195Q650 240 690 262M820 90Q760 60 690 70Q660 78 645 92M430 560Q520 600 600 585Q680 600 770 640M255 290Q280 300 330 312";
 
-const angleOf = ({ hit }: DrawnLane) => {
-  const n = hit.match(/-?[\d.]+/g)!.map(Number), l = n.length;
-  return (Math.atan2(n[l - 1]! - n[1]!, n[l - 2]! - n[0]!) * 180) / Math.PI;
-};
-
 /** A length of cloth: narrow strips sewn side by side, their blocks out of step. */
 function Cloth({ x, width }: { x: number; width: number }) {
   return <rect x={x} y="-500" width={width} height="1650" fill="url(#af-weave)" stroke="#24140c" strokeWidth="4" />;
@@ -119,30 +114,15 @@ export const heartOfAfrica: Theme = {
   Way: ({ lane, lit }) => lit
     ? <><path className="af-band" d={lane.rope} /><path className="af-band-in" d={lane.rope} /><path className="af-band-dots" d={lane.rope} /></>
     : <path className="af-strip" d={lane.rope} />,
-  // The edge of the cloth tells the terrain: straight for savanna, scalloped for forest, notched for mountain.
-  Space: ({ lane }) => {
-    const terrain = lane.tags?.[0];
-    return (
-      <g transform={`rotate(${angleOf(lane).toFixed(1)})`}>
-        <path className="af-cloth" d={
-          terrain === "mountain" ? "M-9-7L-6-10L-3-7L0-10L3-7L6-10L9-7V7L6 10L3 7L0 10L-3 7L-6 10L-9 7Z"
-          : terrain === "forest" ? "M-9-7Q-6-11-3-7Q0-11 3-7Q6-11 9-7V7Q6 11 3 7Q0 11-3 7Q-6 11-9 7Z"
-          : "M-9-8.500H9V8.500H-9Z"} />
-        {terrain !== "forest" && terrain !== "mountain" && <path className="af-stitch" d="M-9-6.500H9M-9 6.500H9" />}
-      </g>
-    );
+  // A stitch along the space tells the terrain: straight for savanna, scalloped for forest, peaked for mountain.
+  Sign: ({ lane, lit }) => {
+    if (lit) return null;
+    const w = lane.size / 2 - 1, terrain = lane.tags?.[0];
+    const edge = terrain === "mountain" ? `L${-w / 2}-8.500L0-5.600L${w / 2}-8.500L${w}-5.600` : terrain === "forest" ? `Q${-w / 2}-10 0-5.600Q${w / 2}-10 ${w}-5.600` : `H${w}`;
+    return <g className={`af-edge af-${terrain}`}><path d={`M${-w}-5.600${edge}`} /><path transform="scale(1 -1)" d={`M${-w}-5.600${edge}`} /></g>;
   },
-  Lantern: () => (
-    <g stroke="#24140c" strokeWidth="1.500" strokeLinejoin="round">
-      <path fill="#8b4a28" d="M-4-12.500H4V-8H-4Z" />
-      <path fill="currentColor" d="M-5-9H5Q12-4 11 3Q9 11 0 11.500Q-9 11-11 3Q-12-4-5-9Z" />
-      <circle r="6.800" cy="1" fill="#ffe7ae" strokeWidth=".9" strokeDasharray="1.500 1.500" />
-    </g>
-  ),
   terms: {
     place: "city", places: "cities",
-    tide: "river level", tides: { high: "High", falling: "Falling", low: "Low", rising: "Rising" },
-    shoal: "river lane", shoals: "river lanes",
     ending: "The journal is full",
   },
 };

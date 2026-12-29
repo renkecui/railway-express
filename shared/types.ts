@@ -31,6 +31,8 @@ export interface PaymentOption {
   with?: string;
   /** Says what the variant does, such as "and double the points". */
   label?: string;
+  /** Trains it uses and points it scores, where they differ from the plain route. */
+  trains?: number; points?: number;
   /** Points a bot should reckon the variant gains (or costs, if negative) beyond the plain lane. */
   worth?: number;
 }

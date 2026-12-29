@@ -21,32 +21,33 @@ describe("Cloud Passes", () => {
   it("has a sound chart", () => expect(chartFaults(chart)).toEqual([]));
   it("can be played", { timeout: 60_000 }, () => { for (const n of [2, 3, 4, 5]) for (const wild of [false, true]) for (const seed of [3, 4]) play(voyage, n, seed, wild); });
 
-  it("loses 1 lantern on short passes, 2 on long ones and none elsewhere", () => {
+  it("loses 1 train on short passes, 2 on long ones and none elsewhere", () => {
     expect(crossings(shortPass)).toBe(1);
     expect(crossings(longPass)).toBe(2);
     expect(chart.lanes.filter((l) => !l.tags).every((l) => crossings(l) === 0)).toBe(true);
   });
 
-  it.each([shortPass, longPass])("scores 2 for every lantern lost on $id", (lane) => {
+  it.each([shortPass, longPass])("scores 2 for every train lost on $id", (lane) => {
     const r = applyAction(table(), "p0", { type: "light", lane: lane.id, cargo: "moon" });
     if (!r.ok) throw new Error(r.error);
     const p = r.state.players[0]!;
-    expect(p.lanterns).toBe(30 - lane.length - crossings(lane));
+    expect(p.lanterns).toBe(45 - lane.length - crossings(lane));
     expect(p.lanePoints).toBe(LANE_POINTS[lane.length]! + 2 * crossings(lane));
     expect(p.hand.moon).toBe(6 - lane.length);
     expect(viewFor(r.state, "p1").extras.tallies).toContainEqual({ player: "p0", label: "Lost in the mountains", value: crossings(lane) });
   });
 
-  it("needs lanterns for the loss too", () => {
+  it("needs trains for the loss too", () => {
     const withLanterns = (n: number) => table((s) => { s.players[0]!.lanterns = n; });
     const light = { type: "light", lane: longPass.id, cargo: "moon" } as const;
     expect(applyAction(withLanterns(longPass.length + 2), "p0", light).ok).toBe(true);
     expect(applyAction(withLanterns(longPass.length + 1), "p0", light).ok).toBe(false);
   });
 
-  it("gives 10 for the most places joined and nothing for the longest path", () => {
+  it("gives 10 for the most cities connected and nothing for the longest path", () => {
     const end = (lit: Record<string, string>) => {
-      const r = applyAction(table((s) => { s.lit = lit; s.lastTurns = 1; }), "p0", { type: "blind" });
+      const first = applyAction(table((s) => { s.lit = lit; s.lastTurns = 1; }), "p0", { type: "blind" });
+      const r = first.ok ? applyAction(first.state, "p0", { type: "blind" }) : first;
       if (!r.ok) throw new Error(r.error);
       return viewFor(r.state, "p0").final!;
     };

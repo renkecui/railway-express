@@ -7,12 +7,12 @@ import { chartFaults, play, seats } from "./harness.ts";
 
 const chart = heartOfAfrica.chart!;
 const voyage = { chart: "heart-of-africa", addons: [] };
-const none = { coral: 0, amber: 0, kelp: 0, azure: 0, pearl: 0, plum: 0, moon: 0 };
+const none = { plum: 0, pearl: 0, azure: 0, amber: 0, copper: 0, jet: 0, coral: 0, kelp: 0, moon: 0 };
 type Held = Record<string, number>;
-interface Data { second: string | null; held: Record<string, Held>; open: string[]; deck: string[]; used: string[] }
+interface Data { held: Record<string, Held>; open: string[]; deck: string[]; used: string[] }
 const dataOf = (s: GameState) => s.twists!["heart-of-africa"] as Data;
-const short = chart.lanes.find((l) => l.cargo === "amber" && !l.shoal && l.length <= 3)!;
-const long = chart.lanes.find((l) => l.cargo && !l.shoal && l.length >= 4)!;
+const short = chart.lanes.find((l) => l.cargo === "amber" && l.length <= 3)!;
+const long = chart.lanes.find((l) => l.cargo && l.length >= 4)!;
 
 function table(hand: Partial<Record<Card, number>>, terrain: string, mine: number, theirs: number): GameState {
   const s = createGame(seats(2), 3, voyage);
@@ -58,15 +58,26 @@ describe("heart of africa", () => {
   it("counts lanes of any one cargo as mountain", () => {
     for (const l of chart.lanes) if (!l.cargo) expect(l.tags).toEqual(["mountain"]);
   });
-  it("draws two cards, the first of them terrain", () => {
+  it("sorts the eight colours into the three terrains", () => {
+    const by = { coral: "savanna", amber: "savanna", copper: "savanna", kelp: "forest", azure: "forest", plum: "forest", pearl: "mountain", jet: "mountain" };
+    for (const l of chart.lanes) if (l.cargo) expect(l.tags).toEqual([by[l.cargo]]);
+  });
+  it("counts a terrain card as the first or the second of two draws", () => {
     const count = (s: GameState) => Object.values(dataOf(s).held.p0!).reduce((a, b) => a + b, 0);
     const cards = (s: GameState) => Object.values(s.players[0]!.hand).reduce((a, b) => a + b, 0);
-    const one = act(table({}, "forest", 0, 0), { type: "choose", id: `heart-of-africa/${dataOf(table({}, "forest", 0, 0)).open[0]}` });
-    expect([count(one), one.turn, viewFor(one, "p0").legal.must, dataOf(one).open.length]).toEqual([1, 0, true, 2]);
-    const two = act(one, { type: "choose", id: "heart-of-africa/deck" });
-    expect([count(two), cards(two), two.turn]).toEqual([2, 0, 1]);
-    const mixed = act(one, { type: "choose", id: "heart-of-africa/cargo" });
-    expect([count(mixed), cards(mixed), mixed.turn]).toEqual([1, 1, 1]);
+    const state = (s: GameState) => [count(s), cards(s), s.turn];
+    const start = table({}, "forest", 0, 0);
+    start.market = ["moon", "coral", "amber", "kelp", "jet"];
+    const deck: Action = { type: "choose", id: "heart-of-africa/deck" }, open: Action = { type: "choose", id: `heart-of-africa/${dataOf(start).open[0]}` };
+    const one = act(start, open);
+    expect(state(one)).toEqual([1, 0, 0]);
+    expect(dataOf(one).open).toHaveLength(2);
+    expect(viewFor(one, "p0").legal.take).not.toContain("moon");
+    expect(state(act(one, deck))).toEqual([2, 0, 1]);
+    expect(state(act(one, { type: "take", card: "coral" }))).toEqual([1, 1, 1]);
+    expect(state(act(act(start, { type: "take", card: "coral" }), open))).toEqual([1, 1, 1]);
+    expect(state(act(act(start, { type: "blind" }), deck))).toEqual([1, 1, 1]);
+    expect(state(act(start, { type: "take", card: "moon" }))).toEqual([0, 1, 1]);
   });
   it("scores 10 for the most commissions and nothing for the longest path", () => {
     const s = table({}, "forest", 0, 0);
@@ -79,7 +90,7 @@ describe("heart of africa", () => {
     }
     s.phase = "over";
     const [a, b] = viewFor(s, "p0").final!;
-    expect(a).toMatchObject({ pathBonus: 0, bonuses: [{ label: "Most commissions", points: 10 }] });
+    expect(a).toMatchObject({ pathBonus: 0, bonuses: [{ label: "Most tickets", points: 10 }] });
     expect(b!.bonuses[0]!.points).toBe(0);
   });
 });

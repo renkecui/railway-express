@@ -2,7 +2,7 @@
 [data-theme="team-asia"]:root, [data-theme="team-asia"][data-theme] {
   --deep: #18213f; --panel: #1d274b; --raised: #2d3a68; --edge: #56629a; --contour: #56629a;
   --ink: #1a1226; --text: #f6e8cc; --soft: #c9bfae; --lamp: #f2b03d; --lamp-deep: #d98f22; --land: #7a2824; --land-edge: #f0d9a8; --sand: #e7b75a;
-  --coral: #ff8f73; --amber: #f7c044; --kelp: #8fd07a; --azure: #7cc0f5; --pearl: #f7ecd6; --plum: #dba6ee; --moon: #d3dcf4; --open: #c3b7a6;
+  --coral: #e8564a; --amber: #f5cf3a; --kelp: #69bf62; --azure: #62aef0; --pearl: #f8f1e0; --plum: #f09ac6; --copper: #f08a2c; --jet: #1d1b22; --moon: #d3dcf4; --open: #c3b7a6;
   --serif: Rockwell, "Rockwell Nova", "Roboto Slab", "Iowan Old Style", Georgia, serif;
 }
 [data-theme="team-asia"] :is(.side, .tray, .shore-panel) { background-image: repeating-linear-gradient(135deg, #ffffff06 0 3px, transparent 3px 9px), repeating-linear-gradient(45deg, #ffffff06 0 3px, transparent 3px 9px); }
@@ -19,12 +19,9 @@
 [data-theme="team-asia"] .modal { border: 2px solid var(--lamp); border-radius: 0; box-shadow: 0 0 0 5px #9c2f2a; }
 [data-theme="team-asia"] .modal::backdrop { background: #100c20c0; }
 [data-theme="team-asia"] .last-turns { background: #9c2f2a; }
-[data-theme="team-asia"] .log-tide { color: #a8c4f5; }
 [data-theme="team-asia"] .tag { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 5px), 90% 100%, 80% calc(100% - 5px), 70% 100%, 60% calc(100% - 5px), 50% 100%, 40% calc(100% - 5px), 30% 100%, 20% calc(100% - 5px), 10% 100%, 0 calc(100% - 5px)); }
 [data-theme="team-asia"] .hand .is-none { clip-path: none; border-radius: 0; }
 [data-theme="team-asia"] .tag-moon { --cargo: #46589c; }
-[data-theme="team-asia"] .tide-water { fill: #9c2f2a; }
-[data-theme="team-asia"] .tide-line { stroke: #f0d9a8; } [data-theme="team-asia"] .tide-stop { fill: #f0d9a8; }
 
 [data-theme="team-asia"] .ta-sea { fill: #1c2a56; }
 [data-theme="team-asia"] .ta-ikat { fill: none; stroke: #3a5196; stroke-width: 2.4; opacity: .6; }
@@ -50,19 +47,15 @@
 [data-theme="team-asia"] .ta-tile { fill: #2f7f8f; } [data-theme="team-asia"] .ta-arch { fill: #1a1f42; }
 
 [data-theme="team-asia"] .ta-strap { fill: none; stroke: #1a1226; stroke-width: 8; opacity: .7; }
-[data-theme="team-asia"] .ta-stitch { fill: none; stroke: currentColor; stroke-width: 2; stroke-dasharray: 5 4; opacity: .85; }
-[data-theme="team-asia"] .ta-strap.is-lit { stroke-width: 11; opacity: 1; } [data-theme="team-asia"] .ta-stitch.is-lit { stroke-width: 6; stroke-dasharray: 8 2; opacity: 1; }
-[data-theme="team-asia"] .ta-space { fill: #1a1226; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
-[data-theme="team-asia"] .lane.is-open .ta-space { fill: #54340f; stroke-width: 3; }
+[data-theme="team-asia"] .ta-strap.is-lit { stroke-width: 11; opacity: 1; }
 [data-theme="team-asia"] .lane.is-open .ta-strap { stroke: #f2b03d; stroke-width: 9; opacity: 1; }
-[data-theme="team-asia"] .lane.is-open .ta-stitch { stroke: #1a1226; opacity: 1; }
 [data-theme="team-asia"] .lane.is-muted { opacity: .62; }
-[data-theme="team-asia"] .ta-lamp { fill: currentColor; stroke: #1a1226; stroke-width: 2; }
-[data-theme="team-asia"] .ta-lamp-in { fill: #fff0cf; stroke: #1a1226; stroke-width: 1; }
-[data-theme="team-asia"] .sandbar { stroke: #6f8f4e; opacity: .5; } [data-theme="team-asia"] .grains { stroke: #cfe09a; }
-[data-theme="team-asia"] .tide-high .sandbar { opacity: .75; }
-[data-theme="team-asia"] .tide-low .sandbar { stroke: #cfd6e8; opacity: .4; } [data-theme="team-asia"] .tide-low .is-shoal .ta-space { stroke-dasharray: 3 3; }
 [data-theme="team-asia"] .island-name { fill: #fff3d9; stroke: #2a0e12; stroke-width: 4; }
 [data-theme="team-asia"] .lane-note { background: #1a1226; }
 [data-theme="team-asia"] body { background: var(--panel); }
-[data-theme="team-asia"] .market .tag-name { font-size: 10.5px; letter-spacing: -.02em; }
+[data-theme="team-asia"] .market .tag-name { font-size: 10px; letter-spacing: -.04em; }
+[data-theme="team-asia"] .log-swept { color: #a8c4f5; }
+[data-theme="team-asia"] .space { stroke: #1a1226; stroke-width: 1.4; }
+[data-theme="team-asia"] .lane.is-open .space { stroke: #ffe3a0; stroke-width: 2.4; }
+[data-theme="team-asia"] .train { stroke: #fff3d9; }
+[data-theme="team-asia"] .tag-jet { --cargo: #37333f; }

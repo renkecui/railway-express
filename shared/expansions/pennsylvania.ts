@@ -2,10 +2,10 @@ import type { Lane } from "../chart.ts";
 import { chartFrom } from "../charting.ts";
 import { defineTwist, type Expansion, type Table } from "../expansion.ts";
 import type { PlayerId } from "../types.ts";
-import { mostJoined } from "./france-ways.ts";
+import { ferryPayments, mostJoined } from "./france-ways.ts";
 
 interface Company { tag: string; name: string; shares: number; /** Points for the largest holder, the second and so on. */ pays: number[] }
-/** Share counts are the published ones. Company names are our own. */
+/** Share counts are those of the published rulebook. Company names are our own. */
 export const COMPANIES: readonly Company[] = [
   { tag: "keystone", name: "Keystone Trunk", shares: 15, pays: [30, 21, 14, 9, 6] },
   { tag: "potomac", name: "Potomac Western", shares: 10, pays: [20, 14, 9, 6, 4] }, // Unverified: the last two places
@@ -77,7 +77,7 @@ const twist = defineTwist<Data>({
   setup: () => ({ taken: Object.fromEntries(COMPANIES.map((c) => [c.tag, []])), owing: null }),
   payments: (t, p, lane, options) => {
     const worth = Math.max(0, ...onOffer(t, lane).map((tag) => worthOf(t, tag, p.id)));
-    return options.map((o) => ({ ...o, worth: (o.worth ?? 0) + worth }));
+    return (lane.tags?.includes("ferry") ? ferryPayments(options) : options).map((o) => ({ ...o, worth: (o.worth ?? 0) + worth }));
   },
   lit: (t, p, lane) => {
     const from = onOffer(t, lane);
@@ -109,27 +109,32 @@ const twist = defineTwist<Data>({
       ...mostJoined(t),
     ];
   },
-  view(t) {
+  view(t, you) {
     const count = (tag: string, who: PlayerId) => t.data.taken[tag]!.filter((s) => s.by === who).length;
     const holdings = (who: PlayerId) => COMPANIES.filter((c) => count(c.tag, who) > 0).map((c) => `${word(c.tag)} ${count(c.tag, who)}`).join(", ");
+    // Shares lie face down until the end, so others see only how many there are.
+    const total = (who: PlayerId) => COMPANIES.reduce((sum, c) => sum + count(c.tag, who), 0);
+    const shown = (who: PlayerId) => (t.phase === "over" || who === you || total(who) === 0 ? holdings(who) || "none" : `${total(who)} face down`);
     const remaining = COMPANIES.map((c) => `${word(c.tag)} ${left(t, c.tag)}`).join(", ");
     return {
-      status: `Shares left: ${remaining}.${t.players.length === 2 && holdings(ESTATE) ? ` The estate holds ${holdings(ESTATE)}.` : ""}`,
-      tallies: t.players.map((p) => ({ player: p.id, label: "Shares", value: holdings(p.id) || "none" })),
+      status: `Shares left: ${remaining}.${t.players.length === 2 && total(ESTATE) > 0 ? ` The estate holds ${shown(ESTATE)}.` : ""}`,
+      tallies: t.players.map((p) => ({ player: p.id, label: "Shares", value: shown(p.id) })),
     };
   },
 });
 
 export const pennsylvania: Expansion = {
   id: "pennsylvania", name: "Gilded Shares", inspiredBy: "Map Collection 5: Pennsylvania",
-  blurb: "Every lane you light earns a share in a company, and the largest holders collect at the end.",
+  blurb: "Every route you claim earns a share in a company, and the largest holders collect at the end.",
   rules: [
-    "Most lanes name one or two companies. When you light one, take a share of one of its companies that has any left. You choose if there are two. A few lanes name none.",
+    "Most routes name one or two companies. When you claim one, take the top share of one of its companies that has any left. You choose if there are two. A few routes name none.",
+    "Shares lie face down: during the game the others see only how many you hold.",
     `At the end each company pays its holders, the largest first. ${COMPANIES.map((c) => `${c.name}: ${c.shares} shares, paying ${c.pays.join(", ")}`).join(". ")}.`,
     "Between players with equally many shares of a company, whoever took their first one earlier ranks higher. Holders beyond the last paying place score nothing.",
-    "With 2 players there is also an estate. Each time you take a share, you put another share from the same lane's companies in the estate, if one is left. At the end half of the estate's shares, rounded up and drawn by lot, count when holders are ranked, but its points go to nobody.",
-    "Whoever joined the most commissions scores 15. Everyone tied for it scores.",
-    "You are dealt 5 commissions and keep at least 3. Later you draw 4 and keep at least 1.",
+    "With 2 players there is also an estate. Each time you take a share, you put another share from the same route's companies in the estate, if one is left. At the end half of the estate's shares, rounded up and drawn by lot, count when holders are ranked, but its points go to nobody.",
+    "The ferries to Ontario have a locomotive on one space: one of the cards you pay must be a locomotive. The two places in Ontario are not connected.",
+    "Whoever completed the most tickets scores 15. Everyone tied for it scores.",
+    "You are dealt 5 tickets and keep at least 3. Later you draw 4 and keep at least 1.",
     "There is no bonus for the longest path.",
   ],
   players: { min: 2, max: 5 },
@@ -137,7 +142,7 @@ export const pennsylvania: Expansion = {
   twist,
   chart: chartFrom({
     places: {
-      erie: "Erie @ 130,130", buffalo: "Buffalo @ 300,55 port", warren: "Warren @ 262,182", bradford: "Bradford @ 365,148",
+      ontariowest: "Ontario West @ 65,50", ontarioeast: "Ontario East @ 190,48", erie: "Erie @ 130,130", buffalo: "Buffalo @ 300,55 port", warren: "Warren @ 262,182", bradford: "Bradford @ 365,148",
       coudersport: "Coudersport @ 455,205", elmira: "Elmira @ 585,100", binghamton: "Binghamton @ 730,75", towanda: "Towanda @ 645,185",
       scranton: "Scranton @ 750,235", stroudsburg: "Stroudsburg @ 818,323", williamsport: "Williamsport @ 555,290", oilcity: "Oil City @ 195,265",
       youngstown: "Youngstown @ 70,335", dubois: "DuBois @ 330,300", lewistown: "Lewistown @ 470,385", altoona: "Altoona @ 378,440",
@@ -148,42 +153,46 @@ export const pennsylvania: Expansion = {
       atlanticcity: "Atlantic City @ 925,585", wilmington: "Wilmington @ 730,600", portjervis: "Port Jervis @ 890,215",
     },
     lanes: [
-      "erie warren 3 plum lakes keystone", "erie oilcity 3 amber keystone lakes", "buffalo warren 3 pearl keystone lakes",
-      "buffalo warren 3 open keystone", "buffalo erie 4 open northern keystone", "bradford coudersport 2 open mountain oil",
-      "bradford warren 2 coral keystone oil", "bradford buffalo 2 azure keystone", "coudersport williamsport 4 kelp northern susquehanna",
-      "coudersport elmira 4 amber", "elmira towanda 2 open susquehanna lakes", "binghamton towanda 3 plum susquehanna",
-      "binghamton elmira 3 kelp lakes susquehanna", "binghamton scranton 4 open lakes susquehanna",
-      "towanda williamsport 3 coral susquehanna northern", "scranton stroudsburg 3 amber lakes", "scranton towanda 2 open lakes susquehanna",
-      "oilcity pittsburgh 4 open keystone lakes", "oilcity warren 2 kelp keystone oil", "oilcity youngstown 3 coral lakes",
-      "dubois lewistown 4 pearl keystone potomac", "dubois pittsburgh 5 open potomac keystone", "dubois warren 3 open keystone potomac",
-      "lewistown sunbury 3 amber keystone", "lewistown williamsport 3 open keystone susquehanna", "altoona johnstown 2 amber keystone mountain",
-      "altoona johnstown 2 coral keystone potomac", "altoona lewistown 2 open keystone", "altoona lewistown 2 kelp keystone mountain",
-      "altoona chambersburg 3 plum keystone potomac", "altoona cumberland 4 azure mountain potomac", "johnstown pittsburgh 2 plum potomac",
-      "johnstown pittsburgh 2 pearl potomac keystone", "johnstown morgantown 3 azure potomac keystone",
-      "pittsburgh wheeling 3 kelp potomac keystone", "pittsburgh youngstown 3 azure northern", "morgantown wheeling 3 pearl",
-      "wheeling youngstown 4 open potomac northern", "cumberland johnstown 3 open potomac mountain", "cumberland morgantown 3 open potomac",
-      "sunbury williamsport 2 open susquehanna keystone", "sunbury williamsport 2 pearl anthracite northern",
-      "harrisburg lancaster 2 kelp anthracite keystone", "harrisburg lancaster 2 plum anthracite", "harrisburg reading 3 pearl anthracite keystone",
-      "harrisburg sunbury 2 azure anthracite susquehanna", "chambersburg harrisburg 3 open keystone anthracite",
-      "chambersburg cumberland 3 pearl potomac", "baltimore lancaster 2 amber keystone anthracite",
-      "baltimore wilmington 2 pearl potomac keystone", "baltimore harrisburg 3 open keystone anthracite", "lancaster reading 1 open",
-      "lancaster wilmington 2 coral keystone anthracite", "reading sunbury 2 open anthracite keystone", "allentown newyork 3 amber shore lakes",
-      "allentown newyork 3 open shore", "allentown reading 2 kelp anthracite shore", "allentown stroudsburg 2 azure shore lakes",
-      "allentown philadelphia 2 open shore anthracite", "philadelphia wilmington 2 open potomac", "hazleton reading 2 amber anthracite susquehanna",
-      "hazleton scranton 2 plum susquehanna lakes", "hazleton scranton 2 azure lakes anthracite", "hazleton stroudsburg 2 open shore",
-      "hazleton sunbury 3 coral anthracite susquehanna", "newyork philadelphia 4 coral shore keystone",
-      "newyork philadelphia 4 kelp keystone shore", "newyork portjervis 4 open lakes", "atlanticcity philadelphia 3 azure keystone shore",
-      "atlanticcity wilmington 4 open keystone potomac", "atlanticcity newyork 6 plum", "portjervis stroudsburg 3 open lakes",
-      "portjervis scranton 3 coral lakes susquehanna",
+      "erie warren 3 amber lakes keystone", "erie warren 3 coral keystone", "erie oilcity 3 kelp keystone lakes",
+      "buffalo warren 3 coral keystone lakes", "buffalo warren 3 open keystone", "buffalo erie 4 open northern keystone",
+      "buffalo erie 4 copper keystone", "bradford coudersport 2 open mountain oil", "bradford warren 2 pearl keystone oil",
+      "bradford buffalo 2 plum keystone", "coudersport williamsport 4 coral northern susquehanna", "coudersport elmira 4 azure",
+      "elmira towanda 2 open susquehanna lakes", "binghamton towanda 3 azure susquehanna", "binghamton elmira 3 jet lakes susquehanna",
+      "binghamton scranton 4 open lakes susquehanna", "towanda williamsport 3 pearl susquehanna northern", "scranton stroudsburg 3 pearl lakes",
+      "scranton stroudsburg 3 plum lakes", "scranton towanda 2 open lakes susquehanna", "oilcity pittsburgh 4 open keystone lakes",
+      "oilcity warren 2 azure keystone oil", "oilcity youngstown 3 copper lakes", "dubois lewistown 4 copper keystone potomac",
+      "dubois pittsburgh 5 open potomac keystone", "dubois pittsburgh 5 amber keystone", "dubois warren 3 open keystone potomac",
+      "lewistown sunbury 3 kelp keystone", "lewistown williamsport 3 open keystone susquehanna", "altoona johnstown 2 jet keystone mountain",
+      "altoona johnstown 2 amber keystone potomac", "altoona lewistown 2 open keystone", "altoona lewistown 2 amber keystone mountain",
+      "altoona chambersburg 3 coral keystone potomac", "altoona cumberland 4 azure mountain potomac", "johnstown pittsburgh 2 copper potomac",
+      "johnstown pittsburgh 2 plum potomac keystone", "johnstown morgantown 3 coral potomac keystone", "pittsburgh wheeling 3 kelp potomac keystone",
+      "pittsburgh youngstown 3 azure northern", "morgantown wheeling 3 copper", "wheeling youngstown 4 open potomac northern",
+      "cumberland johnstown 3 open potomac mountain", "cumberland morgantown 3 open potomac", "sunbury williamsport 2 open susquehanna keystone",
+      "sunbury williamsport 2 amber anthracite northern", "harrisburg lancaster 2 jet anthracite keystone", "harrisburg lancaster 2 azure anthracite",
+      "harrisburg reading 3 amber anthracite keystone", "harrisburg sunbury 2 coral anthracite susquehanna",
+      "chambersburg harrisburg 3 open keystone anthracite", "chambersburg harrisburg 3 pearl anthracite", "chambersburg cumberland 3 plum potomac",
+      "baltimore lancaster 2 plum keystone anthracite", "baltimore wilmington 2 kelp potomac keystone",
+      "baltimore harrisburg 3 open keystone anthracite", "baltimore harrisburg 3 pearl anthracite", "lancaster reading 1 open",
+      "lancaster wilmington 2 amber keystone anthracite", "reading sunbury 2 open anthracite keystone", "allentown newyork 3 jet shore lakes",
+      "allentown newyork 3 open shore", "allentown reading 2 coral anthracite shore", "allentown stroudsburg 2 kelp shore lakes",
+      "allentown philadelphia 2 open shore anthracite", "philadelphia wilmington 2 open potomac", "hazleton reading 2 pearl anthracite susquehanna",
+      "hazleton scranton 2 azure susquehanna lakes", "hazleton scranton 2 kelp lakes anthracite", "hazleton stroudsburg 2 open shore",
+      "hazleton sunbury 3 jet anthracite susquehanna", "newyork philadelphia 4 jet shore keystone", "newyork philadelphia 4 kelp keystone shore",
+      "newyork portjervis 4 open lakes", "newyork portjervis 4 copper lakes", "atlanticcity philadelphia 3 plum keystone shore",
+      "atlanticcity philadelphia 3 pearl shore", "atlanticcity wilmington 4 open keystone potomac", "atlanticcity newyork 6 plum",
+      "portjervis stroudsburg 3 open lakes", "portjervis scranton 3 jet lakes susquehanna", "erie ontariowest 2 open ferry",
+      "erie ontariowest 2 open ferry", "buffalo ontarioeast 2 open ferry", "buffalo ontarioeast 2 open ferry",
     ],
     trips: [
       "harrisburg wilmington", "binghamton scranton", "philadelphia reading", "allentown scranton", "dubois oilcity", "cumberland pittsburgh",
-      "johnstown wheeling", "bradford williamsport", "binghamton williamsport", "atlanticcity stroudsburg", "morgantown youngstown",
-      "portjervis reading", "allentown towanda", "warren williamsport", "elmira reading", "altoona lancaster", "dubois harrisburg",
-      "lewistown wheeling", "baltimore towanda", "chambersburg philadelphia", "altoona scranton", "johnstown lancaster", "lewistown newyork",
-      "buffalo sunbury", "hazleton johnstown", "chambersburg coudersport", "coudersport portjervis", "oilcity sunbury", "pittsburgh towanda",
-      "cumberland stroudsburg", "bradford wilmington", "elmira pittsburgh", "allentown warren", "binghamton morgantown", "erie hazleton",
-      "baltimore oilcity", "erie philadelphia", "atlanticcity buffalo", "newyork youngstown", "portjervis wheeling",
+      "johnstown wheeling", "bradford williamsport", "binghamton williamsport", "lewistown cumberland", "atlanticcity stroudsburg",
+      "morgantown youngstown", "portjervis reading", "allentown towanda", "warren williamsport", "elmira reading", "altoona lancaster",
+      "dubois harrisburg", "lewistown wheeling", "baltimore towanda", "chambersburg philadelphia", "altoona scranton", "johnstown lancaster",
+      "lewistown newyork", "buffalo sunbury", "hazleton johnstown", "elmira ontarioeast", "chambersburg coudersport", "coudersport portjervis",
+      "johnstown ontariowest", "oilcity sunbury", "pittsburgh towanda", "sunbury youngstown", "cumberland stroudsburg", "bradford wilmington",
+      "portjervis bradford", "elmira pittsburgh", "allentown warren", "atlanticcity altoona", "morgantown stroudsburg", "warren baltimore",
+      "binghamton morgantown", "erie hazleton", "baltimore oilcity", "newyork buffalo", "wilmington erie", "erie philadelphia",
+      "atlanticcity buffalo", "newyork youngstown", "portjervis wheeling",
     ],
   }),
 };

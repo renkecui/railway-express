@@ -1,11 +1,11 @@
 /**
- * Switzerland: tunnels through the Alps, moonlight that works only inside them, and commissions that end in any of
+ * Switzerland: tunnels through the Alps, locomotives that work only inside them, and tickets that end in any of
  * several neighbouring countries.
  */
 import { CARGOES, type Commission } from "../chart.ts";
 import { chartFrom, wayLength } from "../charting.ts";
-import { defineTwist, STANDARD, type Expansion } from "../expansion.ts";
-import type { Card, PaymentOption } from "../types.ts";
+import { defineTwist, type Expansion } from "../expansion.ts";
+import { CARD_NAMES, type Card, type PaymentOption } from "../types.ts";
 
 const plain = chartFrom({
   places: {
@@ -39,29 +39,30 @@ const plain = chartFrom({
     locarno: "Locarno @ 578,510",
     bellinzona: "Bellinzona @ 672,470",
     lugano: "Lugano @ 665,580 port",
-    france: "France @ 62,250 border",
-    deutschland: "Deutschland @ 470,62 border",
-    oesterreich: "Österreich @ 915,205 border",
-    italia: "Italia @ 800,560 border",
+    france: "France @ 62,250 border end",
+    deutschland: "Deutschland @ 470,62 border end",
+    oesterreich: "Österreich @ 915,205 border end",
+    italia: "Italia @ 800,560 border end",
   },
   lanes: [
-    "kreuzlingen winterthur 1 azure", "chaux neuchatel 1 azure", "yverdon lausanne 2 pearl", "neuchatel fribourg 2 pearl",
-    "schaffhausen deutschland 2 open", "basel delemont 2 open tunnel", "kreuzlingen stgallen 2 open", "neuchatel yverdon 2 open",
-    "brig interlaken 2 open tunnel", "basel olten 2 kelp", "basel olten 2 amber", "winterthur zuerich 2 coral",
-    "winterthur zuerich 2 plum", "bern fribourg 2 open", "bern fribourg 2 open", "chur vaduz 2 plum",
-    "bern interlaken 2 amber tunnel", "martigny sion 2 open tunnel", "zuerich olten 2 open", "zuerich olten 2 open",
-    "bellinzona lugano 2 azure tunnel", "locarno lugano 3 pearl", "brig zermatt 3 coral tunnel", "basel deutschland 3 coral",
-    "schaffhausen zuerich 3 kelp", "zuerich pfaeffikon 3 azure", "zuerich pfaeffikon 3 pearl", "yverdon france 3 coral",
-    "delemont chaux 3 pearl", "wassen bellinzona 3 plum tunnel", "olten deutschland 3 azure", "luzern wassen 3 pearl tunnel",
-    "sion brig 3 plum tunnel", "chur davos 3 open tunnel", "pfaeffikon vaduz 3 amber", "chaux france 3 open",
-    "brig locarno 3 open tunnel", "davos oesterreich 3 kelp", "sion zermatt 3 open tunnel", "lausanne martigny 3 azure tunnel",
-    "interlaken luzern 3 kelp", "lausanne geneve 3 open", "lausanne geneve 3 open", "davos brusio 3 amber",
-    "fribourg lausanne 4 amber", "fribourg lausanne 4 plum", "winterthur stgallen 4 open", "winterthur stgallen 4 pearl",
-    "brusio italia 4 coral", "lugano italia 4 open tunnel", "luzern pfaeffikon 4 coral", "luzern pfaeffikon 4 open",
-    "stgallen oesterreich 4 azure", "vaduz oesterreich 4 open", "olten bern 4 pearl", "olten bern 4 plum",
-    "schaffhausen kreuzlingen 4 amber", "delemont bern 4 kelp", "chur bellinzona 4 kelp tunnel", "geneve martigny 5 amber",
-    "bellinzona italia 5 open", "wassen pfaeffikon 5 open", "brig wassen 5 kelp tunnel", "zermatt locarno 5 plum",
-    "wassen chur 5 coral tunnel", "chur brusio 6 open tunnel", "yverdon geneve 6 azure",
+    "chaux neuchatel 1 open", "kreuzlingen winterthur 1 plum", "basel delemont 2 open tunnel", "basel olten 2 jet",
+    "basel olten 2 plum", "bellinzona lugano 2 open tunnel", "bern fribourg 2 open", "bern fribourg 2 kelp",
+    "bern interlaken 2 copper tunnel", "brig interlaken 2 open tunnel", "chur vaduz 2 jet", "schaffhausen deutschland 2 amber",
+    "schaffhausen deutschland 2 coral", "neuchatel fribourg 2 azure", "kreuzlingen stgallen 2 open", "yverdon lausanne 2 open",
+    "martigny sion 2 open tunnel", "neuchatel yverdon 2 coral", "zuerich olten 2 copper", "zuerich olten 2 coral",
+    "winterthur zuerich 2 amber", "winterthur zuerich 2 open", "basel deutschland 3 copper", "wassen bellinzona 3 azure tunnel",
+    "brig locarno 3 plum tunnel", "sion brig 3 kelp tunnel", "brig zermatt 3 open tunnel", "davos brusio 3 amber",
+    "davos brusio 3 kelp", "delemont chaux 3 coral", "chaux france 3 open", "chur davos 3 pearl tunnel",
+    "davos oesterreich 3 open", "davos oesterreich 3 jet", "olten deutschland 3 open", "yverdon france 3 copper",
+    "lausanne geneve 3 open", "lausanne geneve 3 coral", "interlaken luzern 3 jet", "lausanne martigny 3 azure tunnel",
+    "locarno lugano 3 pearl", "luzern wassen 3 pearl tunnel", "pfaeffikon vaduz 3 open", "zuerich pfaeffikon 3 jet",
+    "zuerich pfaeffikon 3 pearl", "schaffhausen zuerich 3 kelp", "sion zermatt 3 jet tunnel", "chur bellinzona 4 open tunnel",
+    "delemont bern 4 plum", "olten bern 4 pearl", "olten bern 4 amber", "brusio italia 4 coral",
+    "brusio italia 4 open", "fribourg lausanne 4 plum", "fribourg lausanne 4 jet", "lugano italia 4 amber tunnel",
+    "schaffhausen kreuzlingen 4 open", "luzern pfaeffikon 4 kelp", "luzern pfaeffikon 4 azure", "stgallen oesterreich 4 pearl",
+    "vaduz oesterreich 4 coral", "winterthur stgallen 4 open", "winterthur stgallen 4 azure", "bellinzona italia 5 kelp",
+    "brig wassen 5 copper tunnel", "wassen chur 5 amber tunnel", "geneve martigny 5 copper", "zermatt locarno 5 azure",
+    "wassen pfaeffikon 5 open", "chur brusio 6 plum tunnel", "yverdon geneve 6 open",
   ],
   trips: [
     "stgallen neuchatel", "lausanne vaduz", "locarno geneve", "martigny basel", "kreuzlingen sion", "davos chaux",
@@ -69,6 +70,7 @@ const plain = chartFrom({
     "delemont pfaeffikon", "chur schaffhausen", "luzern yverdon", "bern bellinzona", "basel interlaken", "winterthur delemont",
     "locarno fribourg", "schaffhausen chaux", "pfaeffikon chur", "wassen lugano", "martigny neuchatel", "olten stgallen",
     "yverdon bern", "vaduz zuerich", "sion geneve", "zermatt interlaken", "chaux lausanne", "brig martigny",
+    "lugano basel", "vaduz interlaken", "brusio luzern", "kreuzlingen bern",
   ],
 });
 
@@ -78,8 +80,9 @@ const abroad = (from: string, values: Record<string, number>): Commission => {
   return { id: `${from}>abroad`, from, ...least!, options: others };
 };
 /** Unverified: the published values of these commissions are not known to us, so each scores the length of the shortest way. */
+const COUNTRIES = new Set(plain.islands.filter((i) => i.deadEnd).map((i) => i.id));
 const measured = (from: string, countries: string[]) =>
-  abroad(from, Object.fromEntries(countries.map((to) => [to, wayLength(plain.lanes, from, to)])));
+  abroad(from, Object.fromEntries(countries.map((to) => [to, wayLength(plain.lanes, from, to, COUNTRIES)])));
 
 const chart = {
   ...plain,
@@ -96,16 +99,17 @@ const chart = {
     measured("france", ["deutschland", "oesterreich", "italia"]),
     measured("deutschland", ["france", "oesterreich", "italia"]),
     measured("italia", ["france", "deutschland", "oesterreich"]),
+    measured("sion", ["deutschland", "oesterreich", "italia"]),
+    measured("winterthur", ["france", "oesterreich", "italia"]),
   ],
 };
 
-/** 40 pieces for the 45 of the base game. */
-const LANTERNS = Math.round((STANDARD.lanterns * 40) / 45);
+const TRAINS = 40;
 const TUNNEL = "tunnel";
 const TURNED = 3;
-const words = (cards: Card[]) => cards.map((c) => (c === "moon" ? "moonlight" : c)).join(", ");
+const words = (cards: Card[]) => cards.map((c) => CARD_NAMES[c]).join(", ");
 
-/** Rough chance that more than `spare` of the three cards match, for bots: about one card in eight is moonlight. */
+/** Rough chance that more than `spare` of the three cards match, for bots: about one card in eight is a locomotive. */
 function risk(payment: PaymentOption, spare: number): number {
   const p = 1 / 8 + (payment.cargo === "moon" ? 0 : 7 / 8 / CARGOES.length), q = 1 - p;
   return [1 - q ** 3, 3 * p * p * q + p ** 3, p ** 3][spare] ?? 0;
@@ -120,18 +124,20 @@ interface Data { pile: string[] }
 
 export const switzerland: Expansion = {
   id: "switzerland", name: "Alpine Tunnels", inspiredBy: "Map Collection 2: Switzerland",
-  blurb: "A tight mountain chart for 2 or 3, with tunnels whose price you learn only once you dig.",
+  blurb: "A tight mountain map for 2 or 3, with tunnels whose price you learn only once you dig.",
   rules: [
-    `You start with ${LANTERNS} lanterns and 5 commissions, of which you keep at least 2. Commissions you turn down, now or later, leave the game.`,
-    "Moonlight can be spent only on tunnel lanes. Every other lane takes real cargo alone.",
-    "Tunnel lanes have dark openings for spaces. When you try to light one, three cards are turned over from the deck. Each card that matches the cargo you are paying with, and each moonlight, costs you one more card: that cargo first, then moonlight. If you pay in moonlight alone, only moonlight matches.",
-    "If you can pay the extra cards, they are paid for you and the lane is lit. If you cannot, the attempt fails: you keep your cards and your turn ends.",
-    "Some commissions run to any of several neighbouring countries. Join one of them to score its value; if you join more than one, the best counts. If you join none, you lose the lowest value.",
+    `You start with ${TRAINS} trains and 5 tickets, of which you keep at least 2. Later you draw 3 and keep at least 1. Tickets you turn down, now or later, leave the game.`,
+    "Locomotives can be spent only in tunnels. Every other route takes cards of one colour alone. In return, a face-up locomotive counts as an ordinary card: you may take it as your first or second card, or take two.",
+    "Tunnels have dark edges and a small arch on each space. When you try to claim one, three cards are turned over from the deck. Each card of the colour you are paying with, and each locomotive, costs you one more card: that colour first, then locomotives. If you pay in locomotives alone, only locomotives match.",
+    "If you can pay the extra cards, they are paid for you and the route is yours. If you cannot, the attempt fails: you keep your cards and your turn ends.",
+    "Some tickets run to any of several neighbouring countries. Connect one of them to score its value; if you connect more than one, the best counts. If you connect none, you lose the lowest value.",
+    "The neighbouring countries are dead ends: routes may end there, but never run through.",
+    "With 3 players both routes of a double can be claimed, by different players. With 2 players only one of them can.",
     "The longest path scores 10 as usual.",
   ],
   players: { min: 2, max: 3 },
   chart,
-  tuning: { lanterns: LANTERNS, playOffer: 3, playKeep: 1, setupOffer: 5, setupKeep: 2 },
+  tuning: { lanterns: TRAINS, twinSeats: 3, moonPlain: true, playOffer: 3, playKeep: 1, setupOffer: 5, setupKeep: 2 },
   twist: defineTwist<Data>({
     setup: (t) => ({ pile: [...t.pile] }),
     payments(_t, p, lane, options) {

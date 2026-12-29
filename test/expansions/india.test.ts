@@ -14,7 +14,7 @@ function table(change: (s: GameState) => void): GameState {
   change(s);
   return freeze(s);
 }
-const lane = (from: string, to: string): Lane => ({ id: `${from}-${to}`, from, to, length: 2, cargo: null, shoal: false });
+const lane = (from: string, to: string): Lane => ({ id: `${from}-${to}`, from, to, length: 2, cargo: null });
 const ferries = chart.lanes.filter((l) => l.tags?.includes("ferry"));
 const shortFerry = ferries.find((l) => l.length === 3)!, longFerry = ferries.find((l) => l.length > 3)!;
 /** As few lanes as make six commissions grand tours. */
@@ -29,7 +29,7 @@ describe("Monsoon Ferries", () => {
   it("has a sound chart", () => expect(chartFaults(chart)).toEqual([]));
   it("can be played", { timeout: 60_000 }, () => { for (const n of [2, 3, 4]) for (const wild of [false, true]) for (const seed of [3, 4]) play(voyage, n, seed, wild); });
 
-  it.each([shortFerry, longFerry])("asks for moonlight on $id", (l) => {
+  it.each([shortFerry, longFerry])("asks for locomotives on $id", (l) => {
     const cargo = l.cargo ?? "coral";
     const moons = ferryMoons(l);
     expect(moons).toBe(l.length > 3 ? 2 : 1);
@@ -52,7 +52,8 @@ describe("Monsoon Ferries", () => {
 
   it("scores 5, 10, 20, 30 and 40 for grand tours", () => {
     for (const [n, points] of [0, 5, 10, 20, 30, 40, 40].entries()) {
-      const r = applyAction(table((s) => { s.lit = Object.fromEntries(loops.map((l) => [l.id, "p0"])); s.lastTurns = 1; s.players[0]!.commissions = toured.slice(0, n).map((c) => c.id); }), "p0", { type: "blind" });
+      const first = applyAction(table((s) => { s.lit = Object.fromEntries(loops.map((l) => [l.id, "p0"])); s.lastTurns = 1; s.players[0]!.commissions = toured.slice(0, n).map((c) => c.id); }), "p0", { type: "blind" });
+      const r = first.ok ? applyAction(first.state, "p0", { type: "blind" }) : first;
       if (!r.ok) throw new Error(r.error);
       expect(viewFor(r.state, "p0").final!.map((f) => f.bonuses)).toEqual([[{ label: "Grand tours", points }], [{ label: "Grand tours", points: 0 }]]);
     }

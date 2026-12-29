@@ -10,6 +10,8 @@ export interface Island {
   id: string; name: string; x: number; y: number;
   /** Drawn larger, as a landmark. */
   port?: true;
+  /** Routes may end here but not run through: each arrives at a stop of its own. */
+  deadEnd?: true;
   /** Expansion data, such as a region name. */
   tags?: string[];
 }

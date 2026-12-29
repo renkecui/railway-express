@@ -1,17 +1,17 @@
-/** Heart of Africa: terrain cards, kept face up, double the points of lanes that cross their terrain. */
+/** Heart of Africa: terrain cards, kept face up, double the points of routes that cross their terrain. */
 import { CARGOES, type Lane } from "../chart.ts";
 import { chartFrom } from "../charting.ts";
 import { defineTwist, LANE_POINTS, type Expansion, type Table } from "../expansion.ts";
 import type { PlayerState } from "../state.ts";
-import type { Choice, PaymentOption, PlayerId } from "../types.ts";
+import { CARD_NAMES, type Choice, type PaymentOption, type PlayerId } from "../types.ts";
 
 const TERRAINS = ["savanna", "forest", "mountain"] as const;
 type Terrain = (typeof TERRAINS)[number];
 const NAMES: Record<Terrain, string> = { savanna: "Savanna", forest: "Forest", mountain: "Mountain" };
-/** As published: red, yellow and orange; green, blue and purple; then white, black and the lanes of any one cargo. */
+/** As published: red, yellow and orange; green, blue and purple; then white, black and the grey routes. */
 const BY_CARGO: Record<string, Terrain> = { coral: "savanna", amber: "savanna", copper: "savanna", kelp: "forest", azure: "forest", plum: "forest" };
 const terrainFor = (cargo: string | null): Terrain => (cargo && BY_CARGO[cargo]) || "mountain";
-const cargoesOf = (terrain: Terrain) => CARGOES.filter((c) => terrainFor(c) === terrain).join(", ");
+const coloursOf = (terrain: Terrain) => CARGOES.filter((c) => terrainFor(c) === terrain).map((c) => CARD_NAMES[c]).join(", ");
 
 const plain = chartFrom({
   places: {
@@ -51,24 +51,26 @@ const plain = chartFrom({
     mogadishu: "Mogadishu @ 935,255",
   },
   lanes: [
-    "abeche bangui 4 plum", "bangassou juba 6 kelp", "addis nairobi 6 pearl", "abeche malakal 6 pearl",
-    "mombasa dar 1 plum", "pointenoire luanda 1 azure", "ndjamena ngaoundere 2 pearl", "dodoma mbeya 2 open",
-    "dodoma mbeya 2 open", "ouesso mbandaka 2 azure", "dar mtwara 2 open", "kampala juba 2 plum",
-    "luanda benguela 2 amber", "kalemie kigali 2 plum", "kalemie kigali 2 open", "ngaoundere yaounde 2 azure",
-    "kigali kampala 2 coral", "douala yaounde 2 kelp", "douala yaounde 2 open", "nairobi dodoma 2 plum",
-    "ouesso kinshasa 2 open", "yaounde ouesso 2 kelp", "luanda huambo 3 pearl", "juba malakal 3 open",
-    "lubumbashi lusaka 3 amber", "kampala nairobi 3 open", "kampala nairobi 3 azure", "bangui mbandaka 3 coral",
-    "bangui mbandaka 3 open", "mbeya lilongwe 3 plum", "libreville pointenoire 3 kelp", "yaounde libreville 3 open",
-    "bangassou kisangani 3 open", "lubumbashi kalemie 3 azure", "lubumbashi kalemie 3 kelp", "pointenoire kinshasa 3 open",
-    "kalemie mbeya 3 coral", "bangui ouesso 3 open", "huambo luena 3 open", "nairobi mombasa 3 open",
-    "douala libreville 3 azure", "ngaoundere douala 3 amber", "benguela huambo 3 open", "kinshasa luanda 3 kelp",
-    "kisangani kigali 3 kelp", "kisangani kigali 3 azure", "bangui bangassou 4 azure", "bangui bangassou 4 open",
-    "ngaoundere bangui 4 pearl", "mbandaka kananga 4 kelp", "mombasa mogadishu 4 plum", "abeche bangassou 4 amber",
-    "kananga luena 4 amber", "dodoma dar 4 coral", "lilongwe mtwara 4 open", "mbandaka kisangani 4 open",
-    "mbandaka kisangani 4 plum", "lusaka mbeya 4 plum", "lusaka lilongwe 4 open", "kinshasa mbandaka 4 open",
-    "nairobi mogadishu 4 coral", "kananga lubumbashi 5 open", "ndjamena abeche 5 coral", "ndjamena bangui 5 amber",
-    "luena lubumbashi 5 pearl", "kinshasa kananga 5 azure", "kinshasa kananga 5 coral", "kananga kalemie 6 open",
-    "kananga kalemie 6 open", "addis mogadishu 6 open", "malakal addis 6 amber",
+    "mombasa dar 1 open", "pointenoire luanda 1 amber", "luanda benguela 2 open", "dar mtwara 2 pearl",
+    "dodoma mbeya 2 open", "dodoma mbeya 2 kelp", "nairobi dodoma 2 jet", "douala yaounde 2 azure",
+    "douala yaounde 2 open", "kampala juba 2 jet", "kalemie kigali 2 open", "kalemie kigali 2 coral",
+    "kigali kampala 2 pearl", "ouesso kinshasa 2 open", "ouesso mbandaka 2 copper", "ouesso mbandaka 2 open",
+    "ndjamena ngaoundere 2 amber", "ngaoundere yaounde 2 plum", "yaounde ouesso 2 azure", "bangassou kisangani 3 plum",
+    "bangassou kisangani 3 pearl", "bangui mbandaka 3 plum", "bangui mbandaka 3 azure", "bangui ouesso 3 kelp",
+    "benguela huambo 3 amber", "douala libreville 3 plum", "ngaoundere douala 3 kelp", "luanda huambo 3 open",
+    "huambo luena 3 copper", "huambo luena 3 coral", "juba malakal 3 pearl", "lubumbashi kalemie 3 amber",
+    "lubumbashi kalemie 3 copper", "kalemie mbeya 3 jet", "kampala nairobi 3 open", "kampala nairobi 3 azure",
+    "kisangani kigali 3 azure", "kisangani kigali 3 kelp", "kinshasa luanda 3 copper", "pointenoire kinshasa 3 plum",
+    "libreville pointenoire 3 kelp", "yaounde libreville 3 open", "mbeya lilongwe 3 open", "lubumbashi lusaka 3 open",
+    "lubumbashi lusaka 3 coral", "nairobi mombasa 3 jet", "abeche bangassou 4 copper", "abeche bangassou 4 coral",
+    "abeche bangui 4 copper", "abeche bangui 4 amber", "bangui bangassou 4 open", "bangui bangassou 4 open",
+    "ngaoundere bangui 4 open", "dodoma dar 4 open", "kananga luena 4 copper", "kananga luena 4 amber",
+    "mbandaka kananga 4 open", "kinshasa mbandaka 4 kelp", "mbandaka kisangani 4 jet", "mbandaka kisangani 4 open",
+    "lusaka lilongwe 4 plum", "lilongwe mtwara 4 jet", "lusaka mbeya 4 pearl", "mombasa mogadishu 4 pearl",
+    "nairobi mogadishu 4 open", "ndjamena abeche 5 open", "ndjamena bangui 5 coral", "kinshasa kananga 5 azure",
+    "kinshasa kananga 5 open", "kananga lubumbashi 5 plum", "luena lubumbashi 5 open", "abeche malakal 6 amber",
+    "malakal addis 6 coral", "addis mogadishu 6 jet", "addis nairobi 6 pearl", "bangassou juba 6 azure",
+    "kananga kalemie 6 open", "kananga kalemie 6 kelp",
   ],
   trips: [
     "juba yaounde", "luena dodoma", "lilongwe benguela", "ndjamena huambo", "mbandaka mtwara", "pointenoire malakal",
@@ -78,6 +80,7 @@ const plain = chartFrom({
     "kisangani luena", "pointenoire abeche", "nairobi mbandaka", "bangui libreville", "dar mogadishu", "lilongwe dodoma",
     "yaounde kinshasa", "kampala mombasa", "mtwara mogadishu", "bangui douala", "ouesso kananga", "kigali bangassou",
     "lilongwe mombasa", "libreville ngaoundere", "dodoma kampala", "kisangani kalemie", "luena benguela", "mbeya nairobi",
+    "addis kigali", "douala ndjamena", "huambo kinshasa", "malakal mombasa", "lusaka dar", "pointenoire bangui",
   ],
 });
 /** The terrain is a tag, so that the chart can draw it and name it. */
@@ -91,8 +94,6 @@ const DOUBLED = "terrain";
 interface Data {
   deck: Terrain[]; used: Terrain[]; open: Terrain[];
   held: Record<PlayerId, Record<Terrain, number>>;
-  /** Who has taken one terrain card and has a second card to draw. */
-  second: PlayerId | null;
 }
 
 const terrainOf = (lane: Lane) => TERRAINS.find((t) => lane.tags?.includes(t));
@@ -116,7 +117,7 @@ function layOut(t: Table<unknown>, data: Data): void {
 }
 
 /**
- * What doubling the lane takes: moonlight stands in for terrain cards the player is short of, either to pay or to
+ * What doubling the route takes: locomotives stand in for terrain cards the player is short of, either to pay or to
  * match the rival who holds most. Null if the player cannot.
  */
 function priceFor({ data, players }: Table<Data>, p: PlayerState, lane: Lane, payment: PaymentOption): { cards: number; moon: number } | null {
@@ -131,16 +132,16 @@ function priceFor({ data, players }: Table<Data>, p: PlayerState, lane: Lane, pa
 
 export const heartOfAfrica: Expansion = {
   id: "heart-of-africa", name: "Heart of Africa", inspiredBy: "Map Collection 3: The Heart of Africa",
-  blurb: "Gather terrain cards and spend them to double the points of lanes across savanna, forest and mountain.",
+  blurb: "Gather terrain cards and spend them to double the points of routes across savanna, forest and mountain.",
   rules: [
-    `Every lane has a terrain, set by its cargo. Savanna: ${cargoesOf("savanna")}. Forest: ${cargoesOf("forest")}. Mountain: ${cargoesOf("mountain")}, and all lanes that take any one cargo.`,
-    "Everyone starts with 1 terrain card, and two more lie face up. On your turn you may draw terrain cards instead of cargo: take one, face up or from the deck, then a second terrain card or one cargo card from the deck. That is your turn.",
+    `Every route has a terrain, set by its colour. Savanna: ${coloursOf("savanna")}. Forest: ${coloursOf("forest")}. Mountain: ${coloursOf("mountain")}, and all grey routes.`,
+    "Everyone starts with 1 terrain card, and two more lie face up. Each of your two draws may be a terrain card, face up or from the deck, instead of a train card. A face-up locomotive still takes your whole turn.",
     "Players keep their terrain cards face up, so all can see who holds what. There are 15 of each terrain, and spent ones are used again.",
-    "When you light a lane, you may spend cards of its terrain to double the lane's points: 1 card for a lane of length 1 to 3, or 2 cards for a lane of length 4 or more. Choose this when you pay.",
+    "When you claim a route, you may spend cards of its terrain to double the route's points: 1 card for a route of length 1 to 3, or 2 cards for a route of length 4 or more. Choose this when you pay.",
     "You may do so only if you hold at least as many cards of that terrain as every rival. A tie is enough.",
-    "Moonlight can stand in for terrain cards, one for one, both to pay and to match your rivals. Moonlight used this way is spent.",
-    "Whenever you take commissions, you draw 4 and keep at least 1.",
-    "At the end, whoever has completed the most commissions scores 10, and so does everyone tied with them. There is no bonus for the longest path, and unspent terrain cards score nothing.",
+    "Locomotives can stand in for terrain cards, one for one, both to pay and to match your rivals. Locomotives used this way are spent.",
+    "Whenever you take tickets, you draw 4 and keep at least 1.",
+    "At the end, whoever has completed the most tickets scores 10, and so does everyone tied with them. There is no bonus for the longest path, and unspent terrain cards score nothing.",
   ],
   players: { min: 2, max: 5 },
   chart,
@@ -148,7 +149,7 @@ export const heartOfAfrica: Expansion = {
   twist: defineTwist<Data>({
     setup(t) {
       const data: Data = {
-        deck: t.shuffle(TERRAINS.flatMap((terrain) => Array<Terrain>(CARDS_EACH).fill(terrain))), used: [], open: [], second: null,
+        deck: t.shuffle(TERRAINS.flatMap((terrain) => Array<Terrain>(CARDS_EACH).fill(terrain))), used: [], open: [],
         held: Object.fromEntries(t.players.map((p) => [p.id, { savanna: 0, forest: 0, mountain: 0 }])),
       };
       for (const p of t.players) data.held[p.id]![turnUp(t, data)!]++;
@@ -161,11 +162,11 @@ export const heartOfAfrica: Expansion = {
       const doubled = options.filter((o) => o.with === undefined).flatMap((o) => {
         const price = priceFor(t, p, lane, o);
         if (!price) return [];
-        const spent = [price.cards > 0 && cardsOf(price.cards, terrain), price.moon > 0 && `${price.moon} more moonlight`].filter(Boolean).join(" and ");
+        const spent = [price.cards > 0 && cardsOf(price.cards, terrain), price.moon > 0 && `${price.moon} more locomotive${price.moon === 1 ? "" : "s"}`].filter(Boolean).join(" and ");
         return [{
           ...o, with: DOUBLED,
           label: [o.label, `and ${spent} to double the points`].filter(Boolean).join(", "),
-          // What is kept might double a better lane later, and moonlight has other uses.
+          // What is kept might double a better lane later, and locomotives have other uses.
           worth: (o.worth ?? 0) + LANE_POINTS[lane.length]! - price.cards - 1.5 * price.moon,
         }];
       });
@@ -181,44 +182,35 @@ export const heartOfAfrica: Expansion = {
       t.data.held[p.id]![terrain] -= price.cards;
       for (let i = 0; i < price.cards; i++) t.data.used.push(terrain);
       layOut(t, t.data);
-      const spent = [price.cards > 0 && cardsOf(price.cards, terrain), price.moon > 0 && `${price.moon} moonlight`].filter(Boolean).join(" and ");
-      t.note(p.id, `spent ${spent} to double a lane`);
+      const spent = [price.cards > 0 && cardsOf(price.cards, terrain), price.moon > 0 && `${price.moon} locomotive${price.moon === 1 ? "" : "s"}`].filter(Boolean).join(" and ");
+      t.note(p.id, `spent ${spent} to double a route`);
       return true;
     },
-    waiting: ({ data: { second } }) => (second === null ? [] : [second]),
     choices({ data, players }, p) {
-      const held = data.held[p.id]!, more = data.second === p.id;
+      const held = data.held[p.id]!;
       const total = TERRAINS.reduce((sum, terrain) => sum + held[terrain], 0);
       // Two or three cards are enough to double something; beyond that they mostly go unspent.
       const worth = (terrain: Terrain) =>
         total < 2 && players.every((q) => data.held[q.id]![terrain] <= held[terrain] + 1) ? 4 : 1;
-      const offered = { group: "Terrain cards", endsTurn: true, detail: more ? "Your second card" : "Your first card of two" };
+      const offered = { group: "Terrain cards", endsTurn: true, draws: true as const, detail: "One of your two draws" };
       const list: Choice[] = [...new Set(data.open)].map((terrain) => ({ ...offered, id: terrain, label: `Take the ${terrain} card`, worth: worth(terrain) }));
       if (data.deck.length + data.used.length > 0) list.push({ ...offered, id: "deck", label: "Draw a terrain card from the deck", worth: 0.9 });
-      if (more) list.push({ ...offered, id: "cargo", label: "Draw a cargo card from the deck", worth: 1.5 });
       return list;
     },
     choose(t, p, id) {
       const { data } = t;
-      data.second = data.second === null ? p.id : null;
-      if (id === "cargo") {
-        const card = t.draw();
-        if (card) t.gain(p, card);
-        t.note(p.id, "drew a cargo card");
-        return;
-      }
       const at = data.open.indexOf(id as Terrain);
       const card = at < 0 ? turnUp(t, data) : data.open.splice(at, 1)[0];
       if (!card) return;
       data.held[p.id]![card]++;
       layOut(t, data);
-      t.note(p.id, `took a ${card} card`);
+      t.note(p.id, `drew a ${card} card`);
     },
     final(t) {
       const done = new Map(t.players.map((p) => [p.id, p.commissions.map(t.commission).filter((c) =>
         [c, ...(c.options ?? [])].some(({ to }) => t.joined(p.id, c.from, to))).length]));
       const most = Math.max(...done.values());
-      return t.players.map((p) => ({ player: p.id, label: "Most commissions", points: most > 0 && done.get(p.id) === most ? MOST_COMMISSIONS : 0 }));
+      return t.players.map((p) => ({ player: p.id, label: "Most tickets", points: most > 0 && done.get(p.id) === most ? MOST_COMMISSIONS : 0 }));
     },
     view: ({ data, players }) => ({
       tallies: players.flatMap((p) => TERRAINS.map((terrain) => ({ player: p.id, label: NAMES[terrain], value: data.held[p.id]![terrain] }))),

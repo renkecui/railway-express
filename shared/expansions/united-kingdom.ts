@@ -1,168 +1,268 @@
-import type { Lane } from "../chart.ts";
+import { CARGOES, LANE_POINTS, type Cargo, type Lane } from "../chart.ts";
 import { chartFrom } from "../charting.ts";
-import { defineTwist, STANDARD, type Expansion, type Table } from "../expansion.ts";
+import { defineTwist, type Expansion, type Table } from "../expansion.ts";
 import type { PlayerState } from "../state.ts";
-import { CARGOES, type Cargo } from "../chart.ts";
-import type { Card, PaymentOption } from "../types.ts";
-import { cheapestWay, isJoined, joinedCount, stillFree } from "./france-ways.ts";
+import { CARD_NAMES, type Card, type Choice, type Hand, type PaymentOption, type PlayerId } from "../types.ts";
+import { cheapestWay, isJoined, joinedCount, stillFree, twinOf } from "./france-ways.ts";
 
-type PatentId = "wales" | "ireland" | "scotland" | "stoker" | "boiler" | "propeller" | "coupling" | "lagging" | "turbine" | "heading" | "tender" | "oil" | "contract" | "beam";
-interface Patent { id: PatentId; name: string; short: string; cost: number; copies: number; does: string }
+type TechId = "wales" | "ireland" | "scotland" | "stoker" | "boiler" | "propellers" | "booster" | "lagging" | "turbines" | "heading" | "right"
+  | "thermo" | "tenders" | "risky" | "beam" | "diesel";
+interface Technology { id: TechId; name: string; short: string; cost: number; copies: number; does: string }
 
-/** Costs, copies and effects follow the published technologies; the names are partly our own. */
-export const PATENTS: readonly Patent[] = [
-  { id: "wales", name: "Welsh charter", short: "Wales", cost: 1, copies: 4, does: "Light lanes that touch Wales." },
-  { id: "ireland", name: "Irish charter", short: "Ireland", cost: 1, copies: 4, does: "Light lanes that touch Ireland." },
-  { id: "scotland", name: "Scottish charter", short: "Scotland", cost: 1, copies: 4, does: "Light lanes that touch Scotland." },
-  { id: "stoker", name: "Mechanical stoker", short: "Stoker", cost: 1, copies: 4, does: "Light lanes of length 3." },
-  { id: "boiler", name: "Superheated boiler", short: "Boiler", cost: 2, copies: 4, does: "Light lanes of length 4, 5 and 6." },
-  { id: "propeller", name: "Screw propeller", short: "Propeller", cost: 2, copies: 4, does: "Light ferry lanes." },
-  { id: "coupling", name: "Booster engine", short: "Booster", cost: 2, copies: 4, does: "3 cards, not 4, stand for a moonlight when you buy a patent." },
-  { id: "lagging", name: "Boiler lagging", short: "Lagging", cost: 2, copies: 4, does: "Score 1 more point for every lane you light from now on." },
-  { id: "turbine", name: "Steam turbine", short: "Turbine", cost: 2, copies: 4, does: "Score 2 more points for every ferry lane you light from now on." },
-  { id: "heading", name: "Double heading", short: "Heading", cost: 4, copies: 4, does: "Score 2 points at the end for each commission you joined." },
-  { id: "tender", name: "Water tender", short: "Tender", cost: 2, copies: 2, does: "Draw 3 cards, not 2, whenever you draw from the deck." },
-  { id: "oil", name: "Oil engine", short: "Oil", cost: 3, copies: 1, does: "Every lane costs you 1 card less, but at least 1." },
-  { id: "contract", name: "Risky contract", short: "Contract", cost: 2, copies: 1, does: "At the end score 20 points if nobody joined more commissions than you, or lose 20." },
-  { id: "beam", name: "Equalising beam", short: "Beam", cost: 2, copies: 1, does: "At the end score 15 points if nobody has a longer path than you, or lose 15." },
+/** Names, costs, copies and effects are those of the published rulebook; the last five are its advanced technologies. */
+export const TECHNOLOGIES: readonly Technology[] = [
+  { id: "wales", name: "Wales Concession", short: "Wales", cost: 1, copies: 4, does: "Claim routes into Wales." },
+  { id: "ireland", name: "Ireland Concession", short: "Ireland", cost: 1, copies: 4, does: "Claim routes into Ireland." },
+  { id: "scotland", name: "Scotland Concession", short: "Scotland", cost: 1, copies: 4, does: "Claim routes into Scotland." },
+  { id: "stoker", name: "Mechanical Stoker", short: "Stoker", cost: 1, copies: 4, does: "Claim routes of 3 spaces." },
+  { id: "boiler", name: "Superheated Steam Boiler", short: "Boiler", cost: 2, copies: 4, does: "Claim routes of 4, 5 and 6 spaces." },
+  { id: "propellers", name: "Propellers", short: "Propellers", cost: 2, copies: 4, does: "Claim ferries." },
+  { id: "booster", name: "Booster", short: "Booster", cost: 2, copies: 4, does: "Any 3 cards, not 4, count as a locomotive." },
+  { id: "lagging", name: "Boiler Lagging", short: "Lagging", cost: 2, copies: 4, does: "Score 1 more point for every route you claim from now on." },
+  { id: "turbines", name: "Steam Turbines", short: "Turbines", cost: 2, copies: 4, does: "Score 2 more points for every ferry you claim from now on." },
+  { id: "heading", name: "Double Heading", short: "Heading", cost: 4, copies: 4, does: "Score 2 points at the end for each ticket you completed." },
+  { id: "right", name: "Right of Way", short: "Right of Way", cost: 4, copies: 1, does: "Claim a route that another player already owns, at its usual price in cards and trains. You both own it. The card then goes back." },
+  { id: "thermo", name: "Thermocompressor", short: "Thermo", cost: 1, copies: 1, does: "Claim two routes this turn. The card then goes back." },
+  { id: "tenders", name: "Water Tenders", short: "Tenders", cost: 2, copies: 2, does: "Draw a third card whenever you draw two from the deck." },
+  { id: "risky", name: "Risky Contracts", short: "Risky", cost: 2, copies: 1, does: "At the end score 20 points if nobody completed more tickets than you, or lose 20." },
+  { id: "beam", name: "Equalising Beam", short: "Beam", cost: 2, copies: 1, does: "At the end score 15 points if nobody has a longer path than you, or lose 15." },
+  { id: "diesel", name: "Diesel Power", short: "Diesel", cost: 3, copies: 1, does: "Every route costs you 1 card less, but at least 1. A ferry still takes its locomotive." },
 ];
-/** Published: 35 trains against the usual 45. */
-const LANTERNS = Math.round((STANDARD.lanterns * 35) / 45);
-const patent = (id: PatentId) => PATENTS.find((p) => p.id === id)!;
+/** The deck has this many more locomotives than usual. */
+const EXTRA_LOCOMOTIVES = 6;
+const SWAP = "swap";
+const tech = (id: TechId) => TECHNOLOGIES.find((x) => x.id === id)!;
 const LANDS = ["wales", "ireland", "scotland"] as const;
 
-interface Data { owned: Record<string, PatentId[]>; /** The current player has bought a patent this turn. */ bought: boolean }
+interface Data {
+  owned: Record<PlayerId, TechId[]>;
+  /** The current player has bought a card this turn. */
+  bought: boolean;
+  /** Thermocompressor: bought, then waiting for the second route. */
+  twice: "bought" | "second" | null;
+  /** route id -> players who own it beside the first owner */
+  rights: Record<string, PlayerId[]>;
+}
 type T = Table<Data>;
 
-const has = (t: T, player: string, id: PatentId) => t.data.owned[player]!.includes(id);
+const has = (t: T, player: PlayerId, id: TechId) => t.data.owned[player]!.includes(id);
+const holds = (t: T, player: PlayerId, lane: Lane) => t.lit[lane.id] === player || (t.data.rights[lane.id]?.includes(player) ?? false);
+const isFerry = (lane: Lane) => lane.tags?.includes("ferry") ?? false;
+/** This many cards of any kind count as a locomotive. */
+const rate = (t: T, p: PlayerState) => (has(t, p.id, "booster") ? 3 : 4);
 
-/** Patents without which nobody may light the lane. */
-function needed(lane: Lane): PatentId[] {
+/** Technologies without which nobody may claim the route. */
+function needed(lane: Lane): TechId[] {
   const tags = lane.tags ?? [];
   return [
-    ...LANDS.filter((land) => tags.includes(land)), ...(tags.includes("ferry") ? ["propeller" as const] : []),
+    ...LANDS.filter((land) => tags.includes(land)), ...(isFerry(lane) ? ["propellers" as const] : []),
     ...(lane.length === 3 ? ["stoker" as const] : lane.length > 3 ? ["boiler" as const] : []),
   ];
 }
+const missing = (t: T, p: PlayerState, lane: Lane) => needed(lane).filter((id) => !has(t, p.id, id));
 
-/** What the player would pay: moonlight first, then the cargoes they hold least of. Null if it is too much. */
-function price(t: T, p: PlayerState, cost: number): { card: Card; count: number }[] | null {
-  const moon = Math.min(p.hand.moon, cost);
-  let cards = (cost - moon) * (has(t, p.id, "coupling") ? 3 : 4);
-  const pay: { card: Card; count: number }[] = moon > 0 ? [{ card: "moon", count: moon }] : [];
-  for (const cargo of [...CARGOES].sort((a, b) => p.hand[a] - p.hand[b])) {
-    const count = Math.min(cards, p.hand[cargo]);
-    if (count > 0) pay.push({ card: cargo, count });
-    cards -= count;
+interface Pile { card: Card; count: number }
+const listed = (piles: readonly Pile[]) => list(piles.map(({ card, count }) => (card === "moon" ? `${count} locomotive${count === 1 ? "" : "s"}` : `${count} ${CARD_NAMES[card]}`)));
+
+/** So many cards from the hand, the scarcest colours first. Null if there are too few. */
+function anyCards(hand: Hand, count: number): Pile[] | null {
+  const piles: Pile[] = [];
+  for (const cargo of [...CARGOES].sort((a, b) => hand[a] - hand[b])) {
+    const taken = Math.min(count, hand[cargo]);
+    if (taken > 0) piles.push({ card: cargo, count: taken });
+    count -= taken;
   }
-  return cards === 0 ? pay : null;
+  return count === 0 ? piles : null;
 }
 
-/** For each missing patent, the commission points that wait for it. */
-function wanted(t: T, p: PlayerState): Map<PatentId, number> {
-  const want = new Map<PatentId, number>();
-  const missing = (lane: Lane) => needed(lane).filter((id) => !has(t, p.id, id));
+/** What a technology card costs this player: locomotives first, then other cards in their place. Null if it is too much. */
+function price(t: T, p: PlayerState, cost: number): Pile[] | null {
+  const moon = Math.min(p.hand.moon, cost);
+  const others = anyCards(p.hand, (cost - moon) * rate(t, p));
+  return others && [...(moon > 0 ? [{ card: "moon" as const, count: moon }] : []), ...others];
+}
+
+const cardsFor = (t: T, p: PlayerState, lane: Lane) => Math.max(1, lane.length - (has(t, p.id, "diesel") ? 1 : 0));
+
+/** Every way to pay for the route. Other cards stand in for locomotives only when there is no way without. */
+function ways(t: T, p: PlayerState, lane: Lane, hand: Hand = p.hand): PaymentOption[] {
+  const total = cardsFor(t, p, lane);
+  const colours: readonly Cargo[] = lane.cargo ? [lane.cargo] : CARGOES;
+  const wanted: PaymentOption[] = colours.map((cargo) => {
+    const cargoCount = Math.min(hand[cargo], total - (isFerry(lane) ? 1 : 0));
+    return { cargo, cargoCount, moonCount: total - cargoCount };
+  }).filter((o) => o.cargoCount > 0);
+  wanted.push({ cargo: "moon", cargoCount: 0, moonCount: total });
+  const plain = wanted.filter((o) => o.moonCount <= hand.moon);
+  if (plain.length > 0) return plain;
+  const least = Math.min(...wanted.map((o) => o.moonCount));
+  return wanted.filter((o) => o.moonCount === least).flatMap((o) => {
+    const short = o.moonCount - hand.moon, count = short * rate(t, p);
+    const others = anyCards(o.cargo === "moon" ? hand : { ...hand, [o.cargo]: hand[o.cargo] - o.cargoCount }, count);
+    return others ? [{ ...o, moonCount: hand.moon, with: SWAP, label: `with ${listed(others)} as ${short === 1 ? "a locomotive" : `${short} locomotives`}`, worth: -0.9 * count }] : [];
+  });
+}
+
+const pointsFor = (t: T, p: PlayerState, lane: Lane, points: number) =>
+  points + (has(t, p.id, "lagging") ? 1 : 0) + (isFerry(lane) && has(t, p.id, "turbines") ? 2 : 0);
+
+/** Pays for the cards that stand in for locomotives. The others have been spent by now. */
+function spendSwapped(t: T, p: PlayerState, lane: Lane, way: PaymentOption): void {
+  if (way.with !== SWAP) return;
+  const short = cardsFor(t, p, lane) - way.cargoCount - way.moonCount;
+  for (const { card, count } of anyCards(p.hand, short * rate(t, p))!) t.spend(p, card, count);
+}
+
+/** Claims a route outside the usual action: the second of a turn, or one that somebody else owns. */
+function claim(t: T, p: PlayerState, lane: Lane, cargo: string): void {
+  const way = ways(t, p, lane).find((o) => o.cargo === cargo)!;
+  if (way.cargoCount > 0) t.spend(p, way.cargo, way.cargoCount);
+  if (way.moonCount > 0) t.spend(p, "moon", way.moonCount);
+  spendSwapped(t, p, lane, way);
+  const points = pointsFor(t, p, lane, LANE_POINTS[lane.length]!);
+  p.lanterns -= lane.length;
+  p.lanePoints += points;
+  const beside = t.lit[lane.id] !== undefined;
+  if (beside) (t.data.rights[lane.id] ??= []).push(p.id);
+  else t.lit[lane.id] = p.id;
+  t.note(p.id, `claimed ${nameOf(t, lane)} ${beside ? "by Right of Way" : "as a second route"} for ${points} point${points === 1 ? "" : "s"}`);
+}
+const nameOf = (t: T, lane: Lane) => `${t.island(lane.from).name} to ${t.island(lane.to).name}`;
+const able = (t: T, p: PlayerState, lane: Lane) => p.lanterns >= lane.length && missing(t, p, lane).length === 0;
+
+/** One choice for each way to pay for each of the routes. */
+function claimChoices(t: T, p: PlayerState, lanes: readonly Lane[], hand: Hand, rest: Pick<Choice, "group" | "endsTurn"> & { id: string; note: string; worth: (lane: Lane) => number }): Choice[] {
+  return lanes.flatMap((lane) => ways(t, p, lane, hand).map((way) => ({
+    id: `${rest.id} ${lane.id} ${way.cargo}`, label: `${nameOf(t, lane)}: ${lane.length}`, at: lane.id, group: rest.group, endsTurn: rest.endsTurn, worth: rest.worth(lane) + (way.worth ?? 0),
+    detail: `${rest.note}Pay ${listed([{ card: way.cargo, count: way.cargoCount }, { card: "moon" as const, count: way.moonCount }].filter((x) => x.count > 0)) || "no locomotives"}${way.label ? `, ${way.label}` : ""}.`,
+  })));
+}
+const secondRoutes = (t: T, p: PlayerState) =>
+  claimChoices(t, p, t.chart.lanes.filter((l) => stillFree(t, p.id, l) && able(t, p, l)), p.hand, { id: "second", group: "Claim a second route", endsTurn: false, note: "", worth: (l) => LANE_POINTS[l.length]! });
+
+function rightOfWay(t: T, p: PlayerState): Choice[] {
+  const cost = price(t, p, tech("right").cost);
+  if (!cost) return [];
+  const hand = { ...p.hand };
+  for (const { card, count } of cost) hand[card] -= count;
+  const taken = t.chart.lanes.filter((l) => {
+    const twin = twinOf(t, l);
+    return t.lit[l.id] !== undefined && !holds(t, p.id, l) && !(twin && holds(t, p.id, twin)) && able(t, p, l);
+  });
+  return claimChoices(t, p, taken, hand, { id: "right", group: "Use Right of Way", endsTurn: true, note: `The card costs ${listed(cost)}. For the route: `, worth: () => -5 });
+}
+
+/** For each missing technology, the ticket points that wait for it. */
+function wanted(t: T, p: PlayerState): Map<TechId, number> {
+  const want = new Map<TechId, number>();
   for (const id of p.commissions) {
     const c = t.commission(id);
     if (isJoined(t, p.id, c)) continue;
-    const way = cheapestWay(t, c.from, c.to, (lane) => (t.lit[lane.id] === p.id ? 0 : !stillFree(t, p.id, lane) ? Infinity
-      : lane.length + missing(lane).reduce((sum, m) => sum + patent(m).cost, 0)));
+    const way = cheapestWay(t, c.from, c.to, (lane) => (holds(t, p.id, lane) ? 0 : !stillFree(t, p.id, lane) ? Infinity
+      : lane.length + missing(t, p, lane).reduce((sum, m) => sum + tech(m).cost, 0)));
     if (!way) continue;
-    const ahead = way.lanes.filter((l) => t.lit[l.id] !== p.id);
+    const ahead = way.lanes.filter((l) => !holds(t, p.id, l));
     if (ahead.reduce((sum, l) => sum + l.length, 0) > p.lanterns) continue;
-    const gates = new Set(ahead.flatMap(missing));
+    const gates = new Set(ahead.flatMap((l) => missing(t, p, l)));
     for (const gate of gates) want.set(gate, (want.get(gate) ?? 0) + (2 * c.value) / gates.size);
   }
   return want;
 }
 
 /** Honest guesses, in final points, for the bots. */
-function worthOf(t: T, p: PlayerState, id: PatentId, want: Map<PatentId, number>, pay: { card: Card; count: number }[]): number {
+function worthOf(t: T, p: PlayerState, id: TechId, want: Map<TechId, number>, pay: Pile[]): number {
   if (want.has(id)) return want.get(id)!;
-  const price = pay.reduce((sum, { card, count }) => sum + count * (card === "moon" ? 2 : 0.8), 0);
+  const cost = pay.reduce((sum, { card, count }) => sum + count * (card === "moon" ? 2 : 0.8), 0);
   const rest = Math.min(p.lanterns, Math.min(...t.players.map((q) => q.lanterns)) + 4);
-  if (id === "stoker" || id === "boiler") return rest >= 9 ? 9 - price : -1;
+  if (id === "stoker" || id === "boiler") return rest >= 9 ? 9 - cost : -1;
   if (want.size > 0) return -1; // first things first
   const lanes = rest / 2.6;
   switch (id) {
-    case "lagging": return lanes - price;
-    case "heading": return 1.6 * p.commissions.length - price;
-    case "tender": return 0.7 * lanes - price;
-    case "oil": return lanes - price;
+    case "lagging": return lanes - cost;
+    case "heading": return 1.6 * p.commissions.length - cost;
+    case "tenders": return 0.7 * lanes - cost;
+    case "diesel": return lanes - cost;
     default: return -1;
   }
-}
-
-/** The ways to pay with one card fewer than usual, but at least one. */
-function cheaper(p: PlayerState, lane: Lane, options: PaymentOption[]): PaymentOption[] {
-  const usual = options[0] ? options[0].cargoCount + options[0].moonCount : lane.length;
-  const cost = Math.max(1, usual - 1);
-  const ways: PaymentOption[] = [];
-  for (const cargo of lane.cargo ? [lane.cargo] : CARGOES as readonly Cargo[]) {
-    const cargoCount = Math.min(p.hand[cargo], cost);
-    if (cargoCount > 0 && cost - cargoCount <= p.hand.moon) ways.push({ cargo, cargoCount, moonCount: cost - cargoCount });
-  }
-  if (p.hand.moon >= cost) ways.push({ cargo: "moon", cargoCount: 0, moonCount: cost });
-  return ways;
 }
 
 const twist = defineTwist<Data>({
   setup(t) {
     for (const p of t.players) t.gain(p, "moon");
-    return { owned: Object.fromEntries(t.players.map((p) => [p.id, []])), bought: false };
+    // Turn the deck over, add the further locomotives and let it be shuffled again.
+    const deck: Card[] = [];
+    for (let card = t.draw(); card; card = t.draw()) deck.push(card);
+    for (const card of deck) t.discard(card);
+    t.discard("moon", EXTRA_LOCOMOTIVES);
+    t.discard(t.draw()!);
+    return { owned: Object.fromEntries(t.players.map((p) => [p.id, []])), bought: false, twice: null, rights: {} };
   },
   blocked(t, p, lane) {
-    const missing = needed(lane).filter((id) => !has(t, p.id, id));
-    return missing.length > 0 ? { why: `First buy: ${missing.map((id) => patent(id).name).join(", ")}.` } : null;
+    const first = missing(t, p, lane);
+    return first.length > 0 ? { why: `First buy: ${first.map((id) => tech(id).name).join(", ")}.` } : null;
   },
-  payments(t, p, lane, options) {
-    const ways = has(t, p.id, "oil") ? cheaper(p, lane, options) : options;
-    if (!lane.tags?.includes("ferry")) return ways;
-    // A ferry takes at least one moonlight.
-    return ways.map((o) => (o.moonCount > 0 ? o : { ...o, cargoCount: o.cargoCount - 1, moonCount: 1 })).filter((o) => o.cargo === "moon" || o.cargoCount > 0);
+  payments: (t, p, lane) => ways(t, p, lane),
+  points: (t, p, lane, _payment, points) => pointsFor(t, p, lane, points),
+  lit(t, p, lane, payment) {
+    spendSwapped(t, p, lane, payment);
+    if (t.data.twice === "bought") t.data.twice = secondRoutes(t, p).length > 0 ? "second" : null;
   },
-  points: (t, p, lane, _payment, points) =>
-    points + (has(t, p.id, "lagging") ? 1 : 0) + (lane.tags?.includes("ferry") && has(t, p.id, "turbine") ? 2 : 0),
   drew(t, p, from) {
-    if (from !== "deck" || !has(t, p.id, "tender")) return;
+    if (!has(t, p.id, "tenders") || from.length < 2 || from.some((source) => source !== "deck")) return;
     const card = t.draw();
-    if (card) { t.gain(p, card); t.note(p.id, "drew 1 more with the water tender"); }
+    if (card) { t.gain(p, card); t.note(p.id, "drew a third card with Water Tenders"); }
   },
+  waiting: (t) => (t.data.twice === "second" ? [t.current.id] : []),
   choices(t, p) {
-    if (t.phase !== "playing" || t.current.id !== p.id || t.data.bought) return [];
+    if (t.phase !== "playing" || t.current.id !== p.id) return [];
+    if (t.data.twice === "second") return [...secondRoutes(t, p), { id: "stop", label: "Claim no second route", group: "Claim a second route", endsTurn: false, worth: 0 }];
+    if (t.data.bought) return [];
     const want = wanted(t, p);
     const taken = Object.values(t.data.owned).flat();
-    return PATENTS.flatMap(({ id, name, cost, copies, does }) => {
-      if (has(t, p.id, id) || taken.filter((o) => o === id).length >= copies) return [];
+    return [...TECHNOLOGIES.flatMap(({ id, name, cost, copies, does }) => {
+      if (id === "right" || has(t, p.id, id) || taken.filter((o) => o === id).length >= copies) return [];
       const pay = price(t, p, cost);
-      if (!pay) return [];
-      const cards = pay.map(({ card, count }) => `${count} ${card === "moon" ? "moonlight" : card}`).join(", ");
-      return [{ id, label: name, detail: `${does} Costs ${cost} moonlight: you pay ${cards}.`, group: "Buy a patent", endsTurn: false, worth: worthOf(t, p, id, want, pay) }];
-    });
+      return pay ? [{ id, label: name, detail: `${does} You pay ${listed(pay)}.`, group: "Buy a technology card", endsTurn: false, worth: worthOf(t, p, id, want, pay) }] : [];
+    }), ...rightOfWay(t, p)];
   },
   choose(t, p, id) {
-    const { name, cost } = patent(id as PatentId);
+    const [what = "", laneId, cargo = ""] = id.split(" ");
+    if (what === "stop") { t.data.twice = null; return; }
+    if (what === "second") {
+      t.data.twice = null;
+      claim(t, p, t.lane(laneId!), cargo);
+      return;
+    }
+    const { name, cost } = tech(what as TechId);
     for (const { card, count } of price(t, p, cost)!) t.spend(p, card, count);
-    t.data.owned[p.id]!.push(id as PatentId);
+    if (what === "right") { claim(t, p, t.lane(laneId!), cargo); return; }
+    t.data.owned[p.id]!.push(what as TechId);
     t.data.bought = true;
-    t.note(p.id, `bought a patent: ${name.toLowerCase().replace(/^(welsh|irish|scottish)/, (w) => w[0]!.toUpperCase() + w.slice(1))}`);
+    if (what === "thermo") t.data.twice = "bought";
+    t.note(p.id, `bought ${name}`);
   },
-  turnEnd(t) { t.data.bought = false; },
+  turnEnd(t, p) {
+    t.data.bought = false;
+    t.data.twice = null;
+    t.data.owned[p.id] = t.data.owned[p.id]!.filter((id) => id !== "thermo");
+  },
+  shared: (t, player) => Object.keys(t.data.rights).filter((id) => t.data.rights[id]!.includes(player)),
   final(t) {
     const joined = t.players.map((p) => joinedCount(t, p.id)), paths = t.players.map((p) => t.longestPath(p.id));
     // Unverified: that a tie for the most counts as having it.
     const gamble = (counts: number[], i: number, stake: number) => (counts[i]! > 0 && counts[i] === Math.max(...counts) ? stake : -stake);
     return t.players.map((p, i) => ({
-      player: p.id, label: "Patents",
-      points: (has(t, p.id, "heading") ? 2 * joined[i]! : 0) + (has(t, p.id, "contract") ? gamble(joined, i, 20) : 0) + (has(t, p.id, "beam") ? gamble(paths, i, 15) : 0),
+      player: p.id, label: "Technology",
+      points: (has(t, p.id, "heading") ? 2 * joined[i]! : 0) + (has(t, p.id, "risky") ? gamble(joined, i, 20) : 0) + (has(t, p.id, "beam") ? gamble(paths, i, 15) : 0),
     }));
   },
   view(t, you) {
-    const lands = ["England", ...LANDS.filter((l) => has(t, you, l)).map((l) => patent(l).short)];
+    const lands = ["England", ...LANDS.filter((l) => has(t, you, l)).map((l) => tech(l).short)];
     const lengths = ["1", "2", ...(has(t, you, "stoker") ? ["3"] : []), ...(has(t, you, "boiler") ? ["4 to 6"] : [])];
     return {
-      status: `Your patents let you light lanes of length ${list(lengths)} in ${list(lands)}, ${has(t, you, "propeller") ? "ferries too" : "but no ferries"}.`,
-      tallies: t.players.map((p) => ({ player: p.id, label: "Patents", value: t.data.owned[p.id]!.map((id) => patent(id).short).join(", ") || "none" })),
+      status: `You may claim routes of ${list(lengths)} spaces in ${list(lands)}, ${has(t, you, "propellers") ? "ferries too" : "but no ferries"}.`,
+      tallies: t.players.map((p) => ({ player: p.id, label: "Technology", value: t.data.owned[p.id]!.map((id) => tech(id).short).join(", ") || "none" })),
+      marks: Object.entries(t.data.rights).flatMap(([at, players]) => players.map((owner) => ({ at, text: "+", title: `${t.player(owner).name} owns this route too`, owner }))),
     };
   },
 });
@@ -170,16 +270,19 @@ const list = (words: string[]) => (words.length < 2 ? words.join("") : `${words.
 
 export const unitedKingdom: Expansion = {
   id: "united-kingdom", name: "Patent Office", inspiredBy: "Map Collection 5: United Kingdom",
-  blurb: "Start with short lanes in England, and buy patents to reach farther, burn hotter and cross the sea.",
+  blurb: "Start with short routes in England, and buy technology cards to reach farther and cross the sea.",
   rules: [
-    "At first you may light only lanes of length 1 or 2 inside England. Everything else needs a patent. Lanes tagged with a country need its charter, and ferries need the propeller as well, and at least 1 moonlight among the cards you pay.",
-    "Before your turn's action you may buy one patent, paid in moonlight. Any 4 other cards stand for 1 moonlight. Your moonlight is spent first, then the cargoes you hold least of; the button says exactly what you pay.",
-    ...PATENTS.map((p) => `${p.name}, ${p.cost} moonlight: ${p.does[0]!.toLowerCase()}${p.does.slice(1)}${p.copies < 4 ? ` ${p.copies === 1 ? "Only 1 exists." : `Only ${p.copies} exist.`}` : ""}`),
-    `You start with ${LANTERNS} lanterns and 1 extra moonlight. You are dealt 5 commissions and keep at least 3.`,
-    "There is no bonus for the longest path, except through the equalising beam.",
+    "At first you may claim only routes of 1 or 2 spaces inside England. Everything else needs technology cards: a concession for each other country the route touches, the stoker or the boiler for longer routes, and propellers for ferries.",
+    "At the start of your turn, before your action, you may buy one technology card with locomotives.",
+    "Any 4 cards count as a locomotive, both for technology cards and for routes. The cards of the colours you hold fewest of go first; the button says what you pay. For routes this is offered when you cannot pay otherwise.",
+    "Ferries are the routes with a locomotive on one space: one of the cards you pay must be a locomotive.",
+    ...TECHNOLOGIES.map((x) => `${x.name}, ${x.cost} locomotive${x.cost === 1 ? "" : "s"}: ${x.does[0]!.toLowerCase()}${x.does.slice(1)}${x.copies < 4 ? ` ${x.copies === 1 ? "There is only 1." : `There are only ${x.copies}.`}` : ""}`),
+    `Everyone has 35 trains and starts with a locomotive as well as 4 cards. The deck holds ${EXTRA_LOCOMOTIVES} more locomotives than usual.`,
+    "You are dealt 5 tickets and keep at least 3. With 3 or 4 players both routes of a double can be claimed.",
+    "There is no bonus for the longest path, except through the Equalising Beam.",
   ],
   players: { min: 2, max: 4 },
-  tuning: { lanterns: LANTERNS, setupOffer: 5, setupKeep: 3, pathPoints: 0 },
+  tuning: { lanterns: 35, setupOffer: 5, setupKeep: 3, pathPoints: 0, twinSeats: 3 },
   twist,
   chart: chartFrom({
     places: {
@@ -198,33 +301,36 @@ export const unitedKingdom: Expansion = {
     },
     lanes: [
       "inverness wick 3 plum scotland", "aberdeen wick 3 open scotland", "aberdeen edinburgh 3 open scotland",
-      "fortwilliam inverness 2 kelp scotland", "fortwilliam glasgow 2 plum scotland", "glasgow stranraer 2 open scotland",
-      "glasgow inverness 3 open scotland", "edinburgh glasgow 2 coral scotland", "edinburgh glasgow 2 amber scotland",
-      "edinburgh newcastle 3 azure scotland", "edinburgh newcastle 3 open scotland", "edinburgh wick 4 kelp scotland", "carlisle leeds 3 open",
-      "carlisle newcastle 4 pearl", "carlisle liverpool 1 kelp", "carlisle stranraer 3 azure scotland", "leeds liverpool 2 azure",
-      "leeds liverpool 2 amber", "leeds nottingham 1 kelp", "leeds nottingham 1 coral", "leeds newcastle 1 open", "hull newcastle 3 coral",
-      "hull nottingham 2 open", "hull norwich 3 open", "birmingham liverpool 2 open", "birmingham liverpool 2 coral", "birmingham leeds 2 pearl",
-      "birmingham southampton 2 amber", "birmingham london 5 plum", "birmingham london 5 kelp", "birmingham bristol 1 open",
-      "birmingham nottingham 2 azure", "cambridge london 1 azure", "cambridge london 1 open", "cambridge nottingham 2 amber",
-      "cambridge norwich 2 coral", "cambridge hull 2 pearl", "cambridge dover 4 open", "bristol southampton 2 kelp", "bristol cardiff 2 azure wales",
-      "bristol cardiff 2 plum wales", "bristol plymouth 3 amber", "london southampton 2 open", "london southampton 2 coral", "dover london 2 pearl",
-      "penzance rosslare 3 open ireland ferry", "penzance plymouth 3 coral", "holyhead liverpool 2 plum wales",
-      "aberystwyth rosslare 4 open wales ireland ferry", "aberystwyth holyhead 1 open wales", "aberystwyth cardiff 1 kelp wales",
-      "aberystwyth penzance 4 amber wales", "cardiff liverpool 1 pearl wales", "cardiff plymouth 2 open wales",
-      "londonderry sligo 3 pearl ireland", "londonderry tullamore 4 coral ireland", "belfast stranraer 2 plum ireland scotland ferry",
-      "belfast fortwilliam 3 open ireland scotland ferry", "belfast londonderry 2 open ireland", "belfast dublin 3 azure ireland",
-      "sligo tullamore 2 amber ireland", "dublin holyhead 3 kelp ireland wales ferry", "dublin holyhead 3 open ireland wales ferry",
-      "dublin rosslare 2 pearl ireland", "dublin tullamore 3 plum ireland", "galway limerick 2 amber ireland", "galway sligo 3 open ireland",
-      "galway tullamore 2 open ireland", "limerick tullamore 3 pearl ireland", "cork limerick 2 open ireland", "cork rosslare 3 azure ireland",
-      "cork penzance 6 open ireland ferry",
+      "fortwilliam inverness 2 pearl scotland", "fortwilliam glasgow 2 amber scotland", "glasgow stranraer 2 open scotland",
+      "glasgow inverness 3 open scotland", "edinburgh glasgow 2 coral scotland", "edinburgh glasgow 2 kelp scotland",
+      "edinburgh newcastle 3 copper scotland", "edinburgh newcastle 3 open scotland", "edinburgh wick 4 plum scotland", "carlisle leeds 3 open",
+      "carlisle newcastle 4 jet", "carlisle liverpool 1 pearl", "carlisle stranraer 3 azure scotland", "leeds liverpool 2 jet",
+      "leeds liverpool 2 azure", "leeds nottingham 1 pearl", "leeds nottingham 1 plum", "leeds newcastle 1 open", "hull newcastle 3 plum",
+      "hull nottingham 2 open", "hull norwich 3 open", "birmingham liverpool 2 open", "birmingham liverpool 2 plum", "birmingham leeds 2 coral",
+      "birmingham southampton 2 kelp", "birmingham london 5 kelp", "birmingham london 5 amber", "birmingham bristol 1 open",
+      "birmingham nottingham 2 jet", "birmingham nottingham 2 coral", "cambridge london 1 copper", "cambridge london 1 open",
+      "cambridge nottingham 2 azure", "cambridge norwich 2 jet", "cambridge hull 2 jet", "cambridge dover 4 open", "bristol southampton 2 coral",
+      "bristol cardiff 2 amber wales", "bristol cardiff 2 copper wales", "bristol plymouth 3 coral", "london southampton 2 open",
+      "london southampton 2 amber", "dover london 2 coral", "dover london 2 azure", "penzance rosslare 3 open ireland ferry",
+      "penzance plymouth 3 jet", "holyhead liverpool 2 copper wales", "aberystwyth rosslare 4 open wales ireland ferry",
+      "aberystwyth holyhead 1 open wales", "aberystwyth cardiff 1 plum wales", "aberystwyth penzance 4 pearl wales",
+      "cardiff liverpool 1 coral wales", "cardiff plymouth 2 open wales", "londonderry sligo 3 kelp ireland", "londonderry tullamore 4 pearl ireland",
+      "belfast stranraer 2 open ireland scotland ferry", "belfast fortwilliam 3 open ireland scotland ferry", "belfast londonderry 2 open ireland",
+      "belfast dublin 3 azure ireland", "sligo tullamore 2 kelp ireland", "dublin holyhead 3 open ireland wales ferry",
+      "dublin holyhead 3 open ireland wales ferry", "dublin rosslare 2 pearl ireland", "dublin tullamore 3 amber ireland",
+      "galway limerick 2 azure ireland", "galway sligo 3 open ireland", "galway tullamore 2 open ireland", "limerick tullamore 3 copper ireland",
+      "cork limerick 2 open ireland", "cork rosslare 3 copper ireland", "cork penzance 6 open ireland ferry",
     ],
     trips: [
       "edinburgh wick", "birmingham hull", "liverpool southampton", "hull liverpool", "belfast carlisle", "aberdeen glasgow", "holyhead tullamore",
       "dublin limerick", "dover leeds", "holyhead stranraer", "bristol rosslare", "belfast cardiff", "dublin leeds", "newcastle stranraer",
       "birmingham penzance", "carlisle london", "aberystwyth hull", "fortwilliam newcastle", "nottingham stranraer", "galway rosslare",
       "cardiff edinburgh", "london plymouth", "cork sligo", "bristol dublin", "inverness londonderry", "dover newcastle", "glasgow holyhead",
-      "liverpool tullamore", "penzance southampton", "edinburgh plymouth", "aberystwyth inverness", "cambridge fortwilliam", "glasgow norwich",
-      "galway nottingham", "cambridge londonderry", "dover inverness", "limerick wick", "aberdeen cork", "norwich sligo",
+      "liverpool tullamore", "penzance southampton", "edinburgh plymouth", "sligo aberystwyth", "belfast nottingham", "galway cardiff",
+      "tullamore leeds", "plymouth norwich", "fortwilliam birmingham", "aberystwyth inverness", "cambridge fortwilliam", "glasgow norwich",
+      "inverness holyhead", "southampton cork", "limerick carlisle", "bristol limerick", "galway nottingham", "cambridge londonderry",
+      "wick rosslare", "london londonderry", "rosslare aberdeen", "southampton sligo", "dover inverness", "galway cambridge", "wick penzance",
+      "norwich cork", "limerick wick", "aberdeen cork", "norwich sligo", "limerick dover",
     ],
   }),
 };

@@ -39,39 +39,44 @@ const chart = chartFrom({
     kagoshima: "Kagoshima @ 113,605",
   },
   lanes: [
-    "kagoshima kumamoto 2 open express", "kumamoto fukuoka 2 open express", "fukuoka hiroshima 2 plum express",
-    "hiroshima okayama 2 open express", "okayama osaka 3 open express", "osaka kyoto 1 azure express",
-    "kyoto nagoya 3 amber express", "nagoya shizuoka 2 pearl express", "shizuoka tokyo 2 open express",
-    "tokyo fukushima 1 pearl express", "fukushima sendai 2 azure express", "sendai morioka 1 plum express",
-    "morioka aomori 2 pearl express", "aomori hakodate 2 plum express", "kumamoto matsuyama 1 kelp",
-    "kushiro obihiro 1 pearl", "kochi takamatsu 1 open", "sapporo wakkanai 1 plum",
-    "matsuyama takamatsu 1 coral", "kumamoto nagasaki 1 pearl", "akita niigata 1 open",
-    "akita niigata 1 pearl", "okayama takamatsu 1 kelp", "osaka takamatsu 1 amber",
-    "nagano niigata 1 amber", "nagano niigata 1 open", "kagoshima nagasaki 2 open",
-    "kanazawa kyoto 2 plum", "kanazawa kyoto 2 coral", "hakodate sapporo 2 kelp",
-    "hiroshima matsuyama 2 open", "choshi sendai 2 pearl", "hiroshima matsue 2 open",
-    "kyoto tottori 2 pearl", "kyoto tottori 2 open", "okayama tottori 2 open",
-    "kochi matsuyama 2 azure", "hiroshima kumamoto 2 amber", "asahikawa sapporo 2 open",
-    "akita aomori 2 amber", "asahikawa obihiro 2 open", "obihiro sapporo 2 amber",
-    "kanazawa niigata 2 plum", "kanazawa niigata 2 azure", "nagoya osaka 2 plum",
-    "osaka shingu 2 pearl", "nagano nagoya 2 azure", "nagano nagoya 2 open",
-    "nagoya shingu 2 open", "asahikawa kushiro 2 coral", "choshi tokyo 2 azure",
-    "matsue tottori 2 open", "asahikawa wakkanai 3 azure", "akita fukushima 3 coral",
-    "akita fukushima 3 kelp", "nagano shizuoka 3 open", "sendai tokyo 3 coral",
-    "fukushima morioka 3 amber", "fukushima nagano 3 open", "fukuoka nagasaki 3 open",
-    "matsue okayama 3 open", "kanazawa tottori 3 pearl", "kanazawa tottori 3 open",
-    "kagoshima matsuyama 3 plum", "akita hakodate 4 azure", "kagoshima kochi 4 coral",
-    "aomori sapporo 3 azure", "kanazawa nagano 5 kelp", "shingu shizuoka 5 kelp",
-    "hakodate wakkanai 5 open", "fukuoka matsue 4 open", "kochi shingu 5 amber",
+    "kagoshima kumamoto 2 open express", "kumamoto fukuoka 2 open express", "fukuoka hiroshima 2 open express",
+    "hiroshima okayama 2 open express", "okayama osaka 3 open express", "osaka kyoto 1 open express",
+    "kyoto nagoya 3 open express", "nagoya shizuoka 2 open express", "shizuoka tokyo 2 open express",
+    "tokyo fukushima 1 open express", "fukushima sendai 2 open express", "sendai morioka 1 open express",
+    "morioka aomori 2 open express", "aomori hakodate 2 open express", "kumamoto matsuyama 1 coral",
+    "kushiro obihiro 1 open", "kochi takamatsu 1 azure", "sapporo wakkanai 1 amber",
+    "matsuyama takamatsu 1 plum", "kumamoto nagasaki 1 open", "akita niigata 1 coral",
+    "akita niigata 1 pearl", "okayama takamatsu 1 open", "osaka takamatsu 1 jet",
+    "kagoshima nagasaki 2 amber", "kanazawa kyoto 2 pearl", "kanazawa kyoto 2 copper",
+    "hiroshima matsuyama 2 jet", "choshi sendai 2 open", "hiroshima matsue 2 pearl",
+    "kyoto tottori 2 kelp", "kyoto tottori 2 azure", "okayama tottori 2 copper",
+    "kochi matsuyama 2 amber", "hiroshima kumamoto 2 open", "asahikawa sapporo 2 copper",
+    "akita aomori 2 kelp", "asahikawa obihiro 2 plum", "obihiro sapporo 2 open",
+    "kanazawa niigata 2 amber", "kanazawa niigata 2 plum", "nagoya osaka 2 open",
+    "osaka shingu 2 coral", "nagano nagoya 2 coral", "nagano nagoya 2 kelp",
+    "nagoya shingu 2 open", "asahikawa kushiro 2 open", "choshi tokyo 2 jet",
+    "matsue tottori 2 plum", "asahikawa wakkanai 3 pearl", "akita fukushima 3 azure",
+    "akita fukushima 3 jet", "nagano shizuoka 3 plum", "sendai tokyo 3 open",
+    "fukushima morioka 3 kelp", "fukushima nagano 3 pearl", "matsue okayama 3 kelp",
+    "kanazawa tottori 3 jet", "kanazawa tottori 3 open", "kagoshima matsuyama 3 azure",
+    "akita hakodate 4 amber", "kagoshima kochi 4 coral", "aomori sapporo 3 open",
+    "shingu shizuoka 5 copper", "hakodate wakkanai 5 open", "fukuoka matsue 4 open",
+    "kochi shingu 5 open", "nagano tokyo 3 open express", "kanazawa nagano 3 open express",
+    "akita morioka 3 open express", "fukuoka nagasaki 3 open express", "hakodate sapporo 2 open express",
+    "nagano niigata 2 open express", "kagoshima nagasaki 2 plum", "osaka shingu 2 azure",
+    "obihiro sapporo 2 coral", "kochi takamatsu 1 pearl",
   ],
   trips: [
-    "niigata shingu", "kanazawa nagoya", "niigata osaka", "kyoto nagano", "kumamoto nagoya",
-    "aomori obihiro", "shingu tokyo", "matsuyama shizuoka", "fukuoka tottori", "niigata sapporo",
-    "fukushima kanazawa", "akita takamatsu", "akita okayama", "aomori shingu", "nagasaki shizuoka",
-    "fukushima takamatsu", "aomori osaka", "akita matsuyama", "fukushima tottori", "hakodate shizuoka",
-    "kanazawa obihiro", "matsue tokyo", "nagoya obihiro", "kagoshima tokyo", "sapporo tottori",
-    "choshi nagasaki", "matsuyama morioka", "kumamoto sendai", "choshi hiroshima", "hakodate kumamoto",
-    "matsue sendai", "takamatsu wakkanai", "asahikawa kochi", "fukuoka morioka", "kushiro okayama",
+    "kanazawa nagoya", "niigata osaka", "kyoto nagano", "kumamoto nagoya", "aomori obihiro",
+    "hakodate kushiro", "niigata shingu", "shingu tokyo", "matsuyama shizuoka", "fukuoka tottori",
+    "niigata sapporo", "fukushima kanazawa", "shingu nagasaki", "kumamoto kanazawa", "nagano tottori",
+    "osaka akita", "nagoya choshi", "akita takamatsu", "niigata okayama", "akita okayama",
+    "nagasaki shizuoka", "fukushima takamatsu", "aomori osaka", "akita matsuyama", "aomori shingu",
+    "fukushima tottori", "wakkanai fukushima", "hakodate shizuoka", "kanazawa obihiro", "morioka takamatsu",
+    "nagasaki tokyo", "matsuyama aomori", "matsue tokyo", "kagoshima tokyo", "sapporo tottori",
+    "matsuyama morioka", "kushiro nagano", "nagoya obihiro", "choshi nagasaki", "kumamoto sendai",
+    "choshi hiroshima", "matsue sendai", "hakodate kumamoto", "takamatsu wakkanai", "fukuoka choshi",
+    "shizuoka obihiro", "fukuoka morioka", "matsue wakkanai", "asahikawa kochi", "kushiro okayama",
     "kochi kushiro", "hiroshima wakkanai", "kagoshima sapporo", "asahikawa fukuoka",
   ],
 });
@@ -83,11 +88,22 @@ const NOTHING = -20;
 /** As published. */
 const LANTERNS = 20;
 
-interface Express { track: Record<PlayerId, number> }
+/** Bullet trains in the supply; each express lane takes one. As published. */
+const EXPRESS_TRAINS = 16;
+/** The end may begin once this many or fewer are left. */
+const FEW = 2;
+
+interface Express {
+  track: Record<PlayerId, number>;
+  /** Express lanes that were lit with an express train. Once the supply is empty the others are ordinary lanes. */
+  built: string[];
+}
 type T = Table<Express>;
 
 const isExpress = (lane: Lane) => lane.tags?.includes("express") ?? false;
-const litExpress = (t: T) => t.chart.lanes.filter((l) => isExpress(l) && t.lit[l.id] !== undefined);
+const supply = (t: T) => EXPRESS_TRAINS - t.data.built.length;
+/** Would lighting this lane take an express train? */
+const byExpress = (t: T, lane: Lane) => isExpress(lane) && supply(t) > 0;
 
 /** Tied players share the better rank, and the ranks after it stay empty. */
 function prize(track: Record<PlayerId, number>, player: PlayerId): number {
@@ -97,11 +113,11 @@ function prize(track: Record<PlayerId, number>, player: PlayerId): number {
 }
 
 const twist = defineTwist<Express>({
-  setup: (t) => ({ track: Object.fromEntries(t.players.map((p) => [p.id, 0])) }),
-  lanterns: (_t, _p, lane, lanterns) => (isExpress(lane) ? 0 : lanterns),
-  points: (_t, _p, lane, _payment, points) => (isExpress(lane) ? 0 : points),
+  setup: (t) => ({ track: Object.fromEntries(t.players.map((p) => [p.id, 0])), built: [] }),
+  lanterns: (t, _p, lane, lanterns) => (byExpress(t, lane) ? 0 : lanterns),
+  points: (t, _p, lane, _payment, points) => (byExpress(t, lane) ? 0 : points),
   payments(t, p, lane, options) {
-    if (!isExpress(lane)) return options;
+    if (!byExpress(t, lane)) return options;
     const { track } = t.data;
     const climb = prize({ ...track, [p.id]: track[p.id]! + lane.length }, p.id) - prize(track, p.id);
     // Bots count the usual points of a lane, which this one does not score. Saved lanterns and later ranks are worth something.
@@ -109,20 +125,29 @@ const twist = defineTwist<Express>({
     return options.map((o) => ({ ...o, worth: (o.worth ?? 0) + worth }));
   },
   lit(t, p, lane) {
-    if (!isExpress(lane)) return;
+    if (!byExpress(t, lane)) return;
+    t.data.built.push(lane.id);
     t.data.track[p.id]! += lane.length;
     t.note(p.id, `moved up ${lane.length} on the express track, to ${t.data.track[p.id]}`);
+    if (supply(t) === 0) t.note(null, "The last express train is placed. The express routes still free are ordinary routes now.");
   },
-  shared: (t, player) => litExpress(t).filter((l) => t.lit[l.id] !== player).map((l) => l.id),
+  delaysEnd: (t) => supply(t) > FEW,
+  shared: (t, player) => t.data.built.filter((id) => t.lit[id] !== undefined && t.lit[id] !== player),
   final: (t) => t.players.map((p) => ({ player: p.id, label: "Express track", points: prize(t.data.track, p.id) })),
   view: (t, you) => {
-    const { track } = t.data;
+    const { track } = t.data, left = supply(t);
     const own = track[you]!, best = Math.max(...Object.values(track));
+    const standing = own === 0 ? `You have not claimed an express route yet. If it stays that way you lose ${-NOTHING} points.`
+      : own === best ? `You lead the express track with ${own}.` : `You are ${best - own} behind the leader on the express track.`;
+    const trains = left === 0 ? "No express trains are left." : `${left} express train${left === 1 ? " is" : "s are"} left.`;
     return {
-      status: t.phase !== "playing" ? null
-        : own === 0 ? `You have not lit an express lane yet. If it stays that way you lose ${-NOTHING} points.`
-        : own === best ? `You lead the express track with ${own}.` : `You are ${best - own} behind the leader on the express track.`,
+      status: t.phase === "playing" ? `${standing} ${trains}` : null,
       tallies: t.players.map((p) => ({ player: p.id, label: "Express track", value: track[p.id]! })),
+      // An express lane lit after the supply ran out belongs to one player, unlike the rest of the line.
+      marks: t.chart.lanes.filter((l) => isExpress(l) && t.lit[l.id] !== undefined && !t.data.built.includes(l.id)).map((l) => {
+        const owner = t.lit[l.id]!;
+        return { at: l.id, text: "Own", title: `${owner === you ? "Your" : `${t.player(owner).name}'s`} own route, not shared`, owner };
+      }),
     };
   },
 });
@@ -134,12 +159,15 @@ export const japan: Expansion = {
   id: "japan", name: "Japan", inspiredBy: "Map Collection 7: Japan",
   blurb: "Build the express line together: everyone may use it, but those who gave most to it are rewarded.",
   rules: [
-    "Express lanes: 14 lanes form one long line from Kagoshima to Hakodate. You pay cards for one like any other lane, but it uses none of your lanterns and scores no lane points.",
-    "Shared by all: once anyone has lit an express lane, it joins its two places for every player's commissions, as if it were their own.",
-    "Express track: lighting an express lane moves you up the track by the lane's length.",
+    `Everyone has ${LANTERNS} trains. You are dealt 4 tickets and keep at least 2. Later you draw 3 and keep at least 1.`,
+    `Express routes: ${chart.lanes.filter(isExpress).length} grey routes with a white band and a red stripe. You pay cards for one like any other route, but you place an express train from a shared supply of ${EXPRESS_TRAINS} instead of your own trains, and score no points for the route.`,
+    "Shared by all: once anyone has claimed an express route, it joins its two cities for every player's tickets, as if it were their own.",
+    "Express track: claiming an express route moves you up the track by the number of its spaces.",
     `At the end the track scores by rank, first to last. ${[5, 4, 3, 2].map(prizes).join(". ")}. Tied players all score the better rank, and the next rank is skipped.`,
-    `A player who never lit an express lane loses ${-NOTHING} points instead.`,
-    `Everyone starts with ${LANTERNS} lanterns. There is no bonus for the longest path.`,
+    `A player who never claimed an express route loses ${-NOTHING} points instead.`,
+    "When the express trains run out, the express routes still free become ordinary grey routes: they take your own trains, score as usual, belong to you alone and do not move you up the track.",
+    `End: the last turns begin when a turn ends with a player on 2 or fewer trains and ${FEW} or fewer express trains left. Then everyone gets one more turn, including that player.`,
+    "There is no bonus for the longest path.",
   ],
-  players: { min: 2, max: 5 }, tuning: { lanterns: LANTERNS, pathPoints: 0 }, chart, twist,
+  players: { min: 2, max: 5 }, tuning: { lanterns: LANTERNS, setupOffer: 4, setupKeep: 2, pathPoints: 0 }, chart, twist,
 };

@@ -1,5 +1,5 @@
 /* A wall of Delft tiles: white tin glaze, cobalt drawing, one touch of orange. */
-[data-theme="nederland"][data-theme] { color-scheme: light; --deep: #dfe8f2; --sea-1: #eef4fa; --sea-2: #dbe7f3; --sea-3: #c3d6eb; --sea-4: #a3bfe0; --contour: #8eabd2; --panel: #f9fbfb; --raised: #e1ebf6; --edge: #8ba6cf; --ink: #10244f; --text: #132a5c; --soft: #42598a; --lamp: #1d459c; --lamp-deep: #15357c; --land: #fdfefc; --land-edge: #2a55a8; --sand: #6d95cf; --coral: #ff8f74; --amber: #f6c04a; --kelp: #8ac77a; --azure: #6fb4f2; --pearl: #f3e6cf; --plum: #cda0e0; --copper: #f59a45; --jet: #8d99ab; --moon: #c8d6f2; --open: #dbe3ec; --serif: "Hoefler Text", "Baskerville", "Palatino Linotype", "Book Antiqua", Georgia, serif; --sans: "Gill Sans", "Trebuchet MS", "Lucida Grande", "Segoe UI", sans-serif; background: var(--deep); color: var(--text); }
+[data-theme="nederland"][data-theme] { color-scheme: light; --deep: #dfe8f2; --sea-1: #eef4fa; --sea-2: #dbe7f3; --sea-3: #c3d6eb; --sea-4: #a3bfe0; --contour: #8eabd2; --panel: #f9fbfb; --raised: #e1ebf6; --edge: #8ba6cf; --ink: #10244f; --text: #132a5c; --soft: #42598a; --lamp: #1d459c; --lamp-deep: #15357c; --land: #fdfefc; --land-edge: #2a55a8; --sand: #6d95cf; --coral: #ee6a56; --amber: #f7cd45; --kelp: #76bd6a; --azure: #5fa9ee; --pearl: #fbf7ea; --plum: #ee9fcb; --copper: #f5923c; --jet: #1d2738; --moon: #c8d6f2; --open: #dbe3ec; --serif: "Hoefler Text", "Baskerville", "Palatino Linotype", "Book Antiqua", Georgia, serif; --sans: "Gill Sans", "Trebuchet MS", "Lucida Grande", "Segoe UI", sans-serif; background: var(--deep); color: var(--text); }
 
 /* Controls */
 [data-theme="nederland"] .btn { border-radius: 3px; background: #fff; }
@@ -19,31 +19,27 @@
 [data-theme="nederland"] .modal { border-color: #4f70aa; }
 [data-theme="nederland"] .modal::backdrop { background: #10244fa6; }
 [data-theme="nederland"] .seat, [data-theme="nederland"] .scores th, [data-theme="nederland"] .scores td, [data-theme="nederland"] details { border-bottom-color: #cbd8ea; }
-[data-theme="nederland"] .log-tide { color: #2a55a8; }
-[data-theme="nederland"] .tide-water { fill: #c3d6eb; } [data-theme="nederland"] .tide-line { stroke: #2a55a8; } [data-theme="nederland"] .tide-stop { fill: #2a55a8; }
+[data-theme="nederland"] .log-swept { color: #2a55a8; }
 
 [data-theme="nederland"] .market .tag-name, [data-theme="nederland"] .hand .tag-name { font-size: 10.5px; letter-spacing: -.01em; }
+
+[data-theme="nederland"] .market .tag-moon, [data-theme="nederland"] .hand .tag-moon { padding-inline: 0; } [data-theme="nederland"] .market .tag-moon .tag-name, [data-theme="nederland"] .hand .tag-moon .tag-name { font-size: 9.4px; letter-spacing: -.03em; }
 
 /* Chart */
 [data-theme="nederland"] .sea, [data-theme="nederland"] .shore-chart { background: #dbe7f3; }
 [data-theme="nederland"] .island-name { font: 700 14.5px var(--serif); fill: #10244f; stroke: #fdfefcf2; stroke-width: 4; }
 [data-theme="nederland"] .lane > g > g:not(.space) { color: #10244f; }
-[data-theme="nederland"] .lane.is-muted { opacity: .62; }
-[data-theme="nederland"] .lit > circle { opacity: .55; }
-[data-theme="nederland"] .flame-mark { color: #10244f; }
+[data-theme="nederland"] .lane.is-muted { opacity: .8; }
 [data-theme="nederland"] .route-line, [data-theme="nederland"] .route-ring { stroke: #d85a00; } [data-theme="nederland"] .route-line { stroke-width: 3; opacity: 1; }
 [data-theme="nederland"] .route-lane { stroke: #d85a00; opacity: .35; }
 [data-theme="nederland"] .lane-hit:focus-visible .lane-ring { stroke: #d85a0099; }
-[data-theme="nederland"] .nl-tile { fill: currentColor; stroke: #1d459c; stroke-width: 1.5; }
-[data-theme="nederland"] .nl-glaze { fill: none; stroke: #fff; stroke-width: 1.1; opacity: .85; }
 [data-theme="nederland"] .nl-toll { fill: #f07a13; stroke: #8f3d00; stroke-width: .8; }
 [data-theme="nederland"] .nl-canal { fill: none; stroke: #7ea3d6; stroke-width: 6; } [data-theme="nederland"] .nl-canal-in { fill: none; stroke: #f3f8fd; stroke-width: 2.4; stroke-dasharray: 5 4; }
 [data-theme="nederland"] .lane.is-open .nl-canal { stroke: #132a5c; stroke-width: 11; } [data-theme="nederland"] .lane.is-open .nl-canal-in { stroke: #ffd34d; stroke-width: 6.5; stroke-dasharray: none; }
-[data-theme="nederland"] .lane.is-open .nl-tile { stroke: #10244f; stroke-width: 2.3; }
 [data-theme="nederland"] .lit .nl-quay { fill: none; stroke: #10244f; stroke-width: 9; } [data-theme="nederland"] .lit .nl-quay-in { fill: none; stroke: currentColor; stroke-width: 5.5; }
-[data-theme="nederland"] .sandbar { stroke: #5f8dcc; stroke-width: 26; opacity: .32; } [data-theme="nederland"] .sandbar-grain { stroke: url(#nl-ripple); stroke-width: 26; opacity: .8; }
-[data-theme="nederland"] .tide-high .sandbar { opacity: .5; } [data-theme="nederland"] .tide-low .sandbar { stroke: #fff; opacity: .9; } [data-theme="nederland"] .tide-low .sandbar-grain { opacity: 0; }
-[data-theme="nederland"] .tide-low .is-shoal .nl-tile { stroke-dasharray: 3 2; }
+
+[data-theme="nederland"] .space { fill: currentColor; stroke: #1d459c; stroke-width: 1.4; }
+[data-theme="nederland"] .train { stroke: #10244f; stroke-width: 1.6; }
 
 /* Panels: tiled skirting and a double cobalt line */
 [data-theme="nederland"] .bar { border-bottom: 4px double #2a55a8; }

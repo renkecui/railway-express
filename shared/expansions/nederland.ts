@@ -1,7 +1,7 @@
-/** Nederland: every lane has a bridge toll, paid to the bank or to the owner of the lane beside it. */
+/** Nederland: every route has a bridge toll, paid to the bank or to the owner of the route beside it. */
 import type { Lane } from "../chart.ts";
 import { chartFrom } from "../charting.ts";
-import { defineTwist, STANDARD, type Expansion, type Table } from "../expansion.ts";
+import { defineTwist, type Expansion, type Table } from "../expansion.ts";
 import type { PlayerId } from "../types.ts";
 
 const TOP_TOLL = 4;
@@ -46,26 +46,32 @@ const plain = chartFrom({
     antwerpen: "Antwerpen @ 270,592",
   },
   lanes: [
-    "nijmegen denbosch 6 coral", "nijmegen denbosch 6 open", "denhaag zierikzee 1 azure", "middelburg zierikzee 1 open",
-    "alkmaar haarlem 1 open", "haarlem leiden 1 azure", "haarlem leiden 1 open", "apeldoorn arnhem 1 coral",
-    "sneek lelystad 2 pearl", "leiden gouda 2 open", "leiden gouda 2 coral", "hoorn amsterdam 2 azure",
-    "groningen assen 2 open", "zwolle apeldoorn 2 open", "zwolle apeldoorn 2 plum", "denhelder alkmaar 2 plum",
-    "leiden rotterdam 2 open", "denbosch eindhoven 2 plum", "denbosch eindhoven 2 amber", "leeuwarden sneek 2 open",
-    "gouda breda 2 pearl", "texel denhelder 2 azure", "arnhem nijmegen 2 kelp", "arnhem nijmegen 2 open",
-    "leiden denhaag 2 kelp", "leiden denhaag 2 plum", "lelystad amersfoort 2 plum", "amsterdam utrecht 2 plum",
-    "amsterdam utrecht 2 open", "nijmegen maastricht 2 azure", "rotterdam zierikzee 2 coral", "denhelder hoorn 2 open",
-    "rotterdam antwerpen 2 azure", "nijmegen venlo 2 amber", "amsterdam haarlem 2 pearl", "amsterdam haarlem 2 kelp",
-    "denhaag rotterdam 2 pearl", "venlo maastricht 2 pearl", "rotterdam gouda 2 kelp", "rotterdam gouda 2 open",
-    "utrecht denbosch 3 pearl", "utrecht denbosch 3 kelp", "terneuzen zierikzee 3 amber", "gouda utrecht 3 amber",
-    "gouda utrecht 3 azure", "alkmaar hoorn 3 pearl", "harlingen leeuwarden 3 open", "amsterdam amersfoort 3 open",
-    "amsterdam amersfoort 3 coral", "utrecht amersfoort 3 open", "utrecht amersfoort 3 open", "assen emmen 3 open",
-    "sneek zwolle 3 amber", "terneuzen antwerpen 3 open", "amersfoort apeldoorn 3 pearl", "amersfoort apeldoorn 3 azure",
-    "assen zwolle 3 kelp", "middelburg terneuzen 3 coral", "breda antwerpen 3 plum", "emmen enschede 3 open",
-    "eindhoven maastricht 3 open", "enschede winterswijk 3 coral", "arnhem denbosch 4 azure", "texel harlingen 4 coral",
-    "winterswijk venlo 4 open", "lelystad hoorn 4 kelp", "harlingen hoorn 4 plum", "zwolle lelystad 4 azure",
-    "denbosch breda 4 open", "denbosch breda 4 open", "texel hoorn 4 open", "lelystad amsterdam 5 open",
-    "lelystad amsterdam 5 amber", "leeuwarden groningen 5 pearl", "apeldoorn winterswijk 5 amber", "groningen emmen 5 plum",
-    "breda eindhoven 6 kelp", "zwolle enschede 6 open",
+    "alkmaar haarlem 1 jet", "apeldoorn arnhem 1 kelp", "apeldoorn arnhem 1 plum", "denhaag zierikzee 1 kelp",
+    "haarlem leiden 1 copper", "haarlem leiden 1 open", "middelburg zierikzee 1 coral", "denhelder alkmaar 2 kelp",
+    "lelystad amersfoort 2 plum", "lelystad amersfoort 2 jet", "amsterdam haarlem 2 coral", "amsterdam haarlem 2 plum",
+    "hoorn amsterdam 2 pearl", "hoorn amsterdam 2 open", "amsterdam utrecht 2 jet", "amsterdam utrecht 2 open",
+    "rotterdam antwerpen 2 coral", "rotterdam antwerpen 2 plum", "zwolle apeldoorn 2 amber", "zwolle apeldoorn 2 copper",
+    "arnhem nijmegen 2 amber", "arnhem nijmegen 2 azure", "groningen assen 2 jet", "groningen assen 2 open",
+    "gouda breda 2 kelp", "gouda breda 2 open", "denbosch eindhoven 2 pearl", "denbosch eindhoven 2 kelp",
+    "leiden denhaag 2 coral", "leiden denhaag 2 amber", "denhaag rotterdam 2 azure", "denhelder hoorn 2 amber",
+    "texel denhelder 2 coral", "texel denhelder 2 open", "leiden gouda 2 jet", "leiden gouda 2 plum",
+    "rotterdam gouda 2 amber", "rotterdam gouda 2 copper", "leeuwarden sneek 2 azure", "leeuwarden sneek 2 amber",
+    "leiden rotterdam 2 pearl", "sneek lelystad 2 copper", "sneek lelystad 2 pearl", "nijmegen maastricht 2 pearl",
+    "nijmegen maastricht 2 jet", "venlo maastricht 2 azure", "nijmegen venlo 2 coral", "rotterdam zierikzee 2 jet",
+    "alkmaar hoorn 3 open", "amsterdam amersfoort 3 azure", "amsterdam amersfoort 3 open", "amersfoort apeldoorn 3 coral",
+    "amersfoort apeldoorn 3 pearl", "utrecht amersfoort 3 open", "utrecht amersfoort 3 copper", "breda antwerpen 3 copper",
+    "breda antwerpen 3 amber", "terneuzen antwerpen 3 open", "terneuzen antwerpen 3 kelp", "assen emmen 3 open",
+    "assen emmen 3 kelp", "assen zwolle 3 plum", "assen zwolle 3 azure", "utrecht denbosch 3 azure",
+    "utrecht denbosch 3 open", "eindhoven maastricht 3 coral", "eindhoven maastricht 3 copper", "emmen enschede 3 pearl",
+    "emmen enschede 3 open", "enschede winterswijk 3 copper", "enschede winterswijk 3 plum", "gouda utrecht 3 coral",
+    "gouda utrecht 3 pearl", "harlingen leeuwarden 3 open", "harlingen leeuwarden 3 open", "middelburg terneuzen 3 open",
+    "sneek zwolle 3 jet", "sneek zwolle 3 open", "terneuzen zierikzee 3 azure", "arnhem denbosch 4 open",
+    "denbosch breda 4 coral", "denbosch breda 4 jet", "harlingen hoorn 4 plum", "harlingen hoorn 4 jet",
+    "texel harlingen 4 amber", "texel harlingen 4 kelp", "lelystad hoorn 4 azure", "lelystad hoorn 4 coral",
+    "texel hoorn 4 copper", "zwolle lelystad 4 open", "winterswijk venlo 4 jet", "winterswijk venlo 4 open",
+    "lelystad amsterdam 5 amber", "lelystad amsterdam 5 kelp", "apeldoorn winterswijk 5 azure", "groningen emmen 5 amber",
+    "leeuwarden groningen 5 pearl", "leeuwarden groningen 5 plum", "breda eindhoven 6 open", "nijmegen denbosch 6 copper",
+    "nijmegen denbosch 6 plum", "zwolle enschede 6 kelp", "zwolle enschede 6 pearl",
   ],
   trips: [
     "rotterdam winterswijk", "zierikzee groningen", "denhaag nijmegen", "enschede texel", "terneuzen harlingen", "middelburg leeuwarden",
@@ -75,13 +81,13 @@ const plain = chartFrom({
     "terneuzen denhelder", "amersfoort venlo", "nijmegen leeuwarden", "texel denhaag", "apeldoorn groningen", "eindhoven utrecht",
     "breda rotterdam", "maastricht denbosch", "antwerpen gouda", "assen lelystad", "haarlem texel", "gouda terneuzen",
     "utrecht hoorn", "antwerpen denbosch", "breda leiden", "zwolle amersfoort",
+    "leeuwarden utrecht", "nijmegen haarlem", "emmen arnhem", "denhelder rotterdam",
   ],
 });
 /** The toll is a tag as well, so that the chart can name it. */
 const chart = { ...plain, lanes: plain.lanes.map((l): Lane => ({ ...l, tags: [`toll-${tollOf(l)}`] })) };
 
-/** 40 pieces for the 45 of the base game. */
-const LANTERNS = Math.round((STANDARD.lanterns * 40) / 45);
+const TRAINS = 40;
 const TOKENS = 30;
 const LOAN_COST = 5;
 /** The published bonus by place, for each number of players. */
@@ -99,16 +105,17 @@ export const nederland: Expansion = {
   id: "nederland", name: "Bridges of Nederland", inspiredBy: "Map Collection 4: Nederland",
   blurb: "Pay a toll at every bridge, take tolls from whoever follows you, and keep some tokens back.",
   rules: [
-    `You start with ${LANTERNS} lanterns and 5 commissions, of which you keep at least 3. Whenever you take more, you draw 4 and keep at least 1.`,
-    "Everyone starts with 30 toll tokens. The toll of a lane is its length, but never more than 4. The spaces with orange points on a lane count its toll. Only you see how many tokens you have left.",
-    "When you light a lane you also pay its toll, to the bank. If the lane beside it is already lit, you pay the toll to that lane's owner instead. With 2 or 3 players only one of two twin lanes can be lit, so every toll goes to the bank.",
+    `You start with ${TRAINS} trains and 5 tickets, of which you keep at least 3. Whenever you take more, you draw 4 and keep at least 1.`,
+    "Everyone starts with 30 toll tokens. The toll of a route is its length, but never more than 4. The spaces with orange points on a route count its toll. Only you see how many tokens you have left.",
+    "When you claim a route you also pay its toll, to the bank. If the route beside it is already claimed, you pay the toll to that route's owner instead.",
+    "Most cities are joined by double routes. Both routes of a double can be claimed at any number of players, but never both by the same player.",
     `If you do not have enough tokens for a toll, you take a loan: it covers the whole toll and you keep the tokens you have. Each loan costs you ${LOAN_COST} points at the end and cannot be paid back.`,
     "At the end, players without a loan are ranked by the tokens they have left. With 5 players the places score 55, 35, 20, 10 and 0; with 4 players 55, 35, 20 and 0; with 3 players 55, 35 and 0; with 2 players 35 and 0. Tied players all score the higher place. A player with a loan gets none of this.",
     "There is no bonus for the longest path.",
   ],
   players: { min: 2, max: 5 },
   chart,
-  tuning: { lanterns: LANTERNS, setupOffer: 5, setupKeep: 3, playOffer: 4, pathPoints: 0 },
+  tuning: { lanterns: TRAINS, twinSeats: 2, setupOffer: 5, setupKeep: 3, playOffer: 4, pathPoints: 0 },
   twist: defineTwist<Data>({
     setup: ({ players }) => ({
       tokens: Object.fromEntries(players.map((p) => [p.id, TOKENS])),

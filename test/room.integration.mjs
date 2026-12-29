@@ -1,5 +1,6 @@
 // End-to-end test of the room server over real HTTP and WebSockets.
-// Usage: node test/room.integration.mjs [baseUrl] [--rate-limit]
+// Usage: node test/room.integration.mjs [baseUrl] [--rate-limit] [--expansions]
+// --expansions runs only the checks about expansions.
 // --rate-limit also uses up the room-creation limit, so the next run has to wait a minute.
 import assert from "node:assert/strict";
 import { get } from "node:http";
@@ -126,7 +127,7 @@ function chooseMove(game) {
 
 /** Plays automatically on every new view until the game ends. */
 function autoPlay(client) {
-  let last = "";
+  let last = "", ready = 0;
   client.onRoom = ({ game }) => {
     if (!game || game.phase === "over") return;
     const move = chooseMove(game);
@@ -134,7 +135,9 @@ function autoPlay(client) {
     const position = JSON.stringify([game.log.at(-1)?.n, game.current, game.offer, game.hand, game.drawn, game.round, game.legal.choices]);
     if (!move || position === last) return;
     last = position;
-    client.send({ t: "act", action: move });
+    // Never faster than the server's flood limit of ten a second.
+    ready = Math.max(Date.now(), ready + 105);
+    setTimeout(() => client.send({ t: "act", action: move }), ready - Date.now());
   };
   if (client.room) client.onRoom(client.room);
 }
@@ -184,6 +187,7 @@ function checkLeaks() {
 }
 
 async function test(name, run) {
+  if (args.includes("--expansions") && !/expansion|any frame/.test(name)) return;
   const start = Date.now();
   await run();
   console.log(`ok  ${name} (${((Date.now() - start) / 1000).toFixed(1)}s)`);
@@ -366,7 +370,7 @@ await test("rematch keeps the seats and can start again", async () => {
   for (const client of [ada, bo, cy]) await client.until("new game", (c) => c.room.game?.phase === "setup");
 });
 
-await test("the host picks a voyage, and it is played to the end", async () => {
+await test("the host picks expansions, and the game is played to the end", async () => {
   const room = await createRoom();
   const host = await join(room, "Dot");
   const guest = await join(room, "Eli");

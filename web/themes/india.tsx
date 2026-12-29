@@ -58,8 +58,8 @@ const Cloud = ({ x, y }: { x: number; y: number }) => (
 
 const Ground = () => (
   <>
-    <rect className="in-sea" x="-200" y="-150" width="1400" height="950" />
-    <rect fill="url(#india-drops)" x="-200" y="-150" width="1400" height="950" />
+    <rect className="in-sea" x="-500" y="-400" width="2000" height="1500" />
+    <rect fill="url(#india-drops)" x="-500" y="-400" width="2000" height="1500" />
     <path className="in-shore-3" d={land} /><path className="in-shore-2" d={land} /><path className="in-shore-1" d={land} />
     <path className="in-land" d={land} />
     <path fill="url(#india-sprig)" d={land} />
@@ -99,37 +99,20 @@ const Landmark = ({ island: { x, y } }: { island: DrawnIsland }) => (
   </g>
 );
 
-/** One moon for every moonlight the ferry asks for. */
-const Way = ({ lane, lit }: { lane: DrawnLane; lit: boolean }) => {
-  const ferry = lane.tags?.includes("ferry");
-  const moons = ferry ? (lane.length <= 3 ? 1 : 2) : 0;
-  return (
-    <>
-      <path className={`in-thread${lit ? " is-lit" : ""}${ferry ? " is-ferry" : ""}`} d={lane.rope} />
-      {!lit && <path className={`in-stitch${ferry ? " is-ferry" : ""}`} d={lane.rope} />}
-      {!lit && lane.spaces.slice(0, moons).map((p) => (
-        <g key={p.x} transform={`translate(${p.x} ${p.y})`}><circle className="in-moon-disc" r="13" /><path className="in-moon" d="M3-20A8 8 0 1 0 10-10 7 7 0 0 1 3-20Z" /></g>
-      ))}
-    </>
-  );
-};
-
-const Space = ({ lane }: { lane: DrawnLane }) => <rect className="in-space" x="-8.8" y="-8.8" width="17.6" height="17.6" rx={lane.tags?.includes("ferry") ? 8.8 : 4} />;
-
-/** A clay lamp seen from above: a scalloped dish round a flame. */
-const Lantern = () => (
-  <>
-    <path className="in-lamp" d="M0-13Q4-12 5-9 9-11 11-7 10-4 9-3 13-1 13 2 11 5 8 5 9 9 6 11 3 11 1 9 0 12-3 13-6 12-6 8-10 9-12 6-12 3-9 1-13-1-13-4-11-7-8-6-9-10-6-12-3-12-2-10-1-12 0-13Z" />
-    <circle className="in-flame" r="7.6" />
-  </>
+const Way = ({ lane, lit }: { lane: DrawnLane; lit: boolean }) => (
+  <path className={`in-thread${lit ? " is-lit" : ""}${lane.tags?.includes("ferry") ? " is-ferry" : ""}`} d={lane.rope} />
 );
 
+/** One boat for every locomotive the ferry asks for, on its first spaces. */
+const Sign = ({ lane, index }: { lane: DrawnLane; index: number }) => {
+  const boats = lane.tags?.includes("ferry") ? (lane.length <= 3 ? 1 : 2) : 0;
+  return index < boats ? <><rect className="in-sign" x="-8.5" y="-5.5" width="17" height="11" rx="5.5" /><path className="in-sign-boat" d="M-6 1.2H6L4 4.2H-4ZM-.6-4.6V.4H-4.6ZM.6-4.6 4.6.4H.6Z" /></> : null;
+};
+
 export const india: Theme = {
-  Defs, Ground, Place, Landmark, Way, Space, Lantern,
+  Defs, Ground, Place, Landmark, Way, Sign,
   terms: {
     place: "city", places: "cities",
-    tide: "monsoon", tides: { high: "Gentle", falling: "Gathering", low: "Pouring", rising: "Clearing" },
-    shoal: "river road", shoals: "river roads",
     ending: "The last lamps are floating",
   },
 };

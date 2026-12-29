@@ -13,11 +13,12 @@ export function LaneDialog({ lane, payments, voyage, lanterns, live, onClose, on
 }) {
   const [chosen, setChosen] = useState<string | null>(payments.length === 1 ? keyOf(payments[0]!) : null);
   const payment = payments.find((p) => keyOf(p) === chosen);
+  const { trains = lane.length, points = LANE_POINTS[lane.length] ?? 0 } = payment ?? payments[0] ?? {};
 
   return (
     <Modal title={laneName(lane, voyage)} onClose={onClose}>
       <p>
-        Places {count(lane.length, "train")} of your {lanterns} and scores {count(LANE_POINTS[lane.length] ?? 0, "point")}.
+        {trains === 0 ? "Uses none of your trains" : `Places ${count(trains, "train")} of your ${lanterns}`} and scores {count(points, "point")}.
       </p>
       <fieldset className="payments">
         <legend>Pay with</legend>

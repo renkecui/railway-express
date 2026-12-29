@@ -56,8 +56,8 @@ const Dhow = ({ x, y }: { x: number; y: number }) => (
 
 const Ground = () => (
   <>
-    <rect className="ta-sea" x="-200" y="-150" width="1400" height="950" />
-    <rect fill="url(#team-asia-ikat)" x="-200" y="-150" width="1400" height="950" />
+    <rect className="ta-sea" x="-500" y="-400" width="2000" height="1500" />
+    <rect fill="url(#team-asia-ikat)" x="-500" y="-400" width="2000" height="1500" />
     <path className="ta-shore" d={land} />
     <path className="ta-land" d={land} />
     <path fill="url(#team-asia-field)" d={land} />
@@ -76,7 +76,7 @@ const Ground = () => (
     <Camel x={186} y={500} /><Camel x={416} y={400} flip /><Camel x={888} y={318} />
     <Tent x={664} y={130} /><Tent x={518} y={66} /><Tent x={296} y={574} />
     <Dhow x={526} y={550} /><Dhow x={66} y={362} />
-    <rect fill="url(#team-asia-warp)" x="-200" y="-150" width="1400" height="950" />
+    <rect fill="url(#team-asia-warp)" x="-500" y="-400" width="2000" height="1500" />
   </>
 );
 
@@ -98,23 +98,13 @@ const Landmark = ({ island: { x, y } }: { island: DrawnIsland }) => (
   </g>
 );
 
-/** A woven strap, stitched down the middle. */
-const Way = ({ lane, lit }: { lane: DrawnLane; lit: boolean }) => (
-  <><path className={lit ? "ta-strap is-lit" : "ta-strap"} d={lane.rope} /><path className={lit ? "ta-stitch is-lit" : "ta-stitch"} d={lane.rope} /></>
-);
-
-const Space = () => <path className="ta-space" d="M0-10 10 0 0 10-10 0Z" />;
-
-const Lantern = () => (
-  <><path className="ta-lamp" d="M-5-12.5H5L12.5-5V5L5 12.5H-5L-12.5 5V-5Z" /><path className="ta-lamp-in" d="M0-8.5 8.5 0 0 8.5-8.5 0Z" /></>
-);
+/** A woven strap. */
+const Way = ({ lane, lit }: { lane: DrawnLane; lit: boolean }) => <path className={lit ? "ta-strap is-lit" : "ta-strap"} d={lane.rope} />;
 
 export const teamAsia: Theme = {
-  Defs, Ground, Place, Landmark, Way, Space, Lantern,
+  Defs, Ground, Place, Landmark, Way,
   terms: {
     place: "caravan city", places: "caravan cities",
-    tide: "season", tides: { high: "Spring", falling: "Summer", low: "Winter", rising: "Thaw" },
-    shoal: "oasis trail", shoals: "oasis trails",
     ending: "The caravans are home",
   },
 };

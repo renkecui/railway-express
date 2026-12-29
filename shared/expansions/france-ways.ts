@@ -1,7 +1,7 @@
-/** Route finding and the "most commissions joined" bonus, shared by the United Kingdom, Pennsylvania and France charts. */
+/** Route finding, ferries and the bonus for the most completed tickets, shared by the United Kingdom, Pennsylvania and France charts. */
 import type { Commission, Lane } from "../chart.ts";
 import type { Table } from "../expansion.ts";
-import type { PlayerId } from "../types.ts";
+import type { PaymentOption, PlayerId } from "../types.ts";
 
 /** The cheapest set of lanes joining two places; cost is Infinity for a lane that cannot be used, 0 for one already owned. */
 export function cheapestWay(t: Table<unknown>, from: string, to: string, cost: (lane: Lane) => number): { lanes: Lane[]; cost: number } | null {
@@ -37,7 +37,7 @@ export function stillFree(t: Table<unknown>, player: PlayerId, lane: Lane): bool
   if (t.lit[lane.id] !== undefined) return false;
   const twin = twinOf(t, lane);
   const owner = twin && t.lit[twin.id];
-  return owner === undefined || (owner !== player && t.players.length > 3);
+  return owner === undefined || (owner !== player && t.players.length >= t.tuning.twinSeats);
 }
 
 export const isJoined = (t: Table<unknown>, player: PlayerId, c: Commission): boolean =>
@@ -46,9 +46,13 @@ export const isJoined = (t: Table<unknown>, player: PlayerId, c: Commission): bo
 export const joinedCount = (t: Table<unknown>, player: PlayerId): number =>
   t.player(player).commissions.filter((id) => isJoined(t, player, t.commission(id))).length;
 
-/** 15 points for whoever joined the most commissions; everyone tied for it scores. */
+/** 15 points for whoever completed the most tickets; everyone tied for it scores. */
 export function mostJoined(t: Table<unknown>): { player: PlayerId; label: string; points: number }[] {
   const counts = t.players.map((p) => joinedCount(t, p.id));
   const best = Math.max(...counts);
-  return t.players.map((p, i) => ({ player: p.id, label: "Most joined", points: best > 0 && counts[i] === best ? 15 : 0 }));
+  return t.players.map((p, i) => ({ player: p.id, label: "Most tickets", points: best > 0 && counts[i] === best ? 15 : 0 }));
 }
+
+/** One of a ferry's cards must be a locomotive. */
+export const ferryPayments = (options: readonly PaymentOption[]): PaymentOption[] =>
+  options.map((o) => (o.moonCount > 0 ? o : { ...o, cargoCount: o.cargoCount - 1, moonCount: 1 })).filter((o) => o.cargo === "moon" || o.cargoCount > 0);

@@ -1,4 +1,4 @@
-/** Finding a way across the dark lanes, for honest estimates of what a commission will cost. */
+/** Finding a way across the open routes, for honest estimates of what a ticket will cost. */
 import type { Lane } from "../chart.ts";
 import type { Table } from "../expansion.ts";
 import type { PlayerId } from "../types.ts";

@@ -7,14 +7,14 @@ const chart = nederland.chart!;
 const voyage = { chart: "nederland", addons: [] };
 interface Data { tokens: Record<string, number>; loans: Record<string, number> }
 const dataOf = (s: GameState) => s.twists!.nederland as Data;
-const second = chart.lanes.find((l) => l.side === 1 && !l.shoal && l.length >= 2)!;
+const second = chart.lanes.find((l) => l.side === 1 && l.length >= 2)!;
 const first = chart.lanes.find((l) => l.side === -1 && l.from === second.from && l.to === second.to)!;
 const toll = Math.min(4, second.length);
 
 function table(n: number): GameState {
   const s = createGame(seats(n), 3, voyage);
   s.phase = "playing"; s.turn = s.first = 0;
-  for (const p of s.players) { p.offer = null; p.commissions = []; p.hand = { coral: 6, amber: 6, kelp: 6, azure: 6, pearl: 6, plum: 6, moon: 0 }; }
+  for (const p of s.players) { p.offer = null; p.commissions = []; p.hand = { plum: 6, pearl: 6, azure: 6, amber: 6, copper: 6, jet: 6, coral: 6, kelp: 6, moon: 0 }; }
   return s;
 }
 const light = (s: GameState, lane: typeof first) => {
@@ -31,17 +31,17 @@ const bonuses = (tokens: number[], loans: number[]) => {
 
 describe("nederland", () => {
   it("has a sound chart", () => expect(chartFaults(chart)).toEqual([]));
-  it("has 14 to 18 pairs of twin lanes", () => {
+  it("has mostly double routes, 40 trains and 44 tickets", () => {
     const pairs = chart.lanes.filter((l) => l.side === 1).length;
-    expect(pairs).toBeGreaterThanOrEqual(14);
-    expect(pairs).toBeLessThanOrEqual(18);
+    expect(pairs).toBeGreaterThan((chart.lanes.length - pairs) / 2);
+    expect([nederland.tuning!.lanterns, chart.commissions.length]).toEqual([40, 44]);
   });
   it.each([2, 3, 4, 5])("can be played by %i", { timeout: 60_000 }, (n) => {
     for (const seed of [1, 2]) for (const wild of [false, true]) play(voyage, n, seed, wild);
   });
 
-  it("pays the bank first, then the owner of the twin", () => {
-    let s = light(table(4), first);
+  it.each([2, 4])("pays the bank first, then the owner of the twin, with %i players", (n) => {
+    let s = light(table(n), first);
     expect(dataOf(s).tokens).toMatchObject({ p0: 30 - toll, p1: 30 });
     s = light(s, second);
     expect(dataOf(s).tokens).toMatchObject({ p0: 30, p1: 30 - toll });

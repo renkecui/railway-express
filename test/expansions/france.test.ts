@@ -20,17 +20,18 @@ function start(n: number, id: string): { s: GameState; me: string } {
   s.phase = "playing";
   for (const p of s.players) { p.commissions = p.offer!.slice(0, 2); p.offer = null; }
   const p = s.players[s.turn]!;
-  p.hand = { coral: 9, amber: 9, kelp: 9, azure: 9, pearl: 9, plum: 9, moon: 9 };
-  expect(s.twists![id]).toBeDefined();
+  p.hand = { plum: 9, pearl: 9, azure: 9, amber: 9, copper: 9, jet: 9, coral: 9, kelp: 9, moon: 9 };
+  expect(s.twists[id]).toBeDefined();
   return { s, me: p.id };
 }
+const draw = (s: GameState, me: string) => act(act(s, me, { type: "blind" }), me, { type: "blind" });
 const act = (s: GameState, me: string, action: Action) => {
   const r = applyAction(freeze(s), me, action);
   if (!r.ok) throw new Error(r.error);
   return r.state;
 };
 
-/** Lights the shortest way for each of the player's commissions. */
+/** Claims the shortest way for each of the player's tickets. */
 function joinAll(s: GameState, me: string) {
   const { lanes, commissions } = france.chart!;
   const t = { lanesAt: (id: string) => lanes.filter((l) => l.from === id || l.to === id) } as unknown as Table;
@@ -44,7 +45,9 @@ describe("charting", () => {
   const lanes = france.chart!.lanes;
   const blank = lanes.filter((l) => l.tags?.includes("marker-lane"));
   interface Data { charted: Record<string, string>; owing: string | null; page: number }
-  const data = (s: GameState) => s.twists!.france as Data;
+  const data = (s: GameState) => s.twists.france as Data;
+
+  it("has 64 track pieces", () => expect(8 * MARKERS.reduce((a, b) => a + b, 0)).toBe(64));
 
   it("shuts uncharted lanes, not the others", () => {
     const { s, me } = start(4, "france");
@@ -56,7 +59,7 @@ describe("charting", () => {
 
   it("makes whoever draws chart a lane, which then takes that cargo", () => {
     const { s, me } = start(4, "france");
-    const drawn = act(s, me, { type: "blind" });
+    const drawn = draw(s, me);
     const { choices, must } = viewFor(drawn, me).legal;
     expect(must).toBe(true);
     expect(choices).toHaveLength(9);
@@ -77,8 +80,8 @@ describe("charting", () => {
     for (const l of used) data(s).charted[l.id] = "coral";
     const ids = (from: GameState) => {
       const seen = new Set<string>();
-      let at = act(from, me, { type: "blind" });
-      for (let i = 0; i < 60; i++) {
+      let at = draw(from, me);
+      for (let i = 0; i < 80; i++) {
         for (const c of viewFor(at, me).legal.choices) seen.add(c.id);
         at = act(at, me, { type: "choose", id: "france/more" });
       }
@@ -102,15 +105,15 @@ describe("charting", () => {
   it("skips the choice when everything is charted", () => {
     const { s, me } = start(4, "france");
     for (const l of blank) data(s).charted[l.id] = "plum";
-    expect(act(s, me, { type: "blind" }).turn).not.toBe(s.turn);
+    expect(draw(s, me).turn).not.toBe(s.turn);
   });
 
-  it("scores the longest path and most joined", () => {
+  it("scores the longest path and most tickets", () => {
     const { s, me } = start(3, "france");
     joinAll(s, me);
     s.phase = "over";
     const mine = viewFor(s, me).final!.find((f) => f.player === me)!;
     expect(mine.pathBonus).toBe(10);
-    expect(mine.bonuses).toEqual([{ label: "Most joined", points: 15 }]);
+    expect(mine.bonuses).toEqual([{ label: "Most tickets", points: 15 }]);
   });
 });

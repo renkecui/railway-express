@@ -174,12 +174,15 @@ const sharedWith = (s: GameState, player: PlayerId) => new Set(twistsOf(s).flatM
 
 function groupsOf(s: GameState, player: PlayerId): Set<string>[] {
   const shared = sharedWith(s, player);
+  const { chart } = course(s);
+  const deadEnds = new Set(chart.islands.filter((i) => i.deadEnd).map((i) => i.id));
+  const meets = (group: Set<string>, island: string) => group.has(island) && !deadEnds.has(island);
   let groups: Set<string>[] = [];
-  for (const lane of course(s).chart.lanes) {
+  for (const lane of chart.lanes) {
     if (s.lit[lane.id] !== player && !(shared.has(lane.id) && s.lit[lane.id] !== undefined)) continue;
     const merged = new Set([lane.from, lane.to]);
     groups = groups.filter((g) => {
-      if (!g.has(lane.from) && !g.has(lane.to)) return true;
+      if (!meets(g, lane.from) && !meets(g, lane.to)) return true;
       for (const island of g) merged.add(island);
       return false;
     });
@@ -190,21 +193,30 @@ function groupsOf(s: GameState, player: PlayerId): Set<string>[] {
 
 /** Lanterns on the player's longest continuous path. It may pass an island again, but never a lane. */
 function longestPath(s: GameState, player: PlayerId): number {
-  const { chart, lanesAt } = course(s);
-  const mine = (island: string) => lanesAt.get(island)!.filter((l) => s.lit[l.id] === player);
+  const { chart } = course(s);
+  // Every lane into a dead end stops at a place of its own there.
+  const deadEnds = new Set(chart.islands.filter((i) => i.deadEnd).map((i) => i.id));
+  const stop = (island: string, lane: Lane) => (deadEnds.has(island) ? `${island} ${lane.id}` : island);
+  const at = new Map<string, Lane[]>();
+  for (const lane of chart.lanes) {
+    if (s.lit[lane.id] !== player) continue;
+    for (const island of [lane.from, lane.to]) at.set(stop(island, lane), [...(at.get(stop(island, lane)) ?? []), lane]);
+  }
+  const mine = (place: string) => at.get(place)!;
   const left = new Set(chart.lanes.filter((l) => s.lit[l.id] === player));
   let best = 0;
   while (left.size > 0) {
     // One connected group at a time.
     const group = new Set<Lane>(), islands = new Set<string>();
-    const queue = [left.values().next().value!.from];
+    const first = left.values().next().value!;
+    const queue = [stop(first.from, first)];
     for (const island of queue) {
       if (islands.has(island)) continue;
       islands.add(island);
       for (const lane of mine(island)) {
         group.add(lane);
         left.delete(lane);
-        queue.push(lane.from, lane.to);
+        queue.push(stop(lane.from, lane), stop(lane.to, lane));
       }
     }
     const total = [...group].reduce((sum, l) => sum + l.length, 0);
@@ -220,7 +232,7 @@ function longestPath(s: GameState, player: PlayerId): number {
       if (length + unused <= best) return;
       for (const lane of mine(island)) {
         if (!group.delete(lane)) continue;
-        onward(lane.from === island ? lane.to : lane.from, length + lane.length, unused - lane.length);
+        onward(stop(lane.from, lane) === island ? stop(lane.to, lane) : stop(lane.from, lane), length + lane.length, unused - lane.length);
         group.add(lane);
       }
     };
@@ -250,6 +262,9 @@ function laneBlocked(s: GameState, p: PlayerState, lane: Lane): Blocked | null {
   return null;
 }
 
+const pointsFor = (s: GameState, p: PlayerState, lane: Lane, payment: PaymentOption): number =>
+  twistsOf(s).reduce((n, { twist, t }) => twist.points?.(t, p, lane, payment, n) ?? n, LANE_POINTS[lane.length]!);
+
 function cargoOf(s: GameState, lane: Lane) {
   for (const { twist, t } of twistsOf(s)) {
     const cargo = twist.cargo?.(t, lane);
@@ -268,9 +283,14 @@ function paymentsFor(s: GameState, p: PlayerState, lane: Lane): PaymentOption[] 
     if (cargoCount > 0 && moonCount <= p.hand.moon) options.push({ cargo, cargoCount, moonCount });
   }
   if (p.hand.moon >= cost) options.push({ cargo: "moon", cargoCount: 0, moonCount: cost });
+  const trains = lanternsFor(s, p, lane), plain = LANE_POINTS[lane.length]!;
   return twistsOf(s)
     .reduce((ways, { twist, t }) => twist.payments?.(t, p, lane, ways) ?? ways, options)
-    .filter((o) => (o.cargo === "moon" ? o.cargoCount + o.moonCount <= p.hand.moon : o.cargoCount <= p.hand[o.cargo] && o.moonCount <= p.hand.moon));
+    .filter((o) => (o.cargo === "moon" ? o.cargoCount + o.moonCount <= p.hand.moon : o.cargoCount <= p.hand[o.cargo] && o.moonCount <= p.hand.moon))
+    .map((o) => {
+      const points = pointsFor(s, p, lane, o);
+      return { ...o, ...(trains !== lane.length && { trains }), ...(points !== plain && { points }) };
+    });
 }
 
 const noLegal = (): Legal => ({ take: [], blind: false, light: {}, commissions: false, pass: false, choices: [], must: false });
@@ -402,7 +422,7 @@ function light(state: GameState, seat: number, laneId: unknown, cargo: unknown, 
     return { ok: true, state: s };
   }
   const lanterns = lanternsFor(s, p, lane);
-  const points = twists.reduce((n, { twist, t }) => twist.points?.(t, p, lane, payment, n) ?? n, LANE_POINTS[lane.length]!);
+  const points = pointsFor(s, p, lane, payment);
   spend(s, p, payment.cargo, payment.cargoCount);
   spend(s, p, "moon", payment.moonCount);
   p.lanterns -= lanterns;

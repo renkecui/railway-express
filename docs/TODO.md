@@ -1,20 +1,18 @@
 # To do
 
-On 2026-12-29 the owner confirmed every default marked "Assumed" in this list, so each is now a decision.
-
 Drafts of the points marked so are on the local branch `expansions-review-fixes`, with tests. They have not been fully tested. The numbers are those of the [review of PR 11](https://github.com/renkecui/railway-express/pull/11#issuecomment-8188943069).
 
 ## Wanted by the owner
 Added on 2026-12-29. The owner asked for map zoom and sound effects at the top.
 - [x] Sound effects for the actions in a game, such as drawing cards, claiming a route, drawing tickets and the start of your turn, with a way to turn them off. Only sounds that are free to use. They are made in code, in `web/sound.ts`, and the switch is in the game's header bar. The emojis' sounds should play through `play` there, which obeys the same switch.
-  The owner also chose sounds for those actions and for emojis only, with no background sound. Assumed: sound is on at first, one button turns off everything including emojis, and the browser remembers it.
+  The owner also chose sounds for those actions and for emojis only, with no background sound. On 2026-12-29 they confirmed that sound is on at first, one button turns off everything including emojis, and the browser remembers it.
 - [ ] Map zoom: + and - buttons at the bottom right of the map, and the mouse wheel; no pinch zoom. Zoom stops at a reasonable limit both ways. Today a wide screen always shows the whole map and cannot move it; on small screens the map scrolls, and the "Whole map" button is already at the bottom right. Assumed: dragging moves the map, and zoom goes out until the whole map fits and in to about three times that size on wide screens, further on phones.
 - [ ] Train cards: make sure the total is right and that a game can go on when players keep drawing and do not play. Today there are 110 cards, spent cards are shuffled back into an empty deck, and a player who can do nothing else may pass. Still to do: test a whole game in which everyone hoards cards, and say on screen why nobody can draw. The deck button also says "0 cards" when the spent cards are about to be shuffled in.
 - [ ] Map: remove the symbols from routes that have no trains, and make those routes lighter and more faded. The symbols also tell the colours apart for colour-blind players; pointing at a route already names its colour in words, so check that this is enough, also on a phone. Keep the locomotive signs on ferries, which are a rule, and check every map, since each has its own colours.
-- [ ] City landmarks: draw each city as a small picture of its own landmark, such as the Space Needle for Seattle. First show the owner a few test pictures, and draw the rest only once those are approved. Today the 36 cities of the home map have no pictures; the other maps have simple ones for their main places only. On 2026-12-29 the owner approved four test pictures (Seattle, San Francisco, Saint Louis and New York) and chose that style, at today's size, for every city on every map: the home map first, then the others. Assumed: it comes after the points above, since the owner gave it no place in the order.
+- [ ] City landmarks: draw each city as a small picture of its own landmark, such as the Space Needle for Seattle. First show the owner a few test pictures, and draw the rest only once those are approved. Today the 36 cities of the home map have no pictures; the other maps have simple ones for their main places only. On 2026-12-29 the owner saw four test pictures (Seattle, San Francisco, Saint Louis and New York), approved their style for all the other cities, and chose every map. Assumed: the pictures keep the test pictures' size, the home map comes first, and the item comes after the points above, since the owner gave it no place in the order.
 
 ## Accounts, public games and emojis
-Wanted by the owner, added on 2026-12-29, in build order. The owner chose sign-in first, then the emojis, then active games and viewers; the order of the rest is assumed. "Assumed" marks a default that was not the owner's own choice; the owner confirmed them all on 2026-12-29.
+Wanted by the owner, added on 2026-12-29, in build order. The owner chose sign-in first, then the emojis, then active games and viewers; the order of the rest is assumed. "Assumed" marks a default the owner has not confirmed.
 
 | | Guest | Signed in |
 |---|---|---|

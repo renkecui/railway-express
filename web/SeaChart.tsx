@@ -109,11 +109,6 @@ export function SeaChart({ state, open, fresh, routes, onPick, onLook, still = f
       // With no lane to focus, the scrolling area itself has to be reachable by keyboard.
       role="group" aria-label="Map view" tabIndex={ordered.length > 0 ? undefined : 0}>
       <svg viewBox={`${VIEW.left} 0 ${VIEW.width} 650`} role="group" aria-label={`Map of ${chartExpansion(voyage.chart)?.name ?? "North America"}${ordered.length > 0 ? ". Arrow keys move between routes you can claim" : ""}`}>
-        <defs>
-          <filter id="train-shadow" x="-30%" y="-60%" width="160%" height="240%">
-            <feDropShadow dx="0" dy="1.6" stdDeviation="1" floodColor="#06161c" floodOpacity=".75" />
-          </filter>
-        </defs>
         {ground}
         {lanes.map((lane) => {
           const owner = state.lit[lane.id];
@@ -208,11 +203,12 @@ function DarkLane({ theme: { Way, Sign }, lane, open, muted }: { theme: Theme; l
 function LitLane({ theme: { Way, Sign }, lane, seat, fresh }: { theme: Theme; lane: DrawnLane; seat: number; fresh: boolean }) {
   const w = lane.size + 1.5;
   return (
-    <g className={`lit${tagClasses(lane)}`} style={{ color: playerColour(seat) }} filter="url(#train-shadow)">
+    <g className={`lit${tagClasses(lane)}`} style={{ color: playerColour(seat) }}>
       {Way && <Way lane={lane} lit />}
       {fresh && <path className="fresh" d={lane.hit} />}
       {lane.spaces.map((space, i) => (
         <g key={i} transform={place(space)}>
+          <rect className="train-shadow" x={-w / 2 - 1.2} y={-8} width={w + 2.4} height={18.6} rx={4.5} />
           <rect className="train" x={-w / 2} y={-8} width={w} height={16} rx={3.5} />
           <path className="train-roof" d={`M${-w / 2 + 4} -5H${w / 2 - 4}`} />
           <g style={{ color: playerInk(seat) }}><ShapeAt seat={seat} x={0} y={1.2} size={10.5} /></g>

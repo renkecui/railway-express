@@ -28,6 +28,7 @@ describe("wording", () => {
   it("has a sentence for every kind of log entry", () => {
     const entries: [LogEntry, string][] = [
       [{ kind: "took", player: "a", card: "kelp" }, "You took a green card."],
+      [{ kind: "took", player: "b", card: "copper" }, "Bo took an orange card."],
       [{ kind: "took", player: "b", card: "moon" }, "Bo took a face-up locomotive."],
       [{ kind: "blind", player: "b" }, "Bo drew from the deck."],
       [{ kind: "lit", player: "b", lane: "toronto-montreal", points: 4 }, "Bo claimed Toronto to Montréal for 4 points."],

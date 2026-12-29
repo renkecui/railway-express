@@ -1,1 +1,75 @@
-/* Every rule starts with [data-theme="iberia"]. */
+/* The Tiled Peninsula: cobalt and yellow glaze on white tiles, carnation red paper. Every rule starts with [data-theme="iberia"]. */
+[data-theme="iberia"]:root, [data-theme="iberia"][data-theme] {
+  color-scheme: light;
+  --deep: #f3f1e8; --panel: #fdfcf7; --raised: #e3ebf8; --edge: #8ea9d6; --contour: #8ea9d6;
+  --ink: #10224a; --text: #14284f; --soft: #465a85; --lamp: #c21f34; --lamp-deep: #9c1527; --land: #2453a6; --land-edge: #f6c02c; --sand: #f6c02c;
+  --coral: #ff8d78; --amber: #f9c42f; --kelp: #7fcf78; --azure: #7cc4fa; --pearl: #fdf6e6; --plum: #d9a2f0; --moon: #d5def5; --open: #b9c3d6;
+  --serif: "Baskerville", "Hoefler Text", "Palatino Linotype", Georgia, serif;
+}
+[data-theme="iberia"] body { background: var(--panel); }
+[data-theme="iberia"] :is(.side, .shore-panel) { background-image: radial-gradient(circle at 0 0, #2453a612 0 9px, transparent 10px), radial-gradient(circle at 100% 0, #2453a612 0 9px, transparent 10px), radial-gradient(circle at 0 100%, #2453a612 0 9px, transparent 10px), radial-gradient(circle at 100% 100%, #2453a612 0 9px, transparent 10px); background-size: 46px 46px; }
+[data-theme="iberia"] .side { border-left: 12px solid; border-image: repeating-linear-gradient(180deg, #2453a6 0 12px, #f6c02c 12px 16px, #fdfcf7 16px 20px, #f6c02c 20px 24px) 12; }
+[data-theme="iberia"] .tray { border-top: 12px solid; border-image: repeating-linear-gradient(90deg, #2453a6 0 12px, #f6c02c 12px 16px, #fdfcf7 16px 20px, #f6c02c 20px 24px) 12; }
+[data-theme="iberia"] .shore-panel { border-right: 12px solid; border-image: repeating-linear-gradient(180deg, #2453a6 0 12px, #f6c02c 12px 16px, #fdfcf7 16px 20px, #f6c02c 20px 24px) 12; }
+[data-theme="iberia"] .bar { border-bottom: 3px solid #2453a6; }
+[data-theme="iberia"] :is(.btn, .turn) { border-radius: 9px; }
+[data-theme="iberia"] .btn { background: #fff; border: 1.5px solid #5f82bf; }
+[data-theme="iberia"] .btn:hover:not(:disabled) { background: #e3ebf8; border-color: #2453a6; }
+[data-theme="iberia"] .btn:disabled { color: #62739a; background: transparent; border-color: #b4c3de; }
+[data-theme="iberia"] .btn-quiet { background: transparent; border-color: transparent; }
+[data-theme="iberia"] :is(.btn-primary, .is-yours .turn) { background: #c21f34; border-color: #c21f34; color: #fff; }
+[data-theme="iberia"] .btn-primary:hover:not(:disabled) { background: #d62d43; border-color: #d62d43; }
+[data-theme="iberia"] .btn-primary:disabled { background: transparent; color: #62739a; }
+[data-theme="iberia"] .is-yours .sea::after { border-color: #c21f34; }
+[data-theme="iberia"] :is(input:not([type="checkbox"], [type="radio"]), select) { background: #fff; border-color: #5f82bf; }
+[data-theme="iberia"] .form-error { color: #a01528; }
+[data-theme="iberia"] :is(.seat, details, .scores th, .scores td) { border-color: #c4d2ea; }
+[data-theme="iberia"] .modal { border: 4px solid #2453a6; border-radius: 12px; box-shadow: inset 0 0 0 3px #f6c02c; }
+[data-theme="iberia"] .modal::backdrop { background: #10224ab8; }
+[data-theme="iberia"] .last-turns { background: #c21f34; color: #fff; }
+[data-theme="iberia"] .log-tide { color: #1e56a8; }
+[data-theme="iberia"] :is(.lane-note, .notice) { background: #10224a; color: #fff; }
+[data-theme="iberia"] .notice.is-error { background: #ffd3d3; color: #6d0c1a; }
+[data-theme="iberia"] .commission-value { color: #fff; } [data-theme="iberia"] .is-done .commission-value { color: #fff; }
+[data-theme="iberia"] :is(.commission, .offer-choice, .payment):hover, [data-theme="iberia"] .commission[aria-pressed="true"] { border-color: #c21f34; }
+[data-theme="iberia"] .tag { clip-path: none; border-radius: 6px; }
+[data-theme="iberia"] .tag:not(.is-none) { box-shadow: inset 0 0 0 1.5px #10224a88, inset 0 0 0 4px #fff8; }
+[data-theme="iberia"] .tag::before { display: none; }
+[data-theme="iberia"] .tag-moon { --cargo: #22407f; }
+[data-theme="iberia"] .chip { box-shadow: inset 0 0 0 1px #10224a66; }
+[data-theme="iberia"] .market .tag:is(.is-aimed, :focus-visible) { box-shadow: inset 0 0 0 3px #10224a, inset 0 0 0 6px #fff; }
+[data-theme="iberia"] .tide-water { fill: #a9c3ec; } [data-theme="iberia"] .tide-line { stroke: #2453a6; } [data-theme="iberia"] .tide-stop { fill: #2453a6; } [data-theme="iberia"] .tide-now { fill: #f6c02c; }
+
+[data-theme="iberia"] .ib-sea { fill: #f7f5ec; }
+[data-theme="iberia"] .ib-motif { fill: none; stroke: #a9c0e6; stroke-width: 1.8; } [data-theme="iberia"] .ib-motif-fill { fill: #f3dc94; } [data-theme="iberia"] .ib-joint { fill: none; stroke: #d5d3c4; stroke-width: 1.4; }
+[data-theme="iberia"] .ib-abroad { fill: #c9d6ec; }
+[data-theme="iberia"] .ib-land { fill: #2a59ae; stroke: #f6c02c; stroke-width: 3; stroke-linejoin: round; }
+[data-theme="iberia"] .ib-star-faint { fill: #3565ba; } [data-theme="iberia"] .ib-joint-land { fill: none; stroke: #214a95; stroke-width: 1.4; }
+[data-theme="iberia"] .ib-shore-1 { fill: none; stroke: #f7f5ec; stroke-width: 10; stroke-linejoin: round; } [data-theme="iberia"] .ib-shore-2 { fill: none; stroke: #7598d4; stroke-width: 17; stroke-linejoin: round; }
+[data-theme="iberia"] .ib-border { fill: none; stroke: #f3dc94; stroke-width: 2.4; stroke-dasharray: 2 6; stroke-linecap: round; }
+[data-theme="iberia"] .ib-river { fill: none; stroke: #8fb4ee; stroke-width: 3.6; stroke-linecap: round; opacity: .75; }
+[data-theme="iberia"] .ib-peak { fill: #17407f; stroke: #dbe6fa; stroke-width: 1.6; stroke-linejoin: round; } [data-theme="iberia"] .ib-brush { fill: none; stroke: #8fb4ee; stroke-width: 1.2; }
+[data-theme="iberia"] .ib-white { fill: #fff; stroke: #10224a; stroke-width: 1.2; } [data-theme="iberia"] .ib-sails { stroke: #f7f5ec; stroke-width: 1.6; } [data-theme="iberia"] .ib-cloth { fill: #dbe6fa; stroke: #10224a; stroke-width: .7; }
+[data-theme="iberia"] .ib-sun { fill: #f6c02c; } [data-theme="iberia"] .ib-red { fill: #cf2f43; } [data-theme="iberia"] .ib-ring-blue { fill: #fff; stroke: #2453a6; stroke-width: 2.4; } [data-theme="iberia"] .ib-petal { fill: #2453a6; }
+[data-theme="iberia"] .ib-trunk { fill: none; stroke: #dbe6fa; stroke-width: 2.2; } [data-theme="iberia"] .ib-leaf { fill: #8fb4ee; stroke: #17407f; stroke-width: 1.2; } [data-theme="iberia"] .ib-fruit { fill: #f9b52c; }
+[data-theme="iberia"] .ib-line { fill: none; stroke: #2453a6; stroke-width: 1.7; } [data-theme="iberia"] .ib-sail { fill: #fff; stroke: #2453a6; stroke-width: 1.8; stroke-linejoin: round; } [data-theme="iberia"] .ib-hull { fill: #2453a6; } [data-theme="iberia"] .ib-swirl { fill: none; stroke: #7598d4; stroke-width: 2.4; stroke-linecap: round; }
+[data-theme="iberia"] .ib-fish { fill: #dfe9fa; stroke: #2453a6; stroke-width: 1.8; stroke-linejoin: round; } [data-theme="iberia"] .ib-dot { fill: #2453a6; }
+[data-theme="iberia"] .ib-stem { fill: none; stroke: #4c8a5b; stroke-width: 2.4; stroke-linecap: round; } [data-theme="iberia"] .ib-frill { fill: none; stroke: #ffc4c4; stroke-width: 1.6; stroke-linecap: round; }
+[data-theme="iberia"] .ib-string { fill: none; stroke: #10224a; stroke-width: 1.6; } [data-theme="iberia"] .ib-flag-0 { fill: #cf2f43; } [data-theme="iberia"] .ib-flag-1 { fill: #f6c02c; } [data-theme="iberia"] .ib-flag-2 { fill: #2453a6; }
+
+[data-theme="iberia"] .ib-plate { fill: #fff; stroke: #10224a; stroke-width: 2; } [data-theme="iberia"] .ib-star { fill: #f6c02c; } [data-theme="iberia"] .ib-plate.is-sight { stroke: #f6c02c; stroke-width: 2.6; }
+[data-theme="iberia"] .ib-petal-red { fill: #cf2f43; stroke: #fff; stroke-width: 1; } [data-theme="iberia"] .ib-petal-gold { fill: #f6c02c; stroke: #fff; stroke-width: 1; }
+[data-theme="iberia"] .ib-sight { fill: #2453a6; }
+[data-theme="iberia"] .ib-way { fill: none; stroke: #10224a; stroke-width: 5.5; opacity: .9; } [data-theme="iberia"] .ib-way-in { fill: none; stroke: #fff; stroke-width: 2; }
+[data-theme="iberia"] .ib-way.is-lit { stroke: #10224a; stroke-width: 8; opacity: 1; }
+[data-theme="iberia"] .ib-space { fill: #10224a; stroke: currentColor; stroke-width: 2.3; stroke-linejoin: round; }
+[data-theme="iberia"] .lane.is-open .ib-way { stroke: #c21f34; stroke-width: 11; opacity: 1; } [data-theme="iberia"] .lane.is-open .ib-way-in { stroke: #ffe27a; stroke-width: 3.6; }
+[data-theme="iberia"] .lane.is-open .ib-space { fill: #7a0c1c; stroke-width: 3; }
+[data-theme="iberia"] .lane.is-muted { opacity: .68; }
+[data-theme="iberia"] .ib-lamp { fill: currentColor; stroke: #10224a; stroke-width: 1.8; stroke-linejoin: round; } [data-theme="iberia"] .ib-flame { fill: #fff6d6; stroke: #10224a; stroke-width: 1; }
+[data-theme="iberia"] .sandbar { stroke: #f6c02c; opacity: .4; } [data-theme="iberia"] .grains { stroke: #8a6a10; }
+[data-theme="iberia"] .tide-low .is-shoal .ib-space { stroke-dasharray: 3 3; }
+[data-theme="iberia"] .island-name { fill: #10224a; stroke: #fff; stroke-width: 4.4; }
+[data-theme="iberia"] .route-line { stroke: #f6c02c; stroke-width: 3; opacity: 1; } [data-theme="iberia"] .route-ring { stroke: #c21f34; } [data-theme="iberia"] .route-lane { stroke: #f6c02c; opacity: .6; }
+[data-theme="iberia"] .mark rect { fill: #c21f34; stroke: #fff; } [data-theme="iberia"] .mark text { fill: #fff; }
+[data-theme="iberia"] .market .tag-name { font-size: 10.5px; letter-spacing: -.01em; }

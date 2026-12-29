@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { MOCKS } from "../playwright.config.ts";
 
-const SCREENS = ["home", "lobby", "guest", "offer", "more", "game", "low", "waiting", "absent", "busy", "lost", "last", "pass", "over", "error", "failed", "connecting"];
+const SCREENS = ["home", "lobby", "guest", "offer", "more", "game", "second", "waiting", "absent", "busy", "lost", "last", "pass", "over", "error", "failed", "connecting"];
 
 for (const screen of SCREENS) {
   test(`${screen} is accessible and fits`, async ({ page, isMobile }, info) => {
@@ -54,21 +54,22 @@ test("the chart is one tab stop, and the lane dialog returns focus", async ({ pa
   await expect(lanes.last()).toBeFocused();
 });
 
-test("pointing at a market card shows everything the sweep takes", async ({ page, isMobile }) => {
-  test.skip(isMobile, "hover");
-  await page.goto(`${MOCKS}/?mock=game`);
-  await page.getByRole("button", { name: "Sweep all 3 coral" }).first().hover();
-  await expect(page.locator(".tag.is-aimed")).toHaveCount(3);
-  await expect(page.getByText("Sweep all 3 coral.")).toBeVisible();
+test("the second card can be any face-up card but a locomotive", async ({ page }) => {
+  await page.goto(`${MOCKS}/?mock=second`);
+  await expect(page).toHaveTitle(/draw a second card/);
+  await expect(page.getByRole("button", { name: "Take this red card" }).first()).toBeEnabled();
+  await expect(page.locator(".market .tag-moon")).toBeDisabled();
+  await expect(page.getByRole("button", { name: /^Draw tickets/ })).toBeDisabled();
+  await expect(page.locator(".lane-hit.is-open")).toHaveCount(0);
 });
 
-test("a phone shows both ends of a long commission, then returns to its place", async ({ page, isMobile }) => {
+test("a phone shows both ends of a long ticket, then returns to its place", async ({ page, isMobile }) => {
   test.skip(!isMobile, "phone");
   await page.goto(`${MOCKS}/?mock=game`);
   const chart = page.locator(".chart");
   await chart.evaluate((el) => el.scrollTo(500, 100));
   await expect.poll(() => chart.evaluate((el) => el.scrollLeft)).toBe(500);
-  const far = page.getByRole("button", { name: /Winnipeg to Miami/ });
+  const far = page.getByRole("button", { name: /Seattle to New York/ });
   await far.tap();
   await expect(page.locator(".route-ring")).toHaveCount(2);
   const box = (await chart.boundingBox())!;
@@ -82,13 +83,13 @@ test("a phone shows both ends of a long commission, then returns to its place", 
   await expect.poll(() => chart.evaluate((el) => Math.round(el.scrollLeft))).toBe(500);
 });
 
-test("a phone goes from a long commission straight to a short one", async ({ page, isMobile }) => {
+test("a phone goes from a long ticket straight to a short one", async ({ page, isMobile }) => {
   test.skip(!isMobile, "phone");
   await page.goto(`${MOCKS}/?mock=game`);
   const chart = page.locator(".chart");
-  await page.getByRole("button", { name: /Winnipeg to Miami/ }).tap();
+  await page.getByRole("button", { name: /Seattle to New York/ }).tap();
   await expect(chart).toHaveClass(/is-whole/);
-  await page.getByRole("button", { name: /Omaha to Saint Louis/ }).tap();
+  await page.getByRole("button", { name: /Denver to El Paso/ }).tap();
   await expect(chart).not.toHaveClass(/is-whole/);
   const rings = page.locator(".route-ring");
   await expect(rings).toHaveCount(2);
@@ -105,6 +106,6 @@ test("a phone goes from a long commission straight to a short one", async ({ pag
 
 test("the host is told when an absent player holds up the start", async ({ page }) => {
   await page.goto(`${MOCKS}/?mock=offer`);
-  await expect(page.getByText("Wilhelmina Oakes is offline and has not chosen commissions.")).toBeVisible();
+  await expect(page.getByText("Wilhelmina Oakes is offline and has not chosen tickets.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Let a bot play", exact: true })).toBeEnabled();
 });

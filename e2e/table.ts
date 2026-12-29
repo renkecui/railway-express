@@ -36,23 +36,28 @@ export async function keepCommissions(page: Page) {
   await expect(offer).toBeHidden();
 }
 
-export const isOver = (page: Page) => page.getByRole("heading", { name: "The oil has run out", includeHidden: true }).count();
+export const isOver = (page: Page) => page.getByRole("heading", { name: "The game is over", includeHidden: true }).count();
 
-/** Takes one turn if it is this player's: lights the first lane offered, else draws. */
+/** Does one thing if it is this player's turn: claims the longest route it can, else draws a card. */
 export async function maybePlay(page: Page): Promise<"lit" | "drew" | "waited"> {
   if (!(await page.title()).startsWith("Your turn")) return "waited";
-  const lane = page.locator(".lane-hit.is-open").first();
-  if (await lane.count()) {
-    await lane.focus();
+  const lanes = await page.locator(".lane-hit.is-open").evaluateAll((all) =>
+    all.map((g) => ({ id: g.getAttribute("data-lane"), length: Number(/: (\d)/.exec(g.getAttribute("aria-label") ?? "")?.[1]) })));
+  const longest = lanes.sort((a, b) => b.length - a.length)[0];
+  if (longest) {
+    await page.locator(`[data-lane="${longest.id}"]`).focus();
     await page.keyboard.press("Enter");
     const dialog = page.getByRole("dialog");
     await dialog.getByRole("radio").first().check();
-    await dialog.getByRole("button", { name: "Light this lane" }).click();
+    await dialog.getByRole("button", { name: "Claim this route" }).click();
     await expect(dialog).toBeHidden();
     return "lit";
   }
-  const blind = page.getByRole("button", { name: /^Draw blind/ });
-  if (await blind.isEnabled()) await blind.click();
-  else await page.locator(".market button:enabled").first().click();
+  // None is available while the last draw is being answered; the turn may pass on with that answer.
+  const draw = page.locator('.market-actions .btn[aria-disabled="false"], .market .tag[aria-disabled="false"]');
+  const blind = draw.filter({ hasText: /^Draw from the deck/ });
+  const choice = (await blind.count()) ? blind : draw.first();
+  if (!(await choice.count())) return "waited";
+  await choice.click();
   return "drew";
 }

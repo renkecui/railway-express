@@ -1,6 +1,7 @@
 import type { Action, Card, GameView } from "../shared/types.ts";
 import { chartExpansion } from "../shared/expansions/index.ts";
 import { cardName, CardShape } from "./symbols.tsx";
+import { count } from "./words.ts";
 
 export function Market({ game, live, act }: { game: GameView; live: boolean; act: (action: Action) => void }) {
   const { market, legal, drawn } = game;
@@ -31,7 +32,7 @@ export function Market({ game, live, act }: { game: GameView; live: boolean; act
       <p className="market-hint">{hint}</p>
       <div className="market-actions">
         <button className="btn" {...button(legal.blind, { type: "blind" })}>
-          Draw from the deck <small>{game.deck} cards</small>
+          Draw from the deck <small>{count(game.deck, "card")}</small>
         </button>
         <button className="btn" {...button(legal.commissions, { type: "commissions" })}>
           Draw tickets <small>{game.commissionPile} left</small>

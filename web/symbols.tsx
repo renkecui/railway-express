@@ -53,7 +53,7 @@ export function CardShape({ card, size = 20 }: { card: Card; size?: number }) {
 
 export function Emblem({ seat, size = 28 }: { seat: number; size?: number }) {
   return (
-    <span className="emblem" style={{ background: playerColour(seat), color: playerInk(seat), width: size, height: size }} aria-hidden="true">
+    <span className="emblem" style={{ background: playerColour(seat), color: playerInk(seat), width: size, height: size, boxShadow: seat % PLAYER_COLOURS.length === 4 ? "0 0 0 1.5px #8b979c" : undefined }} aria-hidden="true">
       <svg viewBox="0 0 24 24" width={size * 0.64} height={size * 0.64}>{PLAYER_SHAPES[seat % PLAYER_SHAPES.length]}</svg>
     </span>
   );

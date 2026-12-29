@@ -6,6 +6,8 @@ export { Room } from "./room.ts";
 export interface Env {
   ROOMS: DurableObjectNamespace<Room>;
   CREATE_LIMIT: RateLimit;
+  /** Browser tests only; see vite.config.ts. */
+  BOT_DELAY_MS?: number;
 }
 
 /** 32 characters, so the low five bits of a random byte pick one without bias. */

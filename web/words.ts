@@ -54,7 +54,7 @@ export function logSentence(game: GameView, entry: LogEntry) {
   if (entry.kind === "swept") return "Three locomotives were face up, so all five cards were replaced.";
   const who = playerName(game, entry.player);
   switch (entry.kind) {
-    case "took": return `${who} took ${entry.card === "moon" ? "a face-up locomotive" : `a ${cardName(entry.card)} card`}.`;
+    case "took": return `${who} took ${entry.card === "moon" ? "a face-up locomotive" : `${entry.card === "copper" ? "an" : "a"} ${cardName(entry.card)} card`}.`;
     case "blind": return `${who} drew from the deck.`;
     case "lit": {
       const lane = laneById(entry.lane);

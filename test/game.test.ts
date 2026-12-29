@@ -123,6 +123,12 @@ describe("drawing", () => {
     expect(s.log.some((e) => e.kind === "swept")).toBe(true);
   });
 
+  it("mentions it once, however many times the cards are replaced", () => {
+    const s = act(table(["coral", "moon", "moon", "plum", "amber"], "moon", "moon", "moon", "moon", "pearl", "azure", "jet", "jet", "jet", "jet", "jet"), "p0", { type: "take", card: "coral" });
+    expect(s.market).toEqual(["jet", "jet", "jet", "jet", "jet"]);
+    expect(s.log.filter((e) => e.kind === "swept")).toHaveLength(1);
+  });
+
   it("does not replace the market for ever when almost only locomotives are left", () => {
     const s = table(["coral", "moon", "moon", "plum", "moon"]);
     s.deck = ["moon", "moon"];

@@ -99,7 +99,7 @@ function draw(s: GameState): Card | undefined {
 
 /** Fills the market. Three face-up moons send all five cards to the discards, unless too few others are left to help. */
 function refillMarket(s: GameState): void {
-  for (;;) {
+  for (let swept = false; ; swept = true) {
     while (s.market.length < MARKET_SIZE) {
       const card = draw(s);
       if (!card) break;
@@ -110,7 +110,7 @@ function refillMarket(s: GameState): void {
     if (moons < TOO_MANY_MOONS || others <= MARKET_SIZE - TOO_MANY_MOONS) return;
     s.discards.push(...s.market);
     s.market = [];
-    record(s, { kind: "swept" });
+    if (!swept) record(s, { kind: "swept" }); // once is enough, however often it takes
   }
 }
 

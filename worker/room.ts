@@ -5,6 +5,7 @@ import { autoplay } from "./autoplay.ts";
 import type { Env } from "./index.ts";
 import { botName, cleanName, distinctName } from "./names.ts";
 
+/** Bots take their time, so that people can follow. Browser tests set a shorter one. */
 const BOT_DELAY_MS = 900;
 const BOT_RETRY_MS = 60_000;
 const ROOM_LIFETIME_MS = 14 * 24 * 60 * 60 * 1000;
@@ -298,7 +299,10 @@ export class Room extends DurableObject<Env> {
   private load(): StoredRoom | undefined {
     const room = this.ctx.storage.kv.get<StoredRoom>("room");
     // A game begun under older rules cannot go on: its players return to the lobby.
-    if (room?.game && room.game.version !== RULES_VERSION) room.game = null;
+    if (room?.game && room.game.version !== RULES_VERSION) {
+      room.game = null;
+      for (const seat of room.seats) seat.autopilot = false;
+    }
     return room;
   }
 
@@ -311,7 +315,7 @@ export class Room extends DurableObject<Env> {
   /** Restores the invariants (a present host, a due time for bots), then persists. Synchronous, so atomic. */
   private save(room: StoredRoom, expiresAt = Date.now() + ROOM_LIFETIME_MS): void {
     room.host = this.chooseHost(room);
-    room.botAt = nextAutomatic(room) ? (room.botAt ?? Date.now() + BOT_DELAY_MS) : null;
+    room.botAt = nextAutomatic(room) ? (room.botAt ?? Date.now() + (this.env.BOT_DELAY_MS ?? BOT_DELAY_MS)) : null;
     room.expiresAt = expiresAt;
     this.ctx.storage.kv.put("room", room);
     this.schedule(room);

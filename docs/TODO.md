@@ -1,5 +1,7 @@
 # To do
 
+On 2026-12-29 the owner confirmed every default marked "Assumed" in this list, so each is now a decision.
+
 Drafts of the points marked so are on the local branch `expansions-review-fixes`, with tests. They have not been fully tested. The numbers are those of the [review of PR 11](https://github.com/renkecui/railway-express/pull/11#issuecomment-8188943069).
 
 ## Wanted by the owner
@@ -9,10 +11,10 @@ Added on 2026-12-29. The owner asked for map zoom and sound effects at the top.
 - [ ] Map zoom: + and - buttons at the bottom right of the map, and the mouse wheel; no pinch zoom. Zoom stops at a reasonable limit both ways. Today a wide screen always shows the whole map and cannot move it; on small screens the map scrolls, and the "Whole map" button is already at the bottom right. Assumed: dragging moves the map, and zoom goes out until the whole map fits and in to about three times that size on wide screens, further on phones.
 - [ ] Train cards: make sure the total is right and that a game can go on when players keep drawing and do not play. Today there are 110 cards, spent cards are shuffled back into an empty deck, and a player who can do nothing else may pass. Still to do: test a whole game in which everyone hoards cards, and say on screen why nobody can draw. The deck button also says "0 cards" when the spent cards are about to be shuffled in.
 - [ ] Map: remove the symbols from routes that have no trains, and make those routes lighter and more faded. The symbols also tell the colours apart for colour-blind players; pointing at a route already names its colour in words, so check that this is enough, also on a phone. Keep the locomotive signs on ferries, which are a rule, and check every map, since each has its own colours.
-- [ ] City landmarks: draw each city as a small picture of its own landmark, such as the Space Needle for Seattle. First show the owner a few test pictures, and draw the rest only once those are approved. Today the 36 cities of the home map have no pictures; the other maps have simple ones for their main places only. To decide: only the home map, or every map? Assumed: it comes after the points above, since the owner gave it no place in the order.
+- [ ] City landmarks: draw each city as a small picture of its own landmark, such as the Space Needle for Seattle. First show the owner a few test pictures, and draw the rest only once those are approved. Today the 36 cities of the home map have no pictures; the other maps have simple ones for their main places only. On 2026-12-29 the owner approved four test pictures (Seattle, San Francisco, Saint Louis and New York) and chose that style, at today's size, for every city on every map: the home map first, then the others. Assumed: it comes after the points above, since the owner gave it no place in the order.
 
 ## Accounts, public games and emojis
-Wanted by the owner, added on 2026-12-29, in build order. The owner chose sign-in first, then the emojis, then active games and viewers; the order of the rest is assumed. "Assumed" marks a default the owner has not confirmed.
+Wanted by the owner, added on 2026-12-29, in build order. The owner chose sign-in first, then the emojis, then active games and viewers; the order of the rest is assumed. "Assumed" marks a default that was not the owner's own choice; the owner confirmed them all on 2026-12-29.
 
 | | Guest | Signed in |
 |---|---|---|
@@ -30,6 +32,8 @@ Wanted by the owner, added on 2026-12-29, in build order. The owner chose sign-i
 - [ ] Past games: keep the players, final map and full scores of every finished game, without a replay. Only signed-in users can see them. Today "Play again" drops the finished game, and a room is deleted after 14 days without activity. Assumed: they are kept for good, private games too, but unfinished games are not kept.
 - [ ] Stats and records on each profile. A game counts, public or private, if at least two real people played; bots may fill other seats. Assumed: guests count as people but get no stats; a game finished by a bot still counts for the player who left; and a profile shows games, wins, win rate, average and best score, longest path and completed tickets.
 - [ ] Train symbols: a signed-in user can choose the symbol on their trains ("locomotive emojis"), instead of the fixed fish, boat, anchor, bell or bird of the seat. Assumed: from a built-in set, with colours still set by the seat. If two players in a game chose the same symbol, the one who joined later gets another.
+- [ ] Delete a profile: a signed-in user can delete their profile and what is kept for it. Sign-in (PR 21) does not do this yet.
+- [ ] Taking a seat when signed in fills in the username instead of asking for a name. Sign-in (PR 21) does not do this yet; it needs `web/Room.tsx`.
 
 ## Withheld from players
 Players cannot choose these until they are fixed. Then delete the line in `shared/withheld.ts`.
@@ -63,3 +67,9 @@ https://railway-express.pages.dev went live on 2026-12-29 and was checked with f
 - [x] Delete the old site, the Worker `lantern-tide`. Done on 2026-12-29.
 - [x] Rename the GitHub repository to `railway-express`. Done on 2026-12-29; GitHub forwards the old name.
 - [x] Rename the local folder to `Railway-Express`. Done on 2026-12-29.
+
+## For the owner
+- [ ] Before sign-in (PR 21) is deployed, set it up. Deploying it first means nobody can create a table. The pull request has the details.
+  - Google: create an OAuth client of type "Web application" with the redirect URI `https://railway-express.pages.dev/api/auth/google/callback`, the scope `openid` only, and the publishing status "In production".
+  - GitHub: create an OAuth App with the callback `https://railway-express.pages.dev/api/auth/github/callback`.
+  - Run `npx wrangler secret put` for `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`, then deploy.

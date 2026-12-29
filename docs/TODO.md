@@ -8,6 +8,32 @@ Added on 2026-12-29.
 - [ ] Train cards: make sure the total is right and that a game can go on when players keep drawing and do not play. Today there are 110 cards, spent cards are shuffled back into an empty deck, and a player who can do nothing else may pass. Still to do: test a whole game in which everyone hoards cards, and say on screen why nobody can draw. The deck button also says "0 cards" when the spent cards are about to be shuffled in.
 - [ ] Map: remove the symbols from routes that have no trains, and make those routes lighter and more faded. The symbols also tell the colours apart for colour-blind players; pointing at a route already names its colour in words, so check that this is enough, also on a phone. Keep the locomotive signs on ferries, which are a rule, and check every map, since each has its own colours.
 
+Interface, after the points above:
+- [ ] Map zoom: + and - buttons at the bottom right of the map, and the mouse wheel. No pinch zoom. Dragging moves the map, and zoom stops at a reasonable limit both ways. Today a wide screen always shows the whole map and cannot move it; on small screens the map scrolls, and the "Whole map" button is already at the bottom right. Assumed: out until the whole map fits, in to about three times that size on wide screens and further on phones.
+- [ ] City landmarks: draw each city as a small picture of its own landmark, such as the Space Needle for Seattle. First show the owner a few test pictures, and draw the rest only once those are approved. Today the 36 cities of the home map have no pictures; the other maps have simple ones for their main places only. To decide: only the home map, or every map?
+
+Sound effects, further decisions: sounds for actions in the game and for emojis only, no background sound. Assumed: sound is on at first, one button turns off everything including emojis, and the browser remembers it.
+
+## Accounts, public games and emojis
+Wanted by the owner, added on 2026-12-29, in this order. "Assumed" marks a default the owner has not confirmed.
+
+| | Guest | Signed in |
+|---|---|---|
+| See the list of active games, watch a public game | yes | yes |
+| Join or watch any game with its code | yes | yes |
+| Join a public game from the list | no | yes |
+| Create a game | no | yes |
+| See profiles, stats and past games | no | yes |
+| Have a profile, send emojis, choose a train symbol | no | yes |
+
+- [ ] Sign-in and profiles: sign in with Google or GitHub, which creates a saved profile with a custom username and a picture from a built-in set (no uploads, no account photos). From then on, creating a game needs an account; today anyone can. Assumed: usernames are unique, at most 20 characters and can be changed, and one profile can use both Google and GitHub.
+- [ ] Sound-effect emojis: a signed-in player can send one emoji per turn, only on their own turn. It appears huge in the middle of everyone's screen, without the sender's name, and plays its sound. Viewers see it but cannot send any. Each user picks which emojis they have ready. The server must enforce the limit, and reduced motion must be respected. Assumed: it fades after about 2 seconds and does not block clicks; there are about 20 emojis with a fixed sound each, and a user keeps 6 ready.
+- [ ] Active games: a list of every game being played, public and private. The creator chooses which. A public game can be watched by anyone from the list, and joined from it by signed-in users. A private game is listed and marked private, but joining and watching both need its code. Today the start page lists only the games this browser has a seat in, and the server has no list of rooms. The list must not reveal codes, or guests could use them to join. Assumed: new games are private, and the host can change that until the start.
+- [ ] Viewers: whoever arrives when a game is full or has started joins as a viewer; today they are turned away. Viewers see public information only, never hands or tickets. `viewFor` needs a seated player, so viewers need their own view. A room allows 50 connections, so keep some for its players.
+- [ ] Past games: keep the players, final map and full scores of every finished game, without a replay. Only signed-in users can see them. Today "Play again" drops the finished game, and a room is deleted after 14 days without activity. Assumed: they are kept for good, private games too, but unfinished games are not kept.
+- [ ] Stats and records on each profile. A game counts, public or private, if at least two real people played; bots may fill other seats. Assumed: guests count as people but get no stats, and a game finished by a bot still counts for the player who left. Shown: games, wins, win rate, average and best score, longest path and completed tickets.
+- [ ] Train symbols: a signed-in user can choose the symbol on their trains ("locomotive emojis"), instead of the fixed fish, boat, anchor, bell or bird of the seat. Assumed: from a built-in set, with colours still set by the seat. If two players in a game chose the same symbol, the one who joined later gets another.
+
 ## Withheld from players
 Players cannot choose these until they are fixed. Then delete the line in `shared/withheld.ts`.
 - [ ] Map Collection 5: Pennsylvania. The log and the offered choices give away face-down shares. (4, drafted)

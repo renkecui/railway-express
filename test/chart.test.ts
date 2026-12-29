@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { CARGOES, COMMISSIONS, ISLANDS, LANES, type Lane } from "../shared/chart.ts";
-import { DRAWN_LANES } from "../web/geometry.ts";
+import { CARGOES, CHART, COMMISSIONS, ISLANDS, LANES, type Lane } from "../shared/chart.ts";
+import { drawingOf } from "../web/geometry.ts";
 
 const pairs = new Map<string, Lane[]>();
 for (const l of LANES) pairs.set(`${l.from}>${l.to}`, [...(pairs.get(`${l.from}>${l.to}`) ?? []), l]);
@@ -49,7 +49,7 @@ describe("the US board", () => {
   });
 
   it("draws a space big enough to see for every train", () => {
-    for (const l of DRAWN_LANES) {
+    for (const l of drawingOf(CHART).lanes) {
       expect(l.spaces).toHaveLength(l.length);
       expect(l.size).toBeGreaterThan(17);
     }

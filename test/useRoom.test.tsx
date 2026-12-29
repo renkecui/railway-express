@@ -23,7 +23,7 @@ class FakeSocket {
   join() { this.open(); this.tell({ t: "welcome", token: "secret" }); this.tell(room); }
 }
 
-const room: ServerMessage = { t: "room", room: { code: "ABCDEF", host: "p1", you: "p1", seats: [], game: null } };
+const room: ServerMessage = { t: "room", room: { code: "ABCDEF", host: "p1", you: "p1", seats: [], voyage: { chart: "", addons: [] }, game: null } };
 const pass = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
 const start = () => {
   const { result, unmount } = renderHook(() => useRoom("ABCDEF", "Ada"), { wrapper: StrictMode });

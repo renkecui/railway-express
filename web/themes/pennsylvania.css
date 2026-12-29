@@ -1,0 +1,72 @@
+/* Gilded Shares: a share certificate in banknote green, coal and oxblood. Every rule starts with [data-theme="pennsylvania"]. */
+[data-theme="pennsylvania"]:root, [data-theme="pennsylvania"][data-theme] {
+  color-scheme: light;
+  --deep: #a9c8ab; --panel: #f3f3e1; --raised: #dce8d0; --edge: #7f9f83; --contour: #7f9f83;
+  --ink: #14231c; --text: #14231c; --soft: #46594b; --lamp: #7b1f2b; --lamp-deep: #5d1620; --land: #e3e7cd; --land-edge: #1f4d39; --sand: #7a5b3a;
+  --coral: #ec6a5a; --amber: #f1cd3f; --kelp: #73bf72; --azure: #62aaee; --pearl: #fbf6e6; --plum: #f09cc6; --copper: #f0913a; --jet: #1d2422; --moon: #cbd8f3; --open: #a9b0a0;
+  --serif: "Big Caslon", "Hoefler Text", "Book Antiqua", Georgia, serif; --sans: Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif;
+}
+[data-theme="pennsylvania"] :is(h1, h2, .wordmark) { font-family: "Big Caslon", "Hoefler Text", "Book Antiqua", Georgia, serif; font-weight: 700; color: #1f4d39; }
+[data-theme="pennsylvania"] body { background: var(--panel); }
+[data-theme="pennsylvania"] :is(.side, .tray, .shore-panel) { background-color: var(--panel); background-image: radial-gradient(circle at 0 50%, transparent 7px, #1f4d3914 7px 8px, transparent 8px), radial-gradient(circle at 100% 50%, transparent 7px, #1f4d3914 7px 8px, transparent 8px); background-size: 16px 16px; }
+[data-theme="pennsylvania"] .side { border-left: 10px double #1f4d39; } [data-theme="pennsylvania"] .tray { border-top: 10px double #1f4d39; } [data-theme="pennsylvania"] .shore-panel { border-right: 10px double #1f4d39; }
+[data-theme="pennsylvania"] .bar { border-bottom: 3px double #1f4d39; }
+[data-theme="pennsylvania"] .extras-status { background: #f3f3e1; }
+[data-theme="pennsylvania"] :is(.btn, .turn, .commission, .payment, .offer-choice, .player, .notice, .lane-note) { border-radius: 2px; }
+[data-theme="pennsylvania"] .btn { background: #fbfaee; border-color: #1f4d39; box-shadow: inset 0 0 0 2px #fbfaee, inset 0 0 0 3px #7f9f8399; }
+[data-theme="pennsylvania"] .btn:hover:not(:disabled, [aria-disabled="true"]) { background: #dce8d0; border-color: #1f4d39; }
+[data-theme="pennsylvania"] .btn:is(:disabled, [aria-disabled="true"]) { color: #5d6d60; background: transparent; box-shadow: none; border-color: #9db29d; }
+[data-theme="pennsylvania"] .btn-quiet { background: transparent; border-color: transparent; box-shadow: none; }
+[data-theme="pennsylvania"] :is(.btn-primary, .is-yours .turn) { background: #1f4d39; border-color: #14231c; color: #f8f5e2; box-shadow: inset 0 0 0 2px #1f4d39, inset 0 0 0 3px #a9c8ab; }
+[data-theme="pennsylvania"] .is-yours .turn { color: #f8f5e2; }
+[data-theme="pennsylvania"] .btn-primary:hover:not(:disabled, [aria-disabled="true"]) { background: #2d6a50; border-color: #14231c; }
+[data-theme="pennsylvania"] .btn-primary:is(:disabled, [aria-disabled="true"]) { background: transparent; color: #5d6d60; box-shadow: none; }
+[data-theme="pennsylvania"] .is-yours .sea::after { border-color: #7b1f2b; }
+[data-theme="pennsylvania"] :is(input:not([type="checkbox"], [type="radio"]), select) { background: #fffef4; border-color: #5f8267; border-radius: 2px; }
+[data-theme="pennsylvania"] .form-error { color: #8a1c14; }
+[data-theme="pennsylvania"] :is(.seat, details, .scores th, .scores td) { border-color: #b8c9b2; }
+[data-theme="pennsylvania"] .modal { border: 9px double #1f4d39; border-radius: 0; box-shadow: 0 0 0 3px #f3f3e1; }
+[data-theme="pennsylvania"] .modal::backdrop { background: #14231cb8; }
+[data-theme="pennsylvania"] .last-turns { background: #7b1f2b; }
+[data-theme="pennsylvania"] .lane-note { background: #14231c; color: #f3f3e1; } [data-theme="pennsylvania"] .notice { background: #14231c; color: #f3f3e1; } [data-theme="pennsylvania"] .notice.is-error { background: #f6cfc6; color: #5a130b; }
+[data-theme="pennsylvania"] .commission-value { border-radius: 0; color: #f8f5e2; background: #1f4d39; } [data-theme="pennsylvania"] .is-done .commission-value { background: #7b1f2b; }
+[data-theme="pennsylvania"] :is(.commission, .offer-choice, .payment):hover, [data-theme="pennsylvania"] .commission[aria-pressed="true"] { border-color: #7b1f2b; }
+[data-theme="pennsylvania"] .tag { clip-path: none; border-radius: 0; box-shadow: inset 0 0 0 1px #14231c, inset 0 0 0 3px #ffffffb0, inset 0 0 0 4px #14231c55; }
+[data-theme="pennsylvania"] .tag::before { width: 20px; height: 4px; margin-left: -10px; top: 6px; border-radius: 0; background: repeating-linear-gradient(90deg, #14231c 0 1px, transparent 1px 3px); }
+[data-theme="pennsylvania"] .hand .is-none { box-shadow: inset 0 0 0 1px #9db29d; border-radius: 0; } [data-theme="pennsylvania"] .hand .is-none::before { background: none; }
+[data-theme="pennsylvania"] .tag-moon { --cargo: #35507f; }
+[data-theme="pennsylvania"] .chip { border-radius: 0; box-shadow: inset 0 0 0 1px #14231c77; }
+
+[data-theme="pennsylvania"] .pa-water { fill: #a9c8ab; } [data-theme="pennsylvania"] .pa-lake { stroke: #1f4d39; stroke-width: 2; }
+[data-theme="pennsylvania"] .pa-line { fill: none; stroke: #6f9d79; stroke-width: .8; opacity: .8; } [data-theme="pennsylvania"] .pa-net { fill: none; stroke: #b9c9a6; stroke-width: .7; opacity: .75; }
+[data-theme="pennsylvania"] .pa-shore { fill: none; stroke: #e8efd9; stroke-width: 13; opacity: .8; } [data-theme="pennsylvania"] .pa-land { fill: #dfe6cb; stroke: #1f4d39; stroke-width: 2; stroke-linejoin: round; }
+[data-theme="pennsylvania"] .pa-state-fill { fill: #f8f4dc; opacity: .92; }
+[data-theme="pennsylvania"] .pa-border { fill: none; stroke: #6f8b6f; stroke-width: 1.8; stroke-dasharray: 8 4 2 4; }
+[data-theme="pennsylvania"] .pa-state-edge { fill: none; stroke: #7b1f2b; stroke-width: 7; opacity: .85; } [data-theme="pennsylvania"] .pa-state-line { fill: none; stroke: #f8f4dc; stroke-width: 3; stroke-dasharray: 5 4; }
+[data-theme="pennsylvania"] .pa-river-bank { fill: none; stroke: #5d8f72; stroke-width: 4.6; } [data-theme="pennsylvania"] .pa-river { fill: none; stroke: #c5ddc7; stroke-width: 2.6; }
+[data-theme="pennsylvania"] .pa-ridge { fill: #cddab4; stroke: #577a5b; stroke-width: 1.3; stroke-linejoin: round; } [data-theme="pennsylvania"] .pa-fine { fill: none; stroke: #577a5b; stroke-width: 1; }
+[data-theme="pennsylvania"] .pa-pine { fill: #7fa37f; }
+[data-theme="pennsylvania"] .pa-iron { fill: none; stroke: #3b332b; stroke-width: 1.6; } [data-theme="pennsylvania"] .pa-gush { fill: none; stroke: #3b332b; stroke-width: 2.2; stroke-linecap: round; }
+[data-theme="pennsylvania"] .pa-building { fill: #d9c9a4; stroke: #3b332b; stroke-width: 1.3; stroke-linejoin: round; } [data-theme="pennsylvania"] .pa-coal { fill: #2d2a28; } [data-theme="pennsylvania"] .pa-stack { fill: #9c4a42; stroke: #3b332b; stroke-width: 1.2; } [data-theme="pennsylvania"] .pa-glow { fill: #f3b14a; stroke: #3b332b; }
+[data-theme="pennsylvania"] .pa-steam { fill: none; stroke: #94a994; stroke-width: 3.6; stroke-linecap: round; opacity: .8; }
+[data-theme="pennsylvania"] .pa-barn { fill: #9c4a42; stroke: #3b332b; stroke-width: 1.3; } [data-theme="pennsylvania"] .pa-stone { fill: #c8c3a8; stroke: #3b332b; stroke-width: 1.2; }
+[data-theme="pennsylvania"] .pa-sail { fill: #fbf8e8; stroke: #1f4d39; stroke-width: 1.4; } [data-theme="pennsylvania"] .pa-hull { fill: #1f4d39; stroke: #14231c; stroke-width: 1; } [data-theme="pennsylvania"] .pa-foam { fill: none; stroke: #fbf8e8; stroke-width: 1.8; } [data-theme="pennsylvania"] .pa-wheel { fill: #7b1f2b; stroke: #14231c; stroke-width: 1.4; }
+[data-theme="pennsylvania"] .pa-disc { fill: #f3f3e1; } [data-theme="pennsylvania"] .pa-turned { fill: none; stroke: #1f4d39; stroke-width: .8; } [data-theme="pennsylvania"] .pa-turned.is-red { stroke: #7b1f2b; }
+[data-theme="pennsylvania"] .pa-numeral { font: 900 30px "Big Caslon", "Hoefler Text", Georgia, serif; fill: #1f4d39; stroke: #f3f3e1; stroke-width: 6; paint-order: stroke; }
+
+[data-theme="pennsylvania"] .pa-seal { fill: #7b1f2b; stroke: #3f0d15; stroke-width: 1.2; } [data-theme="pennsylvania"] .pa-seal.is-green { fill: #1f4d39; stroke: #0d2219; } [data-theme="pennsylvania"] .pa-seal-ring { fill: none; stroke: #f3dfae; stroke-width: 1.3; } [data-theme="pennsylvania"] .pa-star { fill: #f3dfae; } [data-theme="pennsylvania"] .pa-sight { fill: #f8f2d4; }
+[data-theme="pennsylvania"] .pa-road { fill: none; stroke: #14231c; stroke-width: 6; } [data-theme="pennsylvania"] .pa-ties { fill: none; stroke: #f3f3e1; stroke-width: 2.6; stroke-dasharray: 5 3; }
+[data-theme="pennsylvania"] .pa-road.is-lit { stroke-width: 9; stroke: #14231c; }
+[data-theme="pennsylvania"] .pa-stamp path { fill: #14231c; stroke: #f8f4dc; stroke-width: 1.2; } [data-theme="pennsylvania"] .pa-stamp text { font: 700 9.5px "Gill Sans", "Avenir Next", "Segoe UI", sans-serif; fill: #fff; }
+[data-theme="pennsylvania"] .pa-stamp.is-keystone path { fill: #8c2331; } [data-theme="pennsylvania"] .pa-stamp.is-potomac path { fill: #23508c; } [data-theme="pennsylvania"] .pa-stamp.is-lakes path { fill: #136b68; } [data-theme="pennsylvania"] .pa-stamp.is-susquehanna path { fill: #6a3b8a; }
+[data-theme="pennsylvania"] .pa-stamp.is-northern path { fill: #8a4a12; } [data-theme="pennsylvania"] .pa-stamp.is-mountain path { fill: #4d6124; } [data-theme="pennsylvania"] .pa-stamp.is-shore path { fill: #a3336d; } [data-theme="pennsylvania"] .pa-stamp.is-oil path { fill: #5a5148; }
+[data-theme="pennsylvania"] .island-name { font: 700 14.5px "Hoefler Text", "Iowan Old Style", Georgia, serif; fill: #14231c; stroke: #fbf8e6; stroke-width: 4.2; }
+[data-theme="pennsylvania"] .route-ring { stroke: #7b1f2b; } [data-theme="pennsylvania"] .route-line { stroke: #7b1f2b; } [data-theme="pennsylvania"] .route-lane { stroke: #7b1f2b; opacity: .35; }
+[data-theme="pennsylvania"] :is(*, *::before) { font-variant-numeric: lining-nums; } [data-theme="pennsylvania"] .market .tag-name { font-size: 10px; letter-spacing: -.03em; } [data-theme="pennsylvania"] .hand .tag-name { font-size: 11px; letter-spacing: -.02em; }
+[data-theme="pennsylvania"] .log-swept { color: #2b6047; }
+[data-theme="pennsylvania"] .market .tag:focus-visible { box-shadow: inset 0 0 0 3px #14231c, inset 0 0 0 6px #fff; }
+[data-theme="pennsylvania"] .tag-jet { --cargo: #1d2422; box-shadow: inset 0 0 0 1px #14231c, inset 0 0 0 3px #f3f3e1b0; } [data-theme="pennsylvania"] .tag-jet::before { background: repeating-linear-gradient(90deg, #f3f3e1 0 1px, transparent 1px 3px); }
+[data-theme="pennsylvania"] .space { fill: currentColor; stroke: #14231c; stroke-width: 1.5; } [data-theme="pennsylvania"] .train { stroke: #fffbe9; stroke-width: 2; }
+[data-theme="pennsylvania"] .lane.is-open .space { stroke: #7b1f2b; stroke-width: 2.6; } [data-theme="pennsylvania"] .lane.is-open .pa-road { stroke: #ffe08a; stroke-width: 15; } [data-theme="pennsylvania"] .lane.is-open .pa-ties { stroke: none; } [data-theme="pennsylvania"] .lane.is-muted { opacity: .78; }
+[data-theme="pennsylvania"] .pa-loco { color: #f8f5e2; } [data-theme="pennsylvania"] .pa-loco rect { fill: #35507f; stroke: #14231c; stroke-width: 1; }
+[data-theme="pennsylvania"] .market .tag-moon .tag-name { font-size: 9px; letter-spacing: -.02em; }

@@ -1,6 +1,9 @@
-import { useState, type FormEvent } from "react";
+import { useLayoutEffect, useState, type FormEvent } from "react";
 import { MAX_NAME } from "../shared/types.ts";
+import { HOME, listing } from "../shared/catalogue.ts";
 import { Backdrop } from "./Backdrop.tsx";
+import { Downloading } from "./Downloading.tsx";
+import { useExpansions } from "./expansions.ts";
 import { Game } from "./Game.tsx";
 import { Lobby } from "./Lobby.tsx";
 import { forgetSeat, rememberedName, rememberName, seatToken } from "./memory.ts";
@@ -47,6 +50,13 @@ function Joined({ code, name, onLeaveSeat }: { code: string; name: string; onLea
 /** Whatever the connection is doing, this shows it. */
 export function RoomScreen({ code, connection, onLeaveSeat }: { code: string; connection: RoomConnection; onLeaveSeat: () => void }) {
   const { room, status, error, send } = connection;
+  // Only a game needs the map itself, and shows its look.
+  const chart = room?.game ? room.voyage.chart : HOME;
+  const download = useExpansions(chart === HOME ? [] : [chart], chart);
+  useLayoutEffect(() => {
+    if (chart && download === "ready") document.documentElement.dataset.theme = chart;
+    return () => { delete document.documentElement.dataset.theme; };
+  }, [chart, download]);
 
   if (status === "failed") {
     return (
@@ -78,7 +88,14 @@ export function RoomScreen({ code, connection, onLeaveSeat }: { code: string; co
   const live = status === "ready";
   return (
     <>
-      {room.game
+      {room.game && download !== "ready"
+        ? (
+          <Backdrop>
+            <h1>Table {code}</h1>
+            <Downloading state={download} what={`the map for ${listing(chart).inspiredBy}`} />
+          </Backdrop>
+        )
+        : room.game
         ? <Game room={room} game={room.game} live={live} send={send} />
         : <Lobby room={room} live={live} send={send} />}
       <div className="notices">

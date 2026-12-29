@@ -216,7 +216,7 @@ describe("taking commissions", () => {
     const v = viewFor(next, "p0");
     expect(v.offer).toMatchObject({ min: 1 });
     expect(v.offer!.commissions.map((c) => c.id)).toEqual(top);
-    expect(v.legal).toEqual({ take: [], blind: false, light: {}, commissions: false, pass: false });
+    expect(v.legal).toEqual({ take: [], blind: false, light: {}, commissions: false, pass: false, choices: [], must: false });
     expect(waitingOn(next)).toEqual(["p0"]);
     refused(next, "p0", { type: "blind" });
     refused(next, "p0", { type: "commissions" });
@@ -409,8 +409,8 @@ describe("hidden information", () => {
     const mine = new Set(s.players[1]!.commissions);
     for (const c of COMMISSIONS) if (!mine.has(c.id)) expect(text).not.toContain(c.id);
     expect(Object.keys(v).sort()).toEqual([
-      "commissionPile", "commissions", "current", "deck", "drawn", "final", "hand", "lastTurns", "legal", "lit", "log",
-      "market", "offer", "phase", "players", "round", "you",
+      "cargo", "closed", "commissionPile", "commissions", "current", "deck", "drawn", "extras", "final", "hand", "lastTurns", "legal", "lit", "log",
+      "market", "offer", "phase", "players", "round", "shared", "voyage", "you",
     ]);
     expect(Object.keys(v.players[0]!).sort()).toEqual(["cards", "choosing", "commissions", "id", "lanterns", "name", "score"]);
     expect(v.final).toBeNull();

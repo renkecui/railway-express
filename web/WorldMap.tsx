@@ -1,8 +1,10 @@
 /** The cartoon map under the chart. Fixed, so it is drawn once. */
 import type { ReactNode } from "react";
-import { isBusy } from "./geometry.ts";
+import { CHART } from "../shared/chart.ts";
+import { drawingOf } from "./geometry.ts";
 import { borders, lakes, land } from "./homeMap.ts";
 
+const { isBusy } = drawingOf(CHART);
 type Spot = [x: number, y: number, size?: number];
 
 /** Leaves out whatever would sit under a route. */

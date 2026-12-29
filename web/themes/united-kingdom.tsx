@@ -27,27 +27,27 @@ const gear = (teeth: number, outer: number, inner: number) => "M" + Array.from({
 const COG = gear(12, 19, 15.5), BIG_COG = gear(16, 24, 20.5), HUGE_COG = gear(20, 46, 39);
 
 type Spot = [x: number, y: number, s?: number];
-const at = ([x, y, s = 1]: Spot) => ({ key: `${x} ${y}`, transform: `translate(${x} ${y}) scale(${s})` });
+const at = ([x, y, s = 1]: Spot) => ({ transform: `translate(${x} ${y}) scale(${s})` });
 
 /** Highlands: a lit side and a side shaded with strokes. */
 const Hill = (spot: Spot) => (
-  <g {...at(spot)}><path className="uk-hill" d="M-24 11 -9-9-4-5 4-15 24 11Z" /><path className="uk-ink" d="M4-15 1-4 5 2 2 11M7-10 9 11M11-5 14 11M15 0 18 11M-9-9-10 0-7 11M-6-6-4 11" /></g>
+  <g key={spot.join()} {...at(spot)}><path className="uk-hill" d="M-24 11 -9-9-4-5 4-15 24 11Z" /><path className="uk-ink" d="M4-15 1-4 5 2 2 11M7-10 9 11M11-5 14 11M15 0 18 11M-9-9-10 0-7 11M-6-6-4 11" /></g>
 );
 const Tree = (spot: Spot) => (
-  <g {...at(spot)}><path className="uk-tree" d="M0 9V1M-9 0A5 5 0 0 1-6-7 7 7 0 0 1 6-7 5 5 0 0 1 9 0 5 5 0 0 1 0 2 5 5 0 0 1-9 0Z" /><path className="uk-ink" d="M-3-6 1-10M0-2 6-8M4 0 8-4" /></g>
+  <g key={spot.join()} {...at(spot)}><path className="uk-tree" d="M0 9V1M-9 0A5 5 0 0 1-6-7 7 7 0 0 1 6-7 5 5 0 0 1 9 0 5 5 0 0 1 0 2 5 5 0 0 1-9 0Z" /><path className="uk-ink" d="M-3-6 1-10M0-2 6-8M4 0 8-4" /></g>
 );
 const Works = (spot: Spot) => (
-  <g {...at(spot)}>
+  <g key={spot.join()} {...at(spot)}>
     <path className="uk-smoke" d="M-13-24C-19-33-8-36-12-44S0-52 8-50M2-18C-3-27 8-30 5-37S16-45 22-42" />
     <path fill="url(#united-kingdom-brick)" className="uk-wall" d="M-22 12V-4L-16-9V-23H-10V-8L-8-10-1-4V-17H5V-4L8-10 22-2V12Z" />
     <path className="uk-window" d="M-18 2h5v5h-5ZM-7 2h5v5h-5ZM4 2h5v5H4ZM13 2h5v5h-5Z" />
   </g>
 );
 const Sheep = (spot: Spot) => (
-  <g {...at(spot)}><path className="uk-ink" d="M-4 3V8M4 3V8" /><path className="uk-fleece" d="M-8 0A4 4 0 0 1-4-5 4 4 0 0 1 4-5 4 4 0 0 1 8 0 4 4 0 0 1 3 4H-4A4 4 0 0 1-8 0Z" /><ellipse className="uk-soot" cx="9" cy="-3" rx="3" ry="2.2" /></g>
+  <g key={spot.join()} {...at(spot)}><path className="uk-ink" d="M-4 3V8M4 3V8" /><path className="uk-fleece" d="M-8 0A4 4 0 0 1-4-5 4 4 0 0 1 4-5 4 4 0 0 1 8 0 4 4 0 0 1 3 4H-4A4 4 0 0 1-8 0Z" /><ellipse className="uk-soot" cx="9" cy="-3" rx="3" ry="2.2" /></g>
 );
 const Steamer = (spot: Spot) => (
-  <g {...at(spot)}>
+  <g key={spot.join()} {...at(spot)}>
     <path className="uk-smoke" d="M-1-19C-9-24-17-20-23-26S-38-26-44-32" />
     <path className="uk-buff" d="M-32 2H34L27 14H-26ZM-14-6H16V2H-14ZM-5-19H3V-6H-5Z" />
     <path className="uk-ink" d="M-32 2H34M-28 6H31M-27 10H29M-22 2V-17M-22-15-32 2M-22-15-14-6M24 2V-14M24-12 34 2M24-12 16-6M-10-2h3M-4-2h3M2-2h3M8-2h3" />
@@ -88,8 +88,8 @@ const Gears = () => (
 
 const Ground = () => (
   <>
-    <rect className="uk-sea" x="-200" y="-150" width="1400" height="950" />
-    <rect fill="url(#united-kingdom-water)" x="-200" y="-150" width="1400" height="950" />
+    <rect className="uk-sea" x="-500" y="-500" width="2000" height="1650" />
+    <rect fill="url(#united-kingdom-water)" x="-500" y="-500" width="2000" height="1650" />
     <path className="uk-shore-3" d={land} /><path className="uk-shore-2" d={land} /><path className="uk-shore-1" d={land} />
     <path className="uk-land" d={land} /><path fill="url(#united-kingdom-hatch)" d={land} />
     <path className="uk-river-bank" d={rivers} /><path className="uk-river" d={rivers} />

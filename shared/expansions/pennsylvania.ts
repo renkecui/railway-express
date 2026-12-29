@@ -139,12 +139,12 @@ export const pennsylvania: Expansion = {
     places: {
       erie: "Erie @ 130,130", buffalo: "Buffalo @ 300,55 port", warren: "Warren @ 262,182", bradford: "Bradford @ 365,148",
       coudersport: "Coudersport @ 455,205", elmira: "Elmira @ 585,100", binghamton: "Binghamton @ 730,75", towanda: "Towanda @ 645,185",
-      scranton: "Scranton @ 750,235", stroudsburg: "Stroudsburg @ 822,325", williamsport: "Williamsport @ 555,290", oilcity: "Oil City @ 195,265",
+      scranton: "Scranton @ 750,235", stroudsburg: "Stroudsburg @ 818,323", williamsport: "Williamsport @ 555,290", oilcity: "Oil City @ 195,265",
       youngstown: "Youngstown @ 70,335", dubois: "DuBois @ 330,300", lewistown: "Lewistown @ 470,385", altoona: "Altoona @ 378,440",
-      johnstown: "Johnstown @ 288,472", pittsburgh: "Pittsburgh @ 175,425 port", morgantown: "Morgantown @ 190,565", wheeling: "Wheeling @ 70,510",
-      cumberland: "Cumberland @ 340,585", sunbury: "Sunbury @ 610,375", harrisburg: "Harrisburg @ 570,470", chambersburg: "Chambersburg @ 465,540",
-      baltimore: "Baltimore @ 610,600 port", lancaster: "Lancaster @ 668,520", reading: "Reading @ 710,440", allentown: "Allentown @ 800,420",
-      philadelphia: "Philadelphia @ 800,525 port", hazleton: "Hazleton @ 715,335", newyork: "New York @ 940,385 port",
+      johnstown: "Johnstown @ 288,472", pittsburgh: "Pittsburgh @ 161,411 port", morgantown: "Morgantown @ 190,565", wheeling: "Wheeling @ 70,510",
+      cumberland: "Cumberland @ 340,585", sunbury: "Sunbury @ 604,370", harrisburg: "Harrisburg @ 570,470", chambersburg: "Chambersburg @ 465,540",
+      baltimore: "Baltimore @ 610,600 port", lancaster: "Lancaster @ 668,520", reading: "Reading @ 710,440", allentown: "Allentown @ 814,430",
+      philadelphia: "Philadelphia @ 800,525 port", hazleton: "Hazleton @ 715,335", newyork: "New York @ 937,383 port",
       atlanticcity: "Atlantic City @ 925,585", wilmington: "Wilmington @ 730,600", portjervis: "Port Jervis @ 890,215",
     },
     lanes: [

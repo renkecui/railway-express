@@ -4,11 +4,13 @@ import { applyAction, createGame, viewFor, type GameState } from "../../shared/g
 import type { Action } from "../../shared/types.ts";
 import { cheapestWay } from "../../shared/expansions/france-ways.ts";
 import type { Table } from "../../shared/expansion.ts";
+import { ADDONS } from "../../shared/expansions/index.ts";
 import { chartFaults, freeze, play, seats } from "./harness.ts";
 
 const voyage = { chart: "france", addons: [] };
 
 it("has a sound chart", () => expect(chartFaults(france.chart!)).toEqual([]));
+it("can be played with every add-on", { timeout: 60_000 }, () => { play({ ...voyage, addons: ADDONS.map((a) => a.id) }, 3, 11, true); });
 it.each([2,3,4,5])("can be played by %i", { timeout: 120_000 }, (n) => {
   for (const seed of [3, 8]) for (const wild of [false, true]) play(voyage, n, seed, wild);
 });

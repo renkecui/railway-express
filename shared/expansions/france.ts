@@ -152,10 +152,10 @@ export const france: Expansion = {
     places: {
       calais: "Calais @ 500,52", lille: "Lille @ 615,70 port", rouen: "Rouen @ 465,160", amiens: "Amiens @ 552,138", lehavre: "Le Havre @ 370,125",
       cherbourg: "Cherbourg @ 255,115", brest: "Brest @ 62,215 port", saintmalo: "Saint-Malo @ 222,215", rennes: "Rennes @ 272,298",
-      lorient: "Lorient @ 145,300", nantes: "Nantes @ 238,388", lemans: "Le Mans @ 388,262", paris: "Paris @ 535,228 port", reims: "Reims @ 665,165",
+      lorient: "Lorient @ 145,300", nantes: "Nantes @ 238,388", lemans: "Le Mans @ 388,262", paris: "Paris @ 549,216 port", reims: "Reims @ 665,165",
       metz: "Metz @ 795,158", strasbourg: "Strasbourg @ 930,200 port", troyes: "Troyes @ 660,262", orleans: "Orléans @ 495,322",
       tours: "Tours @ 390,372", dijon: "Dijon @ 755,330", mulhouse: "Mulhouse @ 885,300", geneve: "Genève @ 865,415", bourges: "Bourges @ 588,378",
-      poitiers: "Poitiers @ 395,462", larochelle: "La Rochelle @ 268,482", limoges: "Limoges @ 490,480", clermont: "Clermont @ 610,480",
+      poitiers: "Poitiers @ 389,456", larochelle: "La Rochelle @ 278,482", limoges: "Limoges @ 497,474", clermont: "Clermont @ 613,473",
       lyon: "Lyon @ 738,435", grenoble: "Grenoble @ 820,505", bordeaux: "Bordeaux @ 330,560", bayonne: "Bayonne @ 215,598",
       toulouse: "Toulouse @ 468,580", montpellier: "Montpellier @ 655,570", marseille: "Marseille @ 768,590 port", nice: "Nice @ 910,570",
     },

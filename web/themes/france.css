@@ -1,1 +1,67 @@
-/* Every rule starts with [data-theme="france"]. */
+/* Uncharted France: an Art Nouveau poster in sage, rose, old gold and ivory. Every rule starts with [data-theme="france"]. */
+[data-theme="france"]:root, [data-theme="france"][data-theme] {
+  color-scheme: light;
+  --deep: #a5bfaa; --panel: #fbf4e3; --raised: #f3dcd3; --edge: #b99a57; --contour: #b99a57;
+  --ink: #2c2430; --text: #33283a; --soft: #665865; --lamp: #96425a; --lamp-deep: #7a3047; --land: #f8edd8; --land-edge: #7a6432; --sand: #8b9b6a;
+  --coral: #f28169; --amber: #e9ae31; --kelp: #79bb72; --azure: #6fb0e4; --pearl: #f6ead2; --plum: #c995dd; --moon: #cdd6ee; --open: #b9ada0;
+  --serif: "Cochin", "Hoefler Text", "Palatino Linotype", Palatino, Georgia, serif; --sans: "Optima", "Candara", "Avenir Next", "Segoe UI", sans-serif;
+}
+[data-theme="france"] body { background: var(--panel); }
+[data-theme="france"] :is(h1, h2, .wordmark) { color: #96425a; font-weight: 700; letter-spacing: .02em; }
+[data-theme="france"] .side { border-left: 3px solid #b99a57; box-shadow: inset 5px 0 #fbf4e3, inset 6px 0 #6f9484; padding-left: 20px; }
+[data-theme="france"] .tray { border-top: 3px solid #b99a57; box-shadow: inset 0 5px #fbf4e3, inset 0 6px #6f9484; padding-top: 14px; }
+[data-theme="france"] .shore-panel { border-right: 3px solid #b99a57; box-shadow: inset -5px 0 #fbf4e3, inset -6px 0 #6f9484; }
+[data-theme="france"] :is(.side, .shore-panel) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='260' fill='none' stroke='%236f9484' stroke-width='2.4' stroke-linecap='round'%3E%3Cg opacity='.3'%3E%3Cpath d='M216 260C200 180 120 200 130 130S220 60 190 24 140 30 156 52M210 220C160 200 90 250 60 214S70 160 88 176M136 150C100 140 70 120 84 94S120 84 110 104'/%3E%3Cpath stroke='%2396425a' d='M190 24c-12-6-14-16-12-24 12 4 16 14 12 24zM60 214c-14-2-20-10-20-18 12 0 20 8 20 18z'/%3E%3C/g%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right bottom; }
+[data-theme="france"] .btn { border-radius: 18px 5px; background: #fffaf0; }
+[data-theme="france"] :is(.turn, .notice) { border-radius: 18px 5px; } [data-theme="france"] :is(.commission, .payment, .offer-choice, .player, .lane-note) { border-radius: 12px 4px; }
+[data-theme="france"] .btn:hover:not(:disabled) { background: #f3dcd3; border-color: #96425a; }
+[data-theme="france"] .btn:disabled { color: #7b6d74; background: transparent; }
+[data-theme="france"] .btn-quiet { background: transparent; border-color: transparent; }
+[data-theme="france"] :is(.btn-primary, .is-yours .turn) { background: #96425a; border-color: #96425a; color: #fff8ea; }
+[data-theme="france"] .btn-primary:hover:not(:disabled) { background: #ad536c; border-color: #ad536c; }
+[data-theme="france"] .btn-primary:disabled { background: transparent; border-color: var(--edge); color: #7b6d74; }
+[data-theme="france"] .is-yours .sea::after { border-color: #96425a; }
+[data-theme="france"] :is(input:not([type="checkbox"], [type="radio"]), select) { background: #fffdf6; border-color: #94793d; border-radius: 12px 4px; }
+[data-theme="france"] .form-error { color: #92200f; }
+[data-theme="france"] :is(.seat, details, .scores th, .scores td) { border-color: #dfcba0; }
+[data-theme="france"] .modal { border: 3px solid #b99a57; border-radius: 34px 10px; box-shadow: inset 0 0 0 4px #fbf4e3, inset 0 0 0 5px #6f9484; }
+[data-theme="france"] .modal::backdrop { background: #2f4840b3; }
+[data-theme="france"] .last-turns { background: #96425a; } [data-theme="france"] .log-tide { color: #3c6a59; }
+[data-theme="france"] .lane-note { background: #33283a; color: #fbf4e3; } [data-theme="france"] .notice { background: #33283a; color: #fbf4e3; } [data-theme="france"] .notice.is-error { background: #ffd3c8; color: #5e150b; }
+[data-theme="france"] .commission-value { border-radius: 9px 3px; color: #fff8ea; background: #4b6d60; } [data-theme="france"] .is-done .commission-value { background: #96425a; }
+[data-theme="france"] :is(.commission, .offer-choice, .payment):hover, [data-theme="france"] .commission[aria-pressed="true"] { border-color: #96425a; }
+[data-theme="france"] .tag { clip-path: none; border-radius: 26px 26px 6px 6px; } [data-theme="france"] .hand .tag { border-radius: 18px 18px 6px 6px; }
+[data-theme="france"] .tag:not(.is-none) { box-shadow: inset 0 0 0 1.5px #2c2430aa, inset 0 0 0 3.5px #fff6; }
+[data-theme="france"] .tag::before { background: #2c243055; width: 5px; height: 5px; margin-left: -2.5px; } [data-theme="france"] .hand .is-none::before { background: none; }
+[data-theme="france"] .hand .is-none { box-shadow: inset 0 0 0 1px #c9b27c; }
+[data-theme="france"] .tag-moon { --cargo: #46557f; }
+[data-theme="france"] .market .tag:is(.is-aimed, :focus-visible) { box-shadow: inset 0 0 0 3px #2c2430, inset 0 0 0 6px #fff; }
+[data-theme="france"] .chip { border-radius: 9px 9px 3px 3px; box-shadow: inset 0 0 0 1px #2c243077; }
+[data-theme="france"] .tide-water { fill: #a5bfaa; } [data-theme="france"] .tide-line { stroke: #4b6d60; } [data-theme="france"] .tide-stop { fill: #4b6d60; }
+
+[data-theme="france"] .fr-wave { fill: none; stroke: #f4ead0; stroke-width: 3; stroke-linecap: round; opacity: .55; }
+[data-theme="france"] :is(.fr-shore-1, .fr-shore-2, .fr-shore-3) { fill: none; stroke-linejoin: round; stroke: #a9c1a9; stroke-width: 10; }
+[data-theme="france"] .fr-shore-2 { stroke: #b99a57; stroke-width: 13; } [data-theme="france"] .fr-shore-3 { stroke: #dbe3c9; stroke-width: 26; opacity: .7; }
+[data-theme="france"] .fr-land { stroke: #5b4a35; stroke-width: 2.6; stroke-linejoin: round; } [data-theme="france"] .fr-lake { fill: #8fb0a5; stroke: #5b4a35; stroke-width: 1.4; }
+[data-theme="france"] .fr-border { fill: none; stroke: #c98b8f; stroke-width: 5; stroke-linecap: round; opacity: .75; }
+[data-theme="france"] .fr-river-bank { fill: none; stroke: #7a9f92; stroke-width: 5; stroke-linecap: round; } [data-theme="france"] .fr-river { fill: none; stroke: #c9dccb; stroke-width: 2.4; stroke-linecap: round; }
+[data-theme="france"] .fr-peak { fill: #b9c4a7; stroke: #5f7566; stroke-width: 1.8; stroke-linejoin: round; } [data-theme="france"] .fr-snow { fill: #fffaf0; } [data-theme="france"] .fr-fold { fill: none; stroke: #5f7566; stroke-width: 1.4; }
+[data-theme="france"] .fr-tendril { fill: none; stroke: #6d8764; stroke-width: 1.9; stroke-linecap: round; } [data-theme="france"] .fr-leaf { fill: #93ab80; stroke: #5f7566; stroke-width: 1; } [data-theme="france"] .fr-grape { stroke: #935f86; stroke-width: 6.6; stroke-linecap: round; } [data-theme="france"] .fr-lavender { stroke: #9a83bb; stroke-width: 5.5; stroke-linecap: round; }
+[data-theme="france"] .fr-house { fill: #fffaf0; stroke: #5b4a35; stroke-width: 1.4; } [data-theme="france"] .fr-roof { fill: #7f93a0; stroke: #5b4a35; stroke-width: 1.3; } [data-theme="france"] .fr-door { fill: #96425a; } [data-theme="france"] .fr-sails { stroke: #7a6432; stroke-width: 3; stroke-linecap: round; }
+[data-theme="france"] .fr-sail { fill: #fbf4e3; stroke: #5b4a35; stroke-width: 1.4; } [data-theme="france"] .fr-hull { fill: #96425a; stroke: #5b4a35; stroke-width: 1.4; }
+[data-theme="france"] .fr-stem { fill: #7d9c74; stroke: #4b6d60; stroke-width: 2.4; } [data-theme="france"] .fr-petal { fill: #ecc3bd; stroke: #7b4153; stroke-width: 2; stroke-linejoin: round; } [data-theme="france"] .fr-petal.is-front { fill: #fae5da; } [data-theme="france"] .fr-vein { fill: none; stroke: #7b4153; stroke-width: 1; opacity: .7; } [data-theme="france"] .fr-pollen { stroke: #c4942f; stroke-width: 5; stroke-linecap: round; }
+[data-theme="france"] .fr-wing { fill: #eef0d6; fill-opacity: .8; stroke: #4b6d60; stroke-width: 1.7; stroke-linejoin: round; } [data-theme="france"] .fr-body { fill: #4b6d60; stroke: #2f4840; stroke-width: 1.2; } [data-theme="france"] .fr-eyes { stroke: #c4942f; stroke-width: 5; stroke-linecap: round; }
+
+[data-theme="france"] .fr-ground { fill: #fbf4e3; stroke: #33283a; stroke-width: 1.6; } [data-theme="france"] .fr-ground.is-great { fill: #96425a; } [data-theme="france"] .fr-iron-ring { fill: none; stroke: #e9c878; stroke-width: 1.6; } [data-theme="france"] .fr-iron { fill: none; stroke: #33283a; stroke-width: 2.2; stroke-linecap: round; } [data-theme="france"] .fr-button { fill: #4b6d60; stroke: #33283a; stroke-width: 1.4; } [data-theme="france"] .fr-gleam { fill: #e9c878; } [data-theme="france"] .fr-sight { fill: #fff3d2; }
+[data-theme="france"] .fr-vine { fill: none; stroke: #33283a; stroke-width: 5; } [data-theme="france"] .fr-thread { fill: none; stroke: #e2c27a; stroke-width: 1.8; }
+[data-theme="france"] .fr-vine.is-lit { stroke-width: 9; } [data-theme="france"] .fr-thread.is-lit { stroke: currentColor; stroke-width: 5; }
+[data-theme="france"] .fr-pencil { fill: none; stroke: #75645e; stroke-width: 1.6; stroke-dasharray: 5 5; }
+[data-theme="france"] .fr-blank { fill: #fdf8ea; stroke: #75645e; stroke-width: 1.6; stroke-dasharray: 3.2 2.8; }
+[data-theme="france"] .fr-enamel { fill: #33283a; stroke: currentColor; stroke-width: 2.6; } [data-theme="france"] .fr-clasp { fill: #4b6d60; stroke: #33283a; stroke-width: 1; }
+[data-theme="france"] .lane.is-muted { opacity: .78; }
+[data-theme="france"] .lane.is-open .fr-vine { stroke: #a3224a; stroke-width: 12; } [data-theme="france"] .lane.is-open .fr-thread { stroke: #ffe28f; stroke-width: 4; } [data-theme="france"] .lane.is-open .fr-enamel { fill: #6d1231; stroke-width: 3; }
+[data-theme="france"] .fr-shade { fill: currentColor; stroke: #33283a; stroke-width: 1.8; stroke-linejoin: round; } [data-theme="france"] .fr-lead { fill: none; stroke: #33283a; stroke-width: 1; } [data-theme="france"] .fr-light { fill: #fff4cf; stroke: #33283a; stroke-width: 1; }
+[data-theme="france"] .sandbar { stroke: #7d9668; stroke-width: 25; opacity: .32; } [data-theme="france"] .sandbar-grain { stroke: none; } [data-theme="france"] .tide-high .sandbar { opacity: .24; } [data-theme="france"] .tide-low .sandbar { stroke: #8d9cb0; opacity: .6; } [data-theme="france"] .tide-low .is-shoal .fr-enamel { stroke-dasharray: 3 3; }
+[data-theme="france"] .island-name { font: 700 15px var(--serif); fill: #33283a; stroke: #fffaf0; stroke-width: 4.4; }
+[data-theme="france"] .route-ring { stroke: #a3224a; } [data-theme="france"] .route-line { stroke: #a3224a; } [data-theme="france"] .route-lane { stroke: #a3224a; opacity: .4; }
+[data-theme="france"] .market .tag-name { font-size: 10.5px; }

@@ -1,0 +1,8 @@
+{
+  // The public site: static files, plus a function that passes /api/* to the game Worker (../wrangler.jsonc).
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "railway-express",
+  "pages_build_output_dir": "../dist/client",
+  "compatibility_date": "2026-12-01",
+  "services": [{ "binding": "GAME", "service": "railway-express-game" }]
+}

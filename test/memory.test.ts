@@ -47,7 +47,7 @@ test("a game is dropped 14 days after it was last seen", () => {
 });
 
 test("unreadable entries and other keys are skipped", () => {
-  localStorage.setItem("lantern-tide:game:CCCCCC", "{not json");
+  localStorage.setItem("railway-express:game:CCCCCC", "{not json");
   saveSeatToken("DDDDDD", "secret");
   rememberGame("AAAAAA", ["Ada"]);
   expect(codes()).toEqual(["AAAAAA"]);

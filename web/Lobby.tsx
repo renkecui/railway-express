@@ -76,7 +76,7 @@ function InviteLink({ code }: { code: string }) {
     <div className="join">
       <label htmlFor="invite">Send this link to your friends</label>
       <div className="field-row">
-        <input id="invite" ref={field} readOnly value={`${window.location.origin}/r/${code}`} onFocus={(e) => e.target.select()} />
+        <input id="invite" ref={field} readOnly value={`${window.location.origin}/${code}`} onFocus={(e) => e.target.select()} />
         <button type="button" className="btn" onClick={copy}>Copy</button>
       </div>
       <p className="hint" role="status">{note}</p>

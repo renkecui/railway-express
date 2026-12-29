@@ -27,3 +27,10 @@ These pairs are withheld, but each works without the other:
 
 ## Later
 - [ ] Triple routes, a sixth player, tie-breaks of single expansions, and better bot planning on Poland.
+
+## After launch
+Once https://railway-express.pages.dev is live and checked, in this order:
+- [ ] Check on the live site that the limit on new tables counts each visitor separately.
+- [ ] Delete the old site, the Worker `lantern-tide`. This erases the games saved there for good. The owner has decided this.
+- [ ] Rename the GitHub repository to `railway-express`, and update the links to it here.
+- [ ] Rename the local folder, once no session or worktree uses it.

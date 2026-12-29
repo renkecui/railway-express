@@ -125,8 +125,25 @@ test("wrong codes and links are explained", async ({ page }) => {
   await expect(page.getByRole("alert")).toHaveText("This room does not exist. Check the code.");
   await page.getByRole("button", { name: "Go to the start" }).click();
   await expect(page.getByRole("button", { name: "Create a table" })).toBeVisible();
-  await page.goto("/r/nope");
-  await expect(page.getByRole("heading", { name: "That is not a table code" })).toBeVisible();
+  for (const path of ["/nope", "/r/nope"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { name: "That is not a table code" })).toBeVisible();
+  }
+  await page.goto("/no/such/page");
+  await expect(page.getByRole("heading", { name: "Nothing is charted here" })).toBeVisible();
+});
+
+test("a table is at its code, in any case, and at its older link", async ({ page }) => {
+  const link = await host(page, "Ada");
+  const { origin, pathname } = new URL(link);
+  expect(pathname).toMatch(/^\/[A-HJ-NP-Z2-9]{6}$/);
+  await expect(page).toHaveURL(link);
+  const code = pathname.slice(1);
+  for (const path of [`/${code.toLowerCase()}`, `/${code}/`, `/r/${code}`]) {
+    await page.goto(origin + path);
+    await expect(page.getByRole("heading", { name: `Table ${code}` })).toBeVisible();
+    await expect(page.getByLabel("Send this link to your friends")).toHaveValue(link);
+  }
 });
 
 test("quitting keeps the seat, and the start page leads back to the game", async ({ page }) => {

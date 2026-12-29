@@ -10,6 +10,7 @@
 - `shared/expansions/`: one file per chart or add-on, and `index.ts`, the registry. A `Voyage` is one chart plus any add-ons. `shared/charting.ts` reads the short chart notation.
 - `shared/bot.ts`: `chooseAction(view: GameView): Action`. Bots see only what a player sees.
 - `worker/`: one Durable Object per room. Owns seats, tokens, persistence and bot pacing; knows no rules.
+- `pages/`: the public site, https://railway-express.pages.dev, on Cloudflare Pages. It serves the built client and passes `/api/*` on to the Worker, which has no address of its own. A table is at `/<code>`.
 - `web/`: React client. Renders `RoomView`, sends `ClientMessage`, never decides legality.
 - `web/themes/`: one look per chart (`theme.ts` is the contract). During a game the page root carries `data-theme`.
 - `web/expansions.ts`: downloads an expansion when a game on it starts, or when its rules are opened. The first load has only the home map and `shared/catalogue.ts`; nothing else in `web/` may import from `shared/expansions/` or `web/themes/` (types aside), or every visitor downloads it. `web/version.ts` reloads the page when a deploy has replaced the files.

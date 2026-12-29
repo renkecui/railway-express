@@ -1,4 +1,4 @@
-# Lantern Tide: rules
+# Railway Express: rules
 
 The base game follows Ticket to Ride (the US map), checked against the publisher's rulebook.
 2-5 players claim railway routes across North America to connect the cities on their secret destination tickets.

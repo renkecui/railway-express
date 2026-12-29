@@ -13,10 +13,10 @@ const keys = () => {
   try { return Object.keys(localStorage); } catch { return []; }
 };
 
-const seatKey = (code: string) => `lantern-tide:seat:${code}`;
+const seatKey = (code: string) => `railway-express:seat:${code}`;
 
-export const rememberedName = () => read("lantern-tide:name") ?? "";
-export const rememberName = (name: string) => write("lantern-tide:name", name);
+export const rememberedName = () => read("railway-express:name") ?? "";
+export const rememberName = (name: string) => write("railway-express:name", name);
 export const seatToken = (code: string) => read(seatKey(code));
 export const saveSeatToken = (code: string, token: string) => write(seatKey(code), token);
 export const forgetSeat = (code: string) => write(seatKey(code), null);
@@ -24,7 +24,7 @@ export const forgetSeat = (code: string) => write(seatKey(code), null);
 /** A game in progress that this browser has a seat in, as last seen. */
 export interface ActiveGame { code: string; others: string[]; seenAt: number }
 
-const GAME_PREFIX = "lantern-tide:game:";
+const GAME_PREFIX = "railway-express:game:";
 /** The server deletes a room after this long without activity. */
 const ROOM_LIFETIME = 14 * 24 * 60 * 60 * 1000;
 

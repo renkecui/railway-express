@@ -1,7 +1,10 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "lantern-tide",
+  "name": "railway-express-game",
   "main": "worker/index.ts",
+  // Players reach this only through the Pages site in pages/.
+  "workers_dev": false,
+  "preview_urls": false,
   "compatibility_date": "2026-12-01",
   "assets": {
     "not_found_handling": "single-page-application",

@@ -14,7 +14,8 @@ export function App() {
   if (Mock && mock) return <Suspense><Mock name={mock} /></Suspense>;
 
   if (path === "/") return <Home />;
-  const code = /^\/r\/([^/]+)\/?$/.exec(path)?.[1]?.toUpperCase();
+  // A table is at /CODE. Links from before that say /r/CODE.
+  const code = /^\/(?:r\/)?([^/]+)\/?$/.exec(path)?.[1]?.toUpperCase();
   if (code && CODE_PATTERN.test(code)) return <Room key={code} code={code} />;
   return (
     <Backdrop>

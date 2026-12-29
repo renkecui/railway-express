@@ -1,6 +1,6 @@
 # To do
 
-Drafts of the points marked so are on the local branch `expansions-review-fixes`, with tests. They have not been fully tested. The numbers are those of the [review of PR 11](https://github.com/renkecui/lantern-tide/pull/11#issuecomment-8188943069).
+Drafts of the points marked so are on the local branch `expansions-review-fixes`, with tests. They have not been fully tested. The numbers are those of the [review of PR 11](https://github.com/renkecui/railway-express/pull/11#issuecomment-8188943069).
 
 ## Withheld from players
 Players cannot choose these until they are fixed. Then delete the line in `shared/withheld.ts`.
@@ -33,5 +33,5 @@ These pairs are withheld, but each works without the other:
 ## After launch
 https://railway-express.pages.dev went live on 2026-12-29 and was checked with full games. Next, in this order:
 - [x] Delete the old site, the Worker `lantern-tide`. Done on 2026-12-29.
-- [ ] Rename the GitHub repository to `railway-express`, and update the links to it here.
+- [x] Rename the GitHub repository to `railway-express`. Done on 2026-12-29; GitHub forwards the old name.
 - [ ] Rename the local folder, once no session or worktree uses it.

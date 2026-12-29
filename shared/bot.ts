@@ -13,7 +13,7 @@ interface Plan { goals: CommissionView[]; lanes: Lane[]; lanterns: number }
 const isTwin = (a: Lane, b: Lane) =>
   a.id !== b.id && ((a.from === b.from && a.to === b.to) || (a.from === b.to && a.to === b.from));
 
-/** Could I ever light this lane? Ignores the tide, cards and lanterns. */
+/** Could I ever light this lane? Ignores cards and lanterns. */
 function open(view: GameView, lane: Lane): boolean {
   if (view.lit[lane.id]) return false;
   if (lane.side === undefined) return true;

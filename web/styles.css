@@ -218,4 +218,3 @@ details { border-bottom: 1px solid #1f4650; } summary { padding: 9px 0; cursor: 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
 /* The words beside it say the same, and the turn needs the room. */
-@media (max-width: 430px) { .tide svg { display: none; } }

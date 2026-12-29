@@ -319,6 +319,38 @@ describe("final scoring", () => {
     expect(path("denver-santafe", "sault-toronto", "toronto-montreal")).toBe(5);
   });
 
+  it("finds the same longest path as trying every one", () => {
+    const everyPath = (lanes: string[]): number => {
+      const mine = LANES.filter((l) => lanes.includes(l.id));
+      const from = (island: string, used: string[]): number => Math.max(0, ...mine
+        .filter((l) => !used.includes(l.id) && (l.from === island || l.to === island))
+        .map((l) => l.length + from(l.from === island ? l.to : l.from, [...used, l.id])));
+      return Math.max(...mine.flatMap((l) => [from(l.from, []), from(l.to, [])]));
+    };
+    let seed = 7;
+    const random = (n: number) => (seed = (seed * 48271) % 2147483647) % n;
+    for (let round = 0; round < 300; round++) {
+      // Mostly routes that touch the ones before, so that there are branches and loops.
+      const lanes = [LANES[random(LANES.length)]!];
+      while (lanes.length < 11) {
+        const near = LANES.filter((l) => !lanes.includes(l) && (random(12) === 0 || lanes.some((m) => [m.from, m.to].some((i) => i === l.from || i === l.to))));
+        lanes.push(near[random(near.length)]!);
+      }
+      const ids = lanes.map((l) => l.id);
+      const s = over();
+      own(s, "p0", ...ids);
+      expect([ids, viewFor(s, "p0").final![0]!.longestPath]).toEqual([ids, everyPath(ids)]);
+    }
+  });
+
+  it("scores the most tangled 45-train network found without a pause", () => {
+    const s = over();
+    own(s, "p0", ..."saintlouis-nashville littlerock-saintlouis pittsburgh-nashville pittsburgh-raleigh newyork-pittsburgh-2 atlanta-charleston raleigh-nashville raleigh-atlanta-2 saintlouis-pittsburgh newyork-washington-2 chicago-pittsburgh-2 littlerock-nashville dallas-houston-2 pittsburgh-washington washington-raleigh-2 nashville-atlanta boston-newyork-2 saintlouis-chicago-2 raleigh-charleston".split(" "));
+    const start = performance.now();
+    expect(viewFor(s, "p0").final![0]!.longestPath).toBe(40);
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
+
   it("breaks ties on tickets, then the longest path, then shares", () => {
     const winners = (s: GameState) => {
       const final = viewFor(s, "p0").final!;

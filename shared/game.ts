@@ -133,19 +133,42 @@ function groupsOf(s: GameState, player: PlayerId): Set<string>[] {
 
 /** Lanterns on the player's longest continuous path. It may pass an island again, but never a lane. */
 function longestPath(s: GameState, player: PlayerId): number {
-  const mine = LANES.filter((l) => s.lit[l.id] === player);
-  const used = new Set<Lane>();
-  const onward = (island: string): number => {
-    let best = 0;
-    for (const lane of mine) {
-      if (used.has(lane) || (lane.from !== island && lane.to !== island)) continue;
-      used.add(lane);
-      best = Math.max(best, lane.length + onward(lane.from === island ? lane.to : lane.from));
-      used.delete(lane);
+  const lanesAt = new Map<string, Lane[]>();
+  const left = new Set(LANES.filter((l) => s.lit[l.id] === player));
+  for (const lane of left) {
+    for (const island of [lane.from, lane.to]) lanesAt.set(island, [...(lanesAt.get(island) ?? []), lane]);
+  }
+  let best = 0;
+  while (left.size > 0) {
+    // One connected network at a time.
+    const unused = new Set<Lane>(), islands = new Set([[...left][0]!.from]);
+    for (const island of islands) { // grows as it goes
+      for (const lane of lanesAt.get(island)!) {
+        unused.add(lane);
+        left.delete(lane);
+        islands.add(lane.from).add(lane.to);
+      }
     }
-    return best;
-  };
-  return Math.max(0, ...[...new Set(mine.flatMap((l) => [l.from, l.to]))].map(onward));
+    const total = [...unused].reduce((sum, l) => sum + l.length, 0);
+    // A longest path stops where no lane is left to follow, so at an island with an odd number of lanes.
+    // With two such islands or none, a single path takes in every lane.
+    const ends = [...islands].filter((i) => lanesAt.get(i)!.length % 2 === 1);
+    if (ends.length <= 2) {
+      best = Math.max(best, total);
+      continue;
+    }
+    const onward = (island: string, length: number, spare: number): void => {
+      best = Math.max(best, length);
+      if (length + spare <= best) return; // even every unused lane could not beat the best
+      for (const lane of lanesAt.get(island)!) {
+        if (!unused.delete(lane)) continue;
+        onward(lane.from === island ? lane.to : lane.from, length + lane.length, spare - lane.length);
+        unused.add(lane);
+      }
+    };
+    for (const end of ends) onward(end, 0, total);
+  }
+  return best;
 }
 
 /** Why this player cannot light the lane whatever they hold, or null. */

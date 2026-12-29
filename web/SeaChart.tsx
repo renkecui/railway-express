@@ -19,6 +19,8 @@ interface Props {
   onPick: (lane: string) => void;
   /** Reports the lane under the pointer or focus, legal or not. */
   onLook: (lane: string | null) => void;
+  /** A picture only: no scrolling and no controls. */
+  still?: boolean;
 }
 
 const islandAt = new Map(DRAWN_ISLANDS.map((i) => [i.id, i]));
@@ -38,7 +40,7 @@ const NAMES = DRAWN_ISLANDS.map((i) => (
 /** Wider than the 1000-unit chart, so that names at the edges fit. */
 const VIEW = { left: -20, width: 1050 };
 
-export function SeaChart({ state, open, fresh, routes, onPick, onLook }: Props) {
+export function SeaChart({ state, open, fresh, routes, onPick, onLook, still = false }: Props) {
   const scroller = useRef<HTMLDivElement>(null);
   const seatOf = (player: string | undefined) => state.players.findIndex((p) => p.id === player);
   const openLanes = new Set(open);
@@ -61,23 +63,21 @@ export function SeaChart({ state, open, fresh, routes, onPick, onLook }: Props) 
   const restAt = useRef({ x: 500, y: 325 });
   const target = routes.length === 1 ? `${routes[0]!.from} ${routes[0]!.to}` : "";
   const shrunk = whole || tooFar;
+  const wasShrunk = useRef(true);
   useLayoutEffect(() => {
     const box = scroller.current;
-    if (!box || shrunk || box.scrollWidth <= box.clientWidth + 1) return;
-    const { x, y } = restAt.current;
-    centre(box, x, y, false);
-  }, [shrunk]);
+    const mark = markOf(target);
+    setTooFar(!still && box !== null && mark !== null && window.matchMedia(SMALL).matches && !fitsIn(box, mark));
+  }, [target, still]);
   useLayoutEffect(() => {
     const box = scroller.current;
-    const [from, to] = target.split(" ").map((id) => islandAt.get(id));
-    if (!box || !from || !to || !window.matchMedia(SMALL).matches) {
-      setTooFar(false);
-      return;
-    }
-    const fits = Math.abs(from.x - to.x) * CHART_SCALE < box.clientWidth - 70 && Math.abs(from.y - to.y) * CHART_SCALE < box.clientHeight - 70;
-    setTooFar(!fits);
-    if (fits) centre(box, (from.x + to.x) / 2, (from.y + to.y) / 2, true);
-  }, [target]);
+    const returning = wasShrunk.current;
+    wasShrunk.current = shrunk;
+    if (still || shrunk || !box || box.scrollWidth <= box.clientWidth + 1) return;
+    const mark = markOf(target);
+    if (mark && fitsIn(box, mark)) centre(box, mark.x, mark.y, !returning);
+    else if (returning) centre(box, restAt.current.x, restAt.current.y, false);
+  }, [shrunk, target, still]);
 
   function rememberPlace() {
     const box = scroller.current;
@@ -148,7 +148,7 @@ export function SeaChart({ state, open, fresh, routes, onPick, onLook }: Props) 
         })}
       </svg>
     </div>
-    <button type="button" className="btn btn-small map-size" aria-pressed={whole} onClick={() => setWhole(!whole)}>Whole map</button>
+    {!still && <button type="button" className="btn btn-small map-size" aria-pressed={whole} onClick={() => setWhole(!whole)}>Whole map</button>}
     </>
   );
 }
@@ -156,6 +156,16 @@ export function SeaChart({ state, open, fresh, routes, onPick, onLook }: Props) 
 /** Small screens draw the chart at its own size and scroll it; must match styles.css. */
 const SMALL = "(max-width: 959px)";
 const CHART_SCALE = 1;
+
+/** The middle and extent of a marked commission, given as "from to". */
+function markOf(target: string) {
+  const [from, to] = target.split(" ").map((id) => islandAt.get(id));
+  if (!from || !to) return null;
+  return { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2, width: Math.abs(from.x - to.x), height: Math.abs(from.y - to.y) };
+}
+
+const fitsIn = (box: HTMLElement, mark: { width: number; height: number }) =>
+  mark.width * CHART_SCALE < box.clientWidth - 70 && mark.height * CHART_SCALE < box.clientHeight - 70;
 
 function centre(box: HTMLElement, x: number, y: number, glide: boolean) {
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;

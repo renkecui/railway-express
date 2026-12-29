@@ -19,7 +19,7 @@ export function Backdrop({ children }: { children: ReactNode }) {
   return (
     <div className="shore-page">
       <div className="shore-chart" aria-hidden="true" inert>
-        <SeaChart state={EVENING} fresh={[]} open={[]} routes={[]} onPick={nothing} onLook={nothing} />
+        <SeaChart still state={EVENING} fresh={[]} open={[]} routes={[]} onPick={nothing} onLook={nothing} />
       </div>
       <main className="shore-panel">{children}</main>
     </div>

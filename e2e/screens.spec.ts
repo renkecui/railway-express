@@ -81,3 +81,30 @@ test("a phone shows both ends of a long commission, then returns to its place", 
   await page.getByRole("heading", { name: "Players" }).tap();
   await expect.poll(() => chart.evaluate((el) => Math.round(el.scrollLeft))).toBe(500);
 });
+
+test("a phone goes from a long commission straight to a short one", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "phone");
+  await page.goto(`${MOCKS}/?mock=game`);
+  const chart = page.locator(".chart");
+  await page.getByRole("button", { name: /Wrenhaven to Last Lantern/ }).tap();
+  await expect(chart).toHaveClass(/is-whole/);
+  await page.getByRole("button", { name: /Cinder Key to Gannet/ }).tap();
+  await expect(chart).not.toHaveClass(/is-whole/);
+  const rings = page.locator(".route-ring");
+  await expect(rings).toHaveCount(2);
+  // Compared by hand: WebKit reports SVG shapes as outside the viewport.
+  await expect.poll(async () => {
+    const box = (await chart.boundingBox())!;
+    const inside = await Promise.all((await rings.all()).map(async (ring) => {
+      const r = (await ring.boundingBox())!;
+      return r.x >= box.x && r.y >= box.y && r.x + r.width <= box.x + box.width && r.y + r.height <= box.y + box.height;
+    }));
+    return inside;
+  }).toEqual([true, true]);
+});
+
+test("the host is told when an absent player holds up the start", async ({ page }) => {
+  await page.goto(`${MOCKS}/?mock=offer`);
+  await expect(page.getByText("Wilhelmina Oakes is offline and has not chosen commissions.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Let a bot play", exact: true })).toBeEnabled();
+});

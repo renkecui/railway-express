@@ -8,16 +8,17 @@ const CARDS: Card[] = [...CARGOES, "moon"];
 
 /** Your cards, with the ones that arrived last marked until the hand changes again. */
 export function HandTray({ hand }: { hand: Hand }) {
-  const [seen, setSeen] = useState<{ hand: Hand; gained: Partial<Hand> }>({ hand, gained: {} });
+  const [seen, setSeen] = useState<{ hand: Hand; gained: Partial<Hand>; change: number }>({ hand, gained: {}, change: 0 });
   if (CARDS.some((c) => hand[c] !== seen.hand[c])) {
-    setSeen({ hand, gained: Object.fromEntries(CARDS.filter((c) => hand[c] > seen.hand[c]).map((c) => [c, hand[c] - seen.hand[c]])) });
+    setSeen({ hand, change: seen.change + 1, gained: Object.fromEntries(CARDS.filter((c) => hand[c] > seen.hand[c]).map((c) => [c, hand[c] - seen.hand[c]])) });
   }
   const news = CARDS.filter((c) => seen.gained[c]).map((c) => `${seen.gained[c]} ${cardName(c)}`);
 
   return (
     <section className="hand" aria-labelledby="hand-title">
       <h2 id="hand-title">Your cards</h2>
-      <p className="sr" aria-live="polite">{news.length > 0 && `You got ${joinWords(news)}.`}</p>
+      <p className="sr" aria-live="polite">{/* The key makes a repeat of the same cards a new announcement. */}
+        {news.length > 0 && <span key={seen.change}>You got {joinWords(news)}.</span>}</p>
       <ul>
         {CARDS.map((card) => (
           <li key={card} className={hand[card] ? `tag tag-${card}` : `tag tag-${card} is-none`}>

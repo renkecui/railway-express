@@ -19,7 +19,7 @@ export default defineConfig({
     { name: "iphone", use: { ...devices["iPhone 13"], viewport: { width: 375, height: 812 } } },
   ],
   webServer: [
-    { command: `npx vite build && npx vite preview --port ${PORT} --strictPort`, url: GAME, reuseExistingServer: false, timeout: 60_000 },
-    { command: `npx vite --port ${PORT + 1} --strictPort --bypass-lock`, url: MOCKS, reuseExistingServer: false, timeout: 60_000 },
+    { command: `npx vite build && npx vite preview --port ${PORT} --strictPort`, url: GAME, env: { E2E: "1" }, reuseExistingServer: false, timeout: 60_000 },
+    { command: `npx vite --port ${PORT + 1} --strictPort --bypass-lock`, url: MOCKS, env: { E2E: "1" }, reuseExistingServer: false, timeout: 60_000 },
   ],
 });

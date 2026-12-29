@@ -15,7 +15,10 @@ import { count, describeLane, freshLanes, laneById, latestMove, turnText } from 
 
 export function Game({ room, game, live, send }: { room: RoomView; game: GameView; live: boolean; send: (m: ClientMessage) => void }) {
   const [picked, setPicked] = useState<string | null>(null);
-  const [looking, setLooking] = useState<string | null>(null);
+  // What someone looked at gives way to the next move, as a touch never "leaves" a lane.
+  const [look, setLook] = useState<{ lane: string | null; at: number }>({ lane: null, at: 0 });
+  const latest = game.log.at(-1)?.n ?? 0;
+  const looking = look.at === latest ? look.lane : null;
   const [routes, setRoutes] = useState<Route[]>([]);
   const act = (action: Action) => send({ t: "act", action });
 
@@ -25,11 +28,14 @@ export function Game({ room, game, live, send }: { room: RoomView; game: GameVie
 
   const pickedLane = picked === null ? undefined : laneById(picked);
   const payments = picked === null ? undefined : game.legal.light[picked];
+  // A lane that can no longer be lit must not reopen its dialog on a later turn.
+  if (picked !== null && !payments) setPicked(null);
   const lookedAt = looking === null ? undefined : laneById(looking);
   const owner = looking === null ? undefined : game.players.find((p) => p.id === game.lit[looking]);
 
   // The table waits for an absent player until a bot takes over.
-  const absent = room.seats.find((s) => s.id === game.current && !s.bot && !s.connected && !s.autopilot);
+  const awaited = game.players.filter((p) => p.choosing || p.id === game.current).map((p) => p.id);
+  const absent = game.phase === "over" ? undefined : room.seats.find((s) => awaited.includes(s.id) && !s.bot && !s.connected && !s.autopilot);
 
   return (
     <main className={yours ? "game is-yours" : "game"}>
@@ -51,13 +57,13 @@ export function Game({ room, game, live, send }: { room: RoomView; game: GameVie
         )}
         {absent && (
           <div className="absent" role="status">
-            <p>{absent.name} is offline and it is their turn.{room.you !== room.host && " The host can let a bot play."}</p>
+            <p>{absent.name} is offline and {game.phase === "setup" ? "has not chosen commissions" : "it is their turn"}.{room.you !== room.host && " The host can let a bot play."}</p>
             {room.you === room.host && (
               <button type="button" className="btn btn-small" disabled={!live} onClick={() => send({ t: "autopilot", seat: absent.id, on: true })}>Let a bot play</button>
             )}
           </div>
         )}
-        <SeaChart state={game} fresh={freshLanes(game)} open={live ? Object.keys(game.legal.light) : []} routes={routes} onPick={setPicked} onLook={setLooking} />
+        <SeaChart state={game} fresh={freshLanes(game)} open={live ? Object.keys(game.legal.light) : []} routes={routes} onPick={setPicked} onLook={(lane) => setLook({ lane, at: latest })} />
         <p className="lane-note" aria-hidden="true">
           {lookedAt
             ? <>{describeLane(lookedAt, game.tide)}{owner && ` Lit by ${owner.id === game.you ? "you" : owner.name}.`}</>

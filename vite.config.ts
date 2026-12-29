@@ -7,8 +7,7 @@ import { defineConfig } from "vite";
 const testing: PluginConfig = {
   persistState: false,
   config: (config) => {
-    config.vars = { ...config.vars, BOT_DELAY_MS: 100 };
-    for (const limit of config.ratelimits ?? []) limit.simple.limit = 100;
+    config.vars = { ...config.vars, BOT_DELAY_MS: 100, TABLES_A_MINUTE: 100 };
   },
 };
 

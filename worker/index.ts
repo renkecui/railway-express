@@ -1,13 +1,17 @@
 import { CODE_PATTERN } from "../shared/types.ts";
+import { visitorOf } from "./limit.ts";
 import type { Room } from "./room.ts";
+import type { TableLimit } from "./tableLimit.ts";
 
 export { Room } from "./room.ts";
+export { TableLimit } from "./tableLimit.ts";
 
 export interface Env {
   ROOMS: DurableObjectNamespace<Room>;
-  CREATE_LIMIT: RateLimit;
+  TABLE_LIMIT: DurableObjectNamespace<TableLimit>;
   /** Browser tests only; see vite.config.ts. */
   BOT_DELAY_MS?: number;
+  TABLES_A_MINUTE?: number;
 }
 
 /** 32 characters, so the low five bits of a random byte pick one without bias. */
@@ -30,9 +34,8 @@ export default {
 } satisfies ExportedHandler<Env>;
 
 async function createRoom(request: Request, env: Env): Promise<Response> {
-  const key = request.headers.get("CF-Connecting-IP") ?? "unknown";
-  const { success } = await env.CREATE_LIMIT.limit({ key });
-  if (!success) return fail(429, "Too many new rooms. Try again in a minute.");
+  const visitor = visitorOf(request.headers.get("CF-Connecting-IP") ?? "unknown");
+  if (!(await env.TABLE_LIMIT.getByName(visitor).take())) return fail(429, "Too many new rooms. Try again in a minute.");
   for (let attempt = 0; attempt < 5; attempt++) {
     const code = randomCode();
     if (await env.ROOMS.getByName(code).create(code)) return Response.json({ code }, { status: 201 });

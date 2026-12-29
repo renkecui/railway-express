@@ -52,7 +52,7 @@ export function Offer({ offer, live, onKeep, onMark }: {
   return (
     <section className="offer" aria-labelledby="offer-title">
       <h2 id="offer-title">Keep at least {offer.min}</h2>
-      <p className="hint">Join both islands with your own lanes to score a commission. Miss it and you lose its value.</p>
+      <p className="hint">Join both cities with your own lanes to score a commission. Miss it and you lose its value.</p>
       <ul>
         {offer.commissions.map((c) => (
           <li key={c.id}>

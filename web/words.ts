@@ -8,7 +8,6 @@ const lanes = new Map(LANES.map((l) => [l.id, l]));
 
 export const islandName = (id: string) => islandNames.get(id) ?? id;
 export const laneById = (id: string) => lanes.get(id);
-export const LANE_POINTS: Record<number, number> = { 1: 1, 2: 3, 3: 5, 4: 8, 5: 12 };
 
 export const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 export const joinWords = (words: string[]) =>
@@ -59,7 +58,6 @@ export function logSentence(game: GameView, entry: LogEntry) {
       const lane = laneById(entry.lane);
       return `${who} lit ${lane ? laneName(lane) : "a lane"} for ${count(entry.points, "point")}.`;
     }
-    case "beacon": return `${who} lit the beacon at ${islandName(entry.island)}.`;
     case "kept": return `${who} kept ${count(entry.count, "commission")}.`;
     case "passed": return `${who} passed.`;
     case "lastTurns": return `${who === "You" ? "You are" : `${who} is`} nearly out of lanterns. Everyone else gets one last turn.`;

@@ -140,7 +140,7 @@ function autoPlay(client) {
 
 const ROOM_KEYS = ["code", "game", "host", "seats", "you"];
 const SEAT_KEYS = ["autopilot", "bot", "connected", "id", "name"];
-const GAME_KEYS = ["beacons", "commissionPile", "commissions", "current", "deck", "final", "hand", "lastTurns", "legal", "lit",
+const GAME_KEYS = ["commissionPile", "commissions", "current", "deck", "final", "hand", "lastTurns", "legal", "lit",
   "log", "market", "offer", "phase", "players", "round", "tide", "you"];
 const PLAYER_KEYS = ["cards", "choosing", "commissions", "id", "lanterns", "name", "score"];
 const BLIND_KEYS = ["count", "kind", "n", "player"];

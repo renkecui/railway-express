@@ -10,7 +10,6 @@ const EVENING = {
     "oldtooth-ombry": "2", "ombry-quillon": "2", "thistlay-quillon": "2",
     "bellwether-ivory": "3", "ivory-rushlight": "3",
   },
-  beacons: { wrenhaven: "0", midwater: "0", last: "1" },
 };
 const nothing = () => {};
 

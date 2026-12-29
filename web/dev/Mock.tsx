@@ -35,33 +35,33 @@ function legalFor(tide: Tide): Legal {
 
 const playing: GameView = {
   phase: "playing", you: "p0", current: "p0", tide: "high", round: 9,
-  players: names.map((name, i) => ({ id: ids[i]!, name, cards: 13 - i * 2, lanterns: 21 - i, commissions: 3 + (i % 2), score: [17, 25, 9, 13, 11][i]!, choosing: false })),
+  players: names.map((name, i) => ({ id: ids[i]!, name, cards: 13 - i * 2, lanterns: 21 - i, commissions: 3 + (i % 2), score: [10, 20, 7, 10, 6][i]!, choosing: false })),
   market: ["coral", "pearl", "coral", "moon", "coral"], deck: 41, commissionPile: 19, hand,
   commissions: [commission("cinder>gannet", true), commission("wrenhaven>last"), commission("pellin>osprey"), commission("merrow>midwater")],
-  offer: null, lit, beacons: { wrenhaven: "p0", midwater: "p0", farrow: "p3", last: "p4" },
+  offer: null, lit,
   lastTurns: null, legal: legalFor("high"), final: null,
   log: [
     { n: 1, kind: "kept", player: "p0", count: 3 }, { n: 2, kind: "blind", player: "p1", count: 2 },
-    { n: 3, kind: "swept", player: "p2", card: "kelp", count: 1, extra: 1 }, { n: 4, kind: "lit", player: "p0", lane: "wrenhaven-cinder", points: 3 },
-    { n: 5, kind: "beacon", player: "p0", island: "wrenhaven" }, { n: 6, kind: "tide", tide: "rising" }, { n: 7, kind: "passed", player: "p3" },
+    { n: 3, kind: "swept", player: "p2", card: "kelp", count: 1, extra: 1 }, { n: 4, kind: "lit", player: "p0", lane: "wrenhaven-cinder", points: 2 },
+    { n: 5, kind: "lit", player: "p4", lane: "skerrin-last", points: 2 }, { n: 6, kind: "tide", tide: "rising" }, { n: 7, kind: "passed", player: "p3" },
     { n: 8, kind: "swept", player: "p4", card: "amber", count: 3, extra: 0 }, { n: 9, kind: "tide", tide: "high" },
   ],
 };
 
-const score = (i: number, lanes: number, beacons: number, networkSize: number, networkBonus: number, commissions: CommissionView[]): FinalScore => {
+const score = (i: number, lanes: number, longestPath: number, pathBonus: number, commissions: CommissionView[]): FinalScore => {
   const commissionPoints = commissions.reduce((sum, c) => sum + (c.done ? c.value : -c.value), 0);
-  return { player: ids[i]!, lanes, beacons, networkSize, networkBonus, commissions, commissionPoints, total: lanes + beacons + networkBonus + commissionPoints, winner: i === 0 };
+  return { player: ids[i]!, lanes, longestPath, pathBonus, commissions, commissionPoints, total: lanes + pathBonus + commissionPoints, winner: i === 0 };
 };
 const final = [
-  score(0, 48, 6, 14, 8, [commission("wrenhaven>last", true), commission("cinder>gannet", true)]),
-  score(1, 51, 3, 11, 0, [commission("fogmere>gannet", true), commission("brack>quillon")]),
-  score(2, 30, 0, 8, 0, [commission("quillon>sorrel")]),
-  score(3, 39, 3, 9, 0, [commission("ivory>skerrin", true)]),
-  score(4, 33, 3, 7, 0, [commission("ashby>last", true), commission("farrow>tamsin", true)]),
+  score(0, 41, 22, 10, [commission("wrenhaven>last", true), commission("cinder>gannet", true)]),
+  score(1, 44, 19, 0, [commission("fogmere>gannet", true), commission("brack>quillon")]),
+  score(2, 25, 11, 0, [commission("quillon>sorrel")]),
+  score(3, 33, 14, 0, [commission("ivory>skerrin", true)]),
+  score(4, 28, 9, 0, [commission("ashby>last", true), commission("farrow>tamsin", true)]),
 ];
 
 const setup: GameView = {
-  ...playing, phase: "setup", current: null, lit: {}, beacons: {}, legal: nothing, commissions: [], log: [],
+  ...playing, phase: "setup", current: null, lit: {}, legal: nothing, commissions: [], log: [],
   hand: { coral: 1, amber: 0, kelp: 2, azure: 0, pearl: 0, plum: 1, moon: 0 },
   players: playing.players.map((p, i) => ({ ...p, cards: 4, lanterns: 30, commissions: i === 1 ? 2 : 0, score: 0, choosing: i !== 1 })),
   offer: { commissions: ["fogmere>farrow", "candle>sorrel", "quillon>hollowell", "osprey>bellwether"].map((id) => commission(id)), min: 2 },

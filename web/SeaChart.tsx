@@ -6,7 +6,7 @@ import { describeLane } from "./words.ts";
 
 export interface Route { from: string; to: string }
 
-type ChartState = Pick<GameView, "lit" | "beacons" | "tide"> & { players: { id: string; name: string }[] };
+type ChartState = Pick<GameView, "lit" | "tide"> & { players: { id: string; name: string }[] };
 
 interface Props {
   state: ChartState;
@@ -83,7 +83,7 @@ export function SeaChart({ state, open, routes, onPick, onLook }: Props) {
         })}
         {SHORES}
         {DRAWN_ISLANDS.filter((i) => i.port).map((i) => (
-          <Beacon key={i.id} island={i} seat={seatOf(state.beacons[i.id])} />
+          <Lighthouse key={i.id} island={i} />
         ))}
         {routes.map((r) => <RouteMark key={`${r.from}>${r.to}`} route={r} />)}
         {NAMES}
@@ -151,19 +151,13 @@ function LitLane({ lane, seat }: { lane: DrawnLane; seat: number }) {
   );
 }
 
-/** A lighthouse on every beacon port: dark with "3" until someone claims it. */
-function Beacon({ island: { x, y }, seat }: { island: DrawnIsland; seat: number }) {
-  const claimed = seat >= 0;
+/** Marks a port. It is only a landmark. */
+function Lighthouse({ island: { x, y } }: { island: DrawnIsland }) {
   return (
-    <g className={claimed ? "beacon is-claimed" : "beacon"} style={claimed ? { color: playerColour(seat) } : undefined}>
-      {claimed && <circle cx={x} cy={y - 8} r="34" fill="url(#glow)" />}
+    <g>
       <path className="beams" d={`M${x - 9} ${y - 9}l-10-4.5v9ZM${x + 9} ${y - 9}l10-4.5v9Z`} />
       <path className="tower" d={`M${x - 4.5} ${y - 4}h9l3 18h-15Z`} />
       <path className="lamp" d={`M${x - 5} ${y - 13}h10v9h-10ZM${x - 6.5} ${y - 13}L${x} ${y - 19}L${x + 6.5} ${y - 13}Z`} />
-      <circle className="beacon-badge" cx={x + 13} cy={y + 10} r="8.5" />
-      {claimed
-        ? <g className="beacon-mark"><ShapeAt seat={seat} x={x + 13} y={y + 10} size={11} /></g>
-        : <text className="beacon-value" x={x + 13} y={y + 14} textAnchor="middle">3</text>}
     </g>
   );
 }

@@ -203,7 +203,7 @@ details { border-bottom: 1px solid #1f4650; } summary { padding: 9px 0; cursor: 
   .tide { font-size: 12px; gap: 6px; } .tide svg { width: 66px; height: 24px; } .tide p { width: 82px; }
   .sea { position: sticky; top: 52px; z-index: 2; flex: none; height: 42dvh; min-height: 250px; border-bottom: 1px solid var(--edge); }
   .chart { overflow: auto; overscroll-behavior: contain; }
-  .chart svg { width: 1000px; height: 650px; overflow: hidden; }
+  .chart svg { width: 1050px; height: 650px; overflow: hidden; }
   .tray, .side { display: contents; }
   .tray > *, .side > * { margin: 14px 12px 0; }
   .commissions { order: 1; } .players { order: 2; } .log { order: 3; }

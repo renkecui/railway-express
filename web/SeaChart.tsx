@@ -33,6 +33,9 @@ const NAMES = DRAWN_ISLANDS.map((i) => (
   <text key={i.id} className="island-name" x={i.label.x} y={i.label.y} textAnchor="middle">{i.name}</text>
 ));
 
+/** Wider than the 1000-unit chart, so that names at the edges fit. */
+const VIEW = { left: -20, width: 1050 };
+
 export function SeaChart({ state, open, routes, onPick, onLook }: Props) {
   const scroller = useRef<HTMLDivElement>(null);
   const seatOf = (player: string | undefined) => state.players.findIndex((p) => p.id === player);
@@ -43,7 +46,7 @@ export function SeaChart({ state, open, routes, onPick, onLook }: Props) {
   useEffect(() => {
     const box = scroller.current;
     if (!box || box.scrollWidth <= box.clientWidth + 1) return;
-    const scale = box.scrollWidth / 1000;
+    const scale = box.scrollWidth / VIEW.width;
     const [from, to] = target.split(" ").map((id) => islandAt.get(id));
     let x = 500, y = 325;
     if (from && to) {
@@ -53,14 +56,14 @@ export function SeaChart({ state, open, routes, onPick, onLook }: Props) {
     }
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     box.scrollTo({
-      left: x * scale - box.clientWidth / 2, top: y * scale - box.clientHeight / 2,
+      left: (x - VIEW.left) * scale - box.clientWidth / 2, top: y * scale - box.clientHeight / 2,
       behavior: calm || !target ? "auto" : "smooth",
     });
   }, [target]);
 
   return (
     <div className="chart" ref={scroller}>
-      <svg viewBox="0 0 1000 650" className={`tide-${state.tide}`} role="group" aria-label="Sea chart">
+      <svg viewBox={`${VIEW.left} 0 ${VIEW.width} 650`} className={`tide-${state.tide}`} role="group" aria-label="Sea chart">
         <defs>
           <radialGradient id="glow">
             <stop offset="0" stopColor="#ffd27a" stopOpacity=".62" />

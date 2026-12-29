@@ -4,8 +4,6 @@ import { ISLANDS, LANES, type Island, type Lane } from "../shared/chart.ts";
 export interface Point { x: number; y: number }
 export interface DrawnIsland extends Island {
   shore: string;
-  /** Depth lines, deepest first. */
-  depths: string[];
   /** Middle of the name's baseline. */
   label: Point;
 }
@@ -43,11 +41,8 @@ function coast(island: Island) {
   const turn = random() * Math.PI;
   const count = 11;
   const radii = Array.from({ length: count }, () => base * (0.74 + random() * 0.52));
-  /** Farther from shore the line runs smoother and wider. */
-  return (offset: number) => closedCurve(radii.map((r, i) => {
+  return closedCurve(radii.map((radius, i) => {
     const angle = (i / count) * Math.PI * 2;
-    const smooth = Math.min(0.75, offset / 60);
-    const radius = r * (1 - smooth) + base * smooth + offset;
     const x = Math.cos(angle) * radius * 1.18, y = Math.sin(angle) * radius * 0.9;
     return { x: island.x + x * Math.cos(turn) - y * Math.sin(turn), y: island.y + x * Math.sin(turn) + y * Math.cos(turn) };
   }));
@@ -82,9 +77,13 @@ function drawLane(lane: Lane): DrawnLane {
 
 export const DRAWN_LANES: readonly DrawnLane[] = LANES.map(drawLane);
 
-/** Puts a name beside its island, where it covers the fewest floats, ropes and other islands. */
+const halfWidthOf = (name: string) => name.length * 3.5 + 2;
+/** Names already placed, which later ones keep clear of. */
+const placed: (Point & { halfWidth: number })[] = [];
+
+/** Puts a name beside its island, where it covers the fewest floats, other islands and other names. */
 function placeLabel(island: Island): Point {
-  const halfWidth = island.name.length * 3.5 + 2, halfHeight = 7;
+  const halfWidth = halfWidthOf(island.name), halfHeight = 7;
   const radius = island.port ? 26 : 22;
   const gap = (dx: number, dy: number) => Math.hypot(Math.max(Math.abs(dx) - halfWidth, 0), Math.max(Math.abs(dy) - halfHeight, 0));
   const obstacles = [
@@ -100,13 +99,12 @@ function placeLabel(island: Island): Point {
     while (gap(dx * reach, dy * reach) < radius) reach += 1;
     const x = island.x + dx * reach, y = island.y + dy * reach;
     if (x - halfWidth < -12 || x + halfWidth > 1012 || y - halfHeight < 2 || y + halfHeight > 648) continue;
-    const score = Math.min(8, ...obstacles.map((o) => gap(x - o.x, y - o.y) - o.r));
+    const covers = placed.some((o) => Math.abs(x - o.x) < halfWidth + o.halfWidth + 4 && Math.abs(y - o.y) < halfHeight * 2 + 2);
+    const score = Math.min(8, ...obstacles.map((o) => gap(x - o.x, y - o.y) - o.r)) - (covers ? 100 : 0);
     if (score > bestScore + 0.5) { best = { x, y }; bestScore = score; }
   }
+  placed.push({ ...best, halfWidth });
   return { x: best.x, y: best.y + 4.5 };
 }
 
-export const DRAWN_ISLANDS: readonly DrawnIsland[] = ISLANDS.map((island) => {
-  const outline = coast(island);
-  return { ...island, shore: outline(0), depths: [58, 36, 18, 6].map(outline), label: placeLabel(island) };
-});
+export const DRAWN_ISLANDS: readonly DrawnIsland[] = ISLANDS.map((island) => ({ ...island, shore: coast(island), label: placeLabel(island) }));

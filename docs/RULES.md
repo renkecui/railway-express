@@ -1,6 +1,6 @@
 # Lantern Tide: rules
 
-The archipelago has gone dark. 2-5 rival lamplighters string lanterns along its sea lanes.
+The continent has gone dark. 2-5 rival lamplighters string lanterns along its lanes.
 Most points when the oil runs out wins.
 
 ## Setup
@@ -28,7 +28,7 @@ Only shoal lanes care. At High they cost one card fewer (you still place full la
 ## Scoring
 - Lane length 1/2/3/4/5 scores 1/2/4/7/10 at once. (A length of 6 would score 15.)
 - End: each commission joined by your own lanes scores its value; each one not joined loses it.
-- End: the longest continuous path scores 10. Count its lanterns; it may loop and pass an island again, but uses each lane once. Side branches do not count. Ties all score.
+- End: the longest continuous path scores 10. Count its lanterns; it may loop and pass a city again, but uses each lane once. Side branches do not count. Ties all score.
 - Tie-break: more completed commissions, then the longest path, then shared victory.
 
 ## End

@@ -3,6 +3,7 @@ import type { GameView } from "../shared/types.ts";
 import { DRAWN_ISLANDS, DRAWN_LANES, type DrawnIsland, type DrawnLane } from "./geometry.ts";
 import { cargoColour, playerColour, ShapeAt } from "./symbols.tsx";
 import { describeLane } from "./words.ts";
+import { WORLD_MAP } from "./WorldMap.tsx";
 
 export interface Route { from: string; to: string }
 
@@ -14,7 +15,7 @@ interface Props {
   open: string[];
   /** Lanes lit since the player last moved. */
   fresh: string[];
-  /** Commissions to point out: both islands get a ring. */
+  /** Commissions to point out: both cities get a ring. */
   routes: Route[];
   onPick: (lane: string) => void;
   /** Reports the lane under the pointer or focus, legal or not. */
@@ -26,12 +27,6 @@ interface Props {
 const islandAt = new Map(DRAWN_ISLANDS.map((i) => [i.id, i]));
 
 // Fixed elements: React skips them on every later render.
-const DEPTHS = [0, 1, 2, 3].map((level) => (
-  <g key={level} className={`depth depth-${level}`}>
-    {DRAWN_ISLANDS.map((i) => <path key={i.id} className="depth-line" d={i.depths[level]} />)}
-    {DRAWN_ISLANDS.map((i) => <path key={i.id} className="depth-fill" d={i.depths[level]} />)}
-  </g>
-));
 const SHORES = DRAWN_ISLANDS.map((i) => <path key={i.id} className="shore" d={i.shore} />);
 const NAMES = DRAWN_ISLANDS.map((i) => (
   <text key={i.id} className="island-name" x={i.label.x} y={i.label.y} textAnchor="middle">{i.name}</text>
@@ -90,7 +85,7 @@ export function SeaChart({ state, open, fresh, routes, onPick, onLook, still = f
     <div className={shrunk ? "chart is-whole" : "chart"} ref={scroller} onScroll={rememberPlace}
       // With no lane to focus, the scrolling area itself has to be reachable by keyboard.
       role="group" aria-label="Map view" tabIndex={ordered.length > 0 ? undefined : 0}>
-      <svg viewBox={`${VIEW.left} 0 ${VIEW.width} 650`} className={`tide-${state.tide}`} role="group" aria-label={ordered.length > 0 ? "Sea chart. Arrow keys move between lanes you can light" : "Sea chart"}>
+      <svg viewBox={`${VIEW.left} 0 ${VIEW.width} 650`} className={`tide-${state.tide}`} role="group" aria-label={ordered.length > 0 ? "Map of North America. Arrow keys move between lanes you can light" : "Map of North America"}>
         <defs>
           <radialGradient id="glow">
             <stop offset="0" stopColor="#ffd27a" stopOpacity=".62" />
@@ -101,7 +96,7 @@ export function SeaChart({ state, open, fresh, routes, onPick, onLook, still = f
             <path className="grains" d="M1.5 2h0M6 1h0M4 5.5h0M8 7h0M1 8h0" />
           </pattern>
         </defs>
-        {DEPTHS}
+        {WORLD_MAP}
         {DRAWN_LANES.map((lane) => {
           const owner = state.lit[lane.id];
           return owner === undefined

@@ -16,7 +16,7 @@ export function RulesButton() {
 function Rules() {
   return (
     <div className="rules">
-      <p>Light sea lanes between the islands to join the pairs named on your secret commissions. Most points when the oil runs out wins.</p>
+      <p>Light lanes between the cities to join the pairs named on your secret commissions. Most points when the oil runs out wins.</p>
       <h3>On your turn, do one thing</h3>
       <dl>
         <dt>Sweep the market</dt>

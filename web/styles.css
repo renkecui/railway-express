@@ -56,11 +56,15 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .seat-note { color: var(--soft); font-size: 14px; }
 .seat .btn { margin-left: auto; }
 .seat.is-free { color: var(--soft); }
+.active-games { max-height: 200px; overflow-y: auto; }
+.active-game { display: grid; min-width: 0; padding: 6px 0; }
+.seat .btn { flex: none; }
 .is-away .emblem { opacity: .5; }
 
 /* Game layout */
 .game { display: grid; grid-template: 52px minmax(0, 1fr) auto / minmax(0, 1fr) 322px; height: 100dvh; min-height: 600px; }
 .bar { grid-column: 1 / -1; display: flex; align-items: center; gap: 18px; padding: 0 10px 0 16px; background: var(--panel); border-bottom: 1px solid var(--edge); }
+.bar-actions { display: flex; flex: none; }
 .wordmark { font: 600 18px var(--serif); color: var(--soft); }
 .turn { font: 600 17px/1.2 var(--sans); padding: 6px 12px; border-radius: 5px; margin-right: auto; }
 .is-yours .turn { background: var(--lamp); color: var(--ink); }
@@ -205,6 +209,7 @@ details { border-bottom: 1px solid #1f4650; } summary { padding: 9px 0; cursor: 
   .game { display: flex; flex-direction: column; height: auto; padding-bottom: 24px; }
   .bar { position: sticky; top: 0; z-index: 3; height: 52px; gap: 8px; padding: 0 4px 0 10px; }
   .wordmark, .tide-shoals { display: none; }
+  .bar-actions .btn { padding-inline: 6px; }
   .turn { font-size: 15px; padding: 5px 9px; line-height: 1.15; }
   .tide { font-size: 12px; gap: 6px; } .tide svg { width: 66px; height: 24px; } .tide p { width: 82px; }
   .sea { position: sticky; top: 52px; z-index: 2; flex: none; height: 42dvh; min-height: 250px; border-bottom: 1px solid var(--edge); }
@@ -232,3 +237,6 @@ details { border-bottom: 1px solid #1f4650; } summary { padding: 9px 0; cursor: 
   @keyframes kindle { from { opacity: 0; } }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* The words beside it say the same, and the turn needs the room. */
+@media (max-width: 430px) { .tide svg { display: none; } }

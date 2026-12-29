@@ -8,3 +8,10 @@
 - Land changes through a pull request against `main`. Say in it what changed, how it was tested and what was not.
 - A pull request is merged only after the "PR manager" session has approved it, and that session does the squash merge. Do not merge your own, whatever its size. When it asks for fixes, push them to the same branch and reply to it.
 - Merging does not deploy. `npm run deploy` needs the owner's explicit yes.
+
+## Heavy work
+
+- Always use multiple agents for heavy work: large features, wide investigations, thorough reviews, or anything with several independent parts. The owner has asked for this, so do not ask again. Do small tasks directly.
+- Give each agent a separate piece with a clear finish. Two agents must never edit the same files at the same time; give agents that write code their own worktrees.
+- Check each agent's result yourself before relying on it.
+- Close the agents once their tasks are done: stop any still running, and archive sessions you started for the task once their work has landed or been handed over. First make sure no uncommitted or unpushed work would be lost. Never close the "PR manager" session or one you did not start.

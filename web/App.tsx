@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import { CODE_PATTERN } from "../shared/types.ts";
 import { Backdrop } from "./Backdrop.tsx";
 import { Home } from "./Home.tsx";
+import { ProfilePage } from "./Profile.tsx";
 import { Room } from "./Room.tsx";
 import { navigate, usePath } from "./router.ts";
 
@@ -14,6 +15,7 @@ export function App() {
   if (Mock && mock) return <Suspense><Mock name={mock} /></Suspense>;
 
   if (path === "/") return <Home />;
+  if (path === "/profile") return <ProfilePage />;
   // A table is at /CODE. Links from before that say /r/CODE.
   const code = /^\/(?:r\/)?([^/]+)\/?$/.exec(path)?.[1]?.toUpperCase();
   if (code && CODE_PATTERN.test(code)) return <Room key={code} code={code} />;

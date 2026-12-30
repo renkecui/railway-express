@@ -1,9 +1,11 @@
 import { useState, type FormEvent } from "react";
 import { CODE_PATTERN } from "../shared/types.ts";
+import { refreshAccount, useAccount, useNotice } from "./account.ts";
 import { Backdrop } from "./Backdrop.tsx";
 import { activeGames } from "./memory.ts";
 import { navigate } from "./router.ts";
 import { RulesButton } from "./Rules.tsx";
+import { SignedIn, SignInChoices } from "./SignIn.tsx";
 import { joinWords } from "./words.ts";
 
 async function createRoom(): Promise<string> {
@@ -12,6 +14,10 @@ async function createRoom(): Promise<string> {
     response = await fetch("/api/rooms", { method: "POST" });
   } catch {
     throw new Error("Could not reach the server. Check your connection and try again.");
+  }
+  if (response.status === 401 || response.status === 403) {
+    void refreshAccount();
+    throw new Error(response.status === 401 ? "Sign in to create a table." : "Choose a username to create a table.");
   }
   if (response.status === 429) throw new Error("Too many new tables. Wait a minute and try again.");
   if (!response.ok) throw new Error("The server could not set up a table. Try again.");
@@ -22,7 +28,9 @@ export function Home() {
   const [games] = useState(activeGames);
   const [code, setCode] = useState("");
   const [creating, setCreating] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useNotice();
+  const account = useAccount();
+  const profile = account.status === "ready" ? account.account.profile : null;
 
   async function create() {
     setCreating(true);
@@ -43,6 +51,7 @@ export function Home() {
 
   return (
     <Backdrop>
+      {profile && <SignedIn username={profile.username} picture={profile.picture} onProfile={() => navigate("/profile")} />}
       <h1 className="title">Railway Express</h1>
       <p className="lede">Claim railway routes across North America and connect your cities before your rivals do.</p>
       {games.length > 0 && (
@@ -61,9 +70,22 @@ export function Home() {
           </ul>
         </section>
       )}
-      <button type="button" className="btn btn-primary btn-large" disabled={creating} onClick={create}>
-        {creating ? "Setting up a table" : "Create a table"}
-      </button>
+      {account.status === "ready" && !profile ? (
+        <section className="sign-in-first" aria-labelledby="sign-in-first">
+          <h2 id="sign-in-first">Sign in to create a table</h2>
+          <p className="hint">Anyone can join a table with its code, without signing in.</p>
+          <SignInChoices account={account.account} then="/" onError={setError} />
+        </section>
+      ) : profile && profile.username === null ? (
+        <section className="sign-in-first" aria-labelledby="sign-in-first">
+          <h2 id="sign-in-first">Choose a username to create a table</h2>
+          <button type="button" className="btn btn-primary" onClick={() => navigate("/profile")}>Choose a username</button>
+        </section>
+      ) : (
+        <button type="button" className="btn btn-primary btn-large" disabled={creating || account.status === "loading"} onClick={create}>
+          {creating ? "Setting up a table" : "Create a table"}
+        </button>
+      )}
       <form className="join" onSubmit={join}>
         <label htmlFor="code">Have a code?</label>
         <div className="field-row">

@@ -124,7 +124,7 @@ test("wrong codes and links are explained", async ({ page }) => {
   await page.getByRole("button", { name: "Take a seat" }).click();
   await expect(page.getByRole("alert")).toHaveText("This room does not exist. Check the code.");
   await page.getByRole("button", { name: "Go to the start" }).click();
-  await expect(page.getByRole("button", { name: "Create a table" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sign in to create a table" })).toBeVisible();
   for (const path of ["/nope", "/r/nope"]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { name: "That is not a table code" })).toBeVisible();

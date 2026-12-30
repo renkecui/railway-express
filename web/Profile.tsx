@@ -26,7 +26,7 @@ export function ProfilePage() {
     return (
       <Backdrop>
         <h1>Your profile</h1>
-        <p className="lede">Sign in to have a profile. Creating a table needs one; joining a table does not.</p>
+        <p className="lede">Sign in to have a profile. You can create and join tables without one.</p>
         <SignInChoices account={account.account} then="/profile" onError={setNotice} />
         <p className="form-error" role="alert">{notice}</p>
         <BackToStart />

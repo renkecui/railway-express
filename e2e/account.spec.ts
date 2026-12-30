@@ -7,11 +7,10 @@ const accessible = async (page: Page) => {
   expect(violations.map((v) => `${v.id}: ${v.nodes.slice(0, 4).map((n) => n.target).join(" | ")}`)).toEqual([]);
 };
 
-test("guests are asked to sign in to create a table, and can still join one", async ({ browser, contextOptions, page }) => {
+test("guests can create a table and join one", async ({ browser, contextOptions, page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Sign in to create a table" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Create a table" })).toHaveCount(0);
-  expect((await page.request.post("/api/rooms")).status()).toBe(401);
+  await expect(page.getByRole("button", { name: "Create a table" })).toBeEnabled();
+  expect((await page.request.post("/api/rooms")).status()).toBe(201);
 
   const problems: string[] = [];
   const ada = await person(browser, contextOptions, problems);
@@ -32,8 +31,8 @@ test("signing in on the start page, and out on the profile page", async ({ page,
   await page.getByRole("button", { name: "Your profile" }).click();
   await expect(page.getByRole("heading", { name: "Your profile" })).toBeVisible();
   await page.getByRole("button", { name: "Sign out" }).click();
-  await expect(page.getByRole("heading", { name: "Sign in to create a table" })).toBeVisible();
-  expect((await page.request.post("/api/rooms")).status()).toBe(401);
+  await expect(page.getByRole("button", { name: "Create a table" })).toBeEnabled();
+  expect((await page.request.post("/api/rooms")).status()).toBe(201);
 });
 
 test("a username is unique, and a picture is chosen from the set", async ({ browser, contextOptions, page }) => {

@@ -40,7 +40,7 @@ export async function handle(request: Request, env: Bindings, ctx: Context): Pro
   if (method === "POST" && isForeignOrigin(request, url)) return fail(403, "Wrong origin");
   const accounts = () => env.ACCOUNTS.getByName("accounts");
 
-  if (pathname === "/api/rooms" && method === "POST") return createRoom(request, env, accounts());
+  if (pathname === "/api/rooms" && method === "POST") return createRoom(request, env);
   const code = /^\/api\/rooms\/([^/]+)\/ws$/.exec(pathname)?.[1];
   if (code && CODE_PATTERN.test(code) && method === "GET") {
     if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") return fail(426, "Expected a WebSocket");
@@ -62,11 +62,7 @@ export async function handle(request: Request, env: Bindings, ctx: Context): Pro
 
 // ---- Tables ----
 
-async function createRoom(request: Request, env: Bindings, accounts: AccountsStub): Promise<Response> {
-  const session = await sessionOf(request);
-  const me = session ? await accounts.me(session) : null;
-  if (!me) return fail(401, "Sign in to create a table.");
-  if (me.profile.username === null) return fail(403, "Choose a username to create a table.");
+async function createRoom(request: Request, env: Bindings): Promise<Response> {
   const visitor = visitorOf(request.headers.get("CF-Connecting-IP") ?? "unknown");
   if (!(await env.TABLE_LIMIT.getByName(visitor).take())) return fail(429, "Too many new rooms. Try again in a minute.");
   for (let attempt = 0; attempt < 5; attempt++) {

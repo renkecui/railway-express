@@ -16,7 +16,7 @@ export async function takeSeat(page: Page, name: string) {
 
 /**
  * Signs this person in with the stand-in sign-in of local development and tests, as a new test player with a
- * username of their own. Creating a table needs an account; joining one does not.
+ * username of their own. Accounts are optional for creating and joining tables.
  */
 export async function signIn(page: Page): Promise<string> {
   const response = await page.request.post("/api/auth/stand-in");

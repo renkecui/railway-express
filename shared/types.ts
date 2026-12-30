@@ -208,7 +208,7 @@ export const MIN_USERNAME = 2;
 export const MAX_USERNAME = 20;
 
 export interface Profile {
-  /** Unique, ignoring case. Null until the player has chosen one; creating a table needs it. */
+  /** Unique, ignoring case. Null until the player has chosen one. */
   username: string | null;
   picture: Picture;
   /** The providers this profile signs in with: one or both. */

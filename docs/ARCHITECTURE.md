@@ -17,7 +17,7 @@
 - `scripts/maps/`: one file per chart background; run it to redraw the map (`web/homeMap.ts`) after moving or renaming a city.
 
 ## Accounts
-Creating a table needs an account; joining one by its code does not.
+Creating and joining a table do not need an account. Sign-in and profiles are optional.
 - `worker/api.ts` answers all of `/api` and alone reads cookies and talks to Google and GitHub: the OAuth code flow with PKCE, asking for no email, name or photo. It keeps only the provider and the id it gives the player. The session is a random token in an HttpOnly, SameSite=Lax cookie on `/api`; the server stores only its hash. Every POST checks the Origin.
 - `worker/accounts.ts`: one SQLite Durable Object, named "accounts", holds every profile, sign-in and session, so that a username is unique the moment it is taken. `worker/accountBook.ts` is its SQL, which the tests run on Node's own SQLite; add a migration there for a new column.
 - Usernames: `worker/username.ts`. Pictures: ids in `shared/types.ts`, drawn by `web/pictures.tsx`.

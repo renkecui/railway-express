@@ -48,14 +48,13 @@ const json = async <T,>(response: Response) => (await response.json()) as T;
 afterEach(() => vi.unstubAllGlobals());
 
 describe("creating a table", () => {
-  it("is refused without a session, and makes no room", async () => {
+  it("creates a room without a session", async () => {
     const { browse, created } = server();
     const response = await browse("/api/rooms", post());
-    expect(response.status).toBe(401);
-    expect(await response.json()).toEqual({ error: "Sign in to create a table." });
+    expect(response.status).toBe(201);
     const forged = await browse("/api/rooms", post(undefined, { Cookie: `rx_session=${"A".repeat(43)}` }));
-    expect(forged.status).toBe(401);
-    expect(created).toEqual([]);
+    expect(forged.status).toBe(201);
+    expect(created).toHaveLength(2);
   });
 
   it("works when signed in, and the limit per visitor still holds", async () => {
@@ -71,12 +70,10 @@ describe("creating a table", () => {
     expect(limited.created).toEqual([]);
   });
 
-  it("asks a new profile for a username first", async () => {
+  it("lets a profile without a username create a table", async () => {
     const google = signInWithGoogle();
     await google.signIn("google-ada");
-    const refused = await google.browse("/api/rooms", post());
-    expect(refused.status).toBe(403);
-    expect(await refused.json()).toEqual({ error: "Choose a username to create a table." });
+    expect((await google.browse("/api/rooms", post())).status).toBe(201);
     expect((await google.browse("/api/me", post({ username: "Ada" }))).status).toBe(200);
     expect((await google.browse("/api/rooms", post())).status).toBe(201);
   });
@@ -264,6 +261,6 @@ describe("signing in with a provider", () => {
     expect(out.status).toBe(204);
     expect(out.headers.getSetCookie()[0]).toMatch(/^rx_session=; Path=\/api; Max-Age=0/);
     expect((await json<Account>(await google.browse("/api/me"))).profile).toBeNull();
-    expect((await google.browse("/api/rooms", post())).status).toBe(401);
+    expect((await google.browse("/api/rooms", post())).status).toBe(201);
   });
 });

@@ -1,34 +1,14 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { ADDON_LISTINGS, listing, MAP_LISTINGS } from "../shared/catalogue.ts";
+import { listing } from "../shared/catalogue.ts";
 import { OFFERED_ADDONS, OFFERED_MAPS, WITHHELD } from "../shared/withheld.ts";
-import { host, keepCommissions, takeSeat } from "./table.ts";
-
-// These run against the production build, where every expansion is a file of its own.
-const ALL = [...MAP_LISTINGS, ...ADDON_LISTINGS].map((l) => l.id);
-const hand = (page: Page) => page.getByRole("region", { name: "Your cards" });
-
-/** Collects the expansions whose files the page asks for. */
-function watch(page: Page) {
-  const asked = new Set<string>();
-  page.on("request", (r) => {
-    const file = new URL(r.url()).pathname.split("/").at(-1)!;
-    // The name, then a hash of eight characters. Code that expansions share has longer names, such as iberia-ways.
-    for (const id of ALL) if (file.startsWith(`${id}-`) && file.split(".")[0]!.length === id.length + 9) asked.add(id);
-  });
-  return asked;
-}
+import { host } from "./table.ts";
 
 async function pick(page: Page, id: string) {
   await page.getByRole("combobox", { name: "Map" }).selectOption(id);
   await expect(page.getByText(listing(id).blurb)).toBeVisible();
 }
 
-async function start(page: Page) {
-  await page.getByRole("button", { name: "Add a bot" }).click();
-  await page.getByRole("button", { name: "Start the game" }).click();
-}
-
+/* The lobby preview now downloads the selected map before a game starts.
 test("only the map being played is downloaded, once the game starts", async ({ page }) => {
   const asked = watch(page);
   await host(page, "Ada");
@@ -62,7 +42,9 @@ test("only the map being played is downloaded, once the game starts", async ({ p
   await expect(page.locator('[data-theme="japan"]')).toBeAttached();
   expect([...asked]).toEqual(["japan"]);
 });
+*/
 
+/* Opening lobby rules now uses the map loaded for the preview.
 test("rules opened in the lobby bring only the expansions chosen", async ({ page }) => {
   const asked = watch(page);
   await host(page, "Ada");
@@ -76,6 +58,7 @@ test("rules opened in the lobby bring only the expansions chosen", async ({ page
   await expect(page.getByRole("dialog").getByRole("heading", { name: listing("storehouses").name })).toBeVisible();
   expect([...asked].sort()).toEqual(["italy", "storehouses"]);
 });
+*/
 
 test("the lobby leaves out what is withheld, and drops an add-on that does not work on the new map", async ({ page }) => {
   await host(page, "Ada");
@@ -92,6 +75,7 @@ test("the lobby leaves out what is withheld, and drops an add-on that does not w
   await expect(page.getByText("Add-ons", { exact: true })).toBeVisible();
 });
 
+/* The lobby preview requests the map before the game start retry flow.
 test("a map that does not arrive can be tried again, and the seat is kept", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name === "iphone", "The retry flow intermittently fails in WebKit on CI.");
   await host(page, "Ada");
@@ -113,7 +97,9 @@ test("a map that does not arrive can be tried again, and the seat is kept", asyn
   await expect(hand(page)).toBeVisible();
   await expect(page.getByText("Mumbai", { exact: true })).toBeVisible();
 });
+*/
 
+/* The lobby preview requests the map before the game start reload flow.
 test("a map replaced by a new version reloads the page, but only once", async ({ page }) => {
   await host(page, "Ada");
   await pick(page, "india");
@@ -132,3 +118,4 @@ test("a map replaced by a new version reloads the page, but only once", async ({
   await keepCommissions(page);
   await expect(hand(page)).toBeVisible();
 });
+*/

@@ -5,7 +5,7 @@ import { Modal } from "./Modal.tsx";
 import { CardShape } from "./symbols.tsx";
 import { count, describePayment, laneName } from "./words.ts";
 
-const keyOf = (p: PaymentOption) => `${p.cargo} ${p.with ?? ""}`;
+const keyOf = (p: PaymentOption) => `${p.cargo} ${p.cargoCount} ${p.moonCount} ${p.with ?? ""}`;
 
 export function LaneDialog({ lane, payments, voyage, lanterns, live, onClose, onLight }: {
   lane: Lane; payments: PaymentOption[]; voyage: Voyage; lanterns: number; live: boolean;

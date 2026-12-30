@@ -42,12 +42,12 @@ function Rules({ voyage }: { voyage?: Voyage }) {
         <dt>Draw train cards</dt>
         <dd>Draw two, each either face up or from the deck. A face-up locomotive counts as both, so it cannot be your second card. One drawn from the deck counts as a normal card. Whenever three of the five face-up cards are locomotives, all five are replaced.</dd>
         <dt>Claim a route</dt>
-        <dd>Pay one card of the route's colour for each space. Grey routes take any one colour. Locomotives are wild.</dd>
+        <dd>Pay one card per space in the route's colour, using locomotives for any spaces you choose. Grey routes take one colour, with locomotives allowed.</dd>
         <dt>Draw destination tickets</dt>
         <dd>Draw three and keep at least one. The others go to the bottom of the pile.</dd>
       </dl>
       <h3>Double routes</h3>
-      <p>Different players may claim both routes of a double, even with two or three players. Nobody may own both routes.</p>
+      <p>Nobody may own both routes of a double. With two or three players, only one of the two can be claimed.</p>
       <h3>Scoring</h3>
       <table>
         <thead><tr><th scope="row">Route length</th>{LENGTHS.map((n) => <td key={n}>{n}</td>)}</tr></thead>
@@ -58,7 +58,7 @@ function Rules({ voyage }: { voyage?: Voyage }) {
         <li>Longest continuous path: 10 points. It may loop and pass a city again, but uses each train once. Ties all score.</li>
       </ul>
       <h3>The end</h3>
-      <p>When someone finishes a turn with 2 or fewer trains, everyone gets one last turn, including that player. Ties go to the player with more completed tickets, then to the longest path.</p>
+      <p>When someone finishes a turn with 2 or fewer trains, everyone gets one last turn, including that player. A score tie goes to the player with more completed tickets, then to the player with the longest path. If still tied, the players share the win.</p>
       <h3>Train cards</h3>
       <ul className="legend">
         {[...CARGOES, "moon" as const].map((c) => (

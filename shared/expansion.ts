@@ -27,7 +27,7 @@ export interface Tuning {
 }
 export const STANDARD: Tuning = {
   lanterns: 45, startingCards: 4, setupOffer: 3, setupKeep: 2, playOffer: 3, playKeep: 1, endLanterns: 2, pathPoints: 10,
-  twinSeats: 4, moonPlain: false, moonSweep: true, moonCards: 14, moonWorth: 1.5,
+  twinSeats: 2, moonPlain: false, moonSweep: true, moonCards: 14, moonWorth: 1.5,
 };
 export { LANE_POINTS } from "./chart.ts";
 

@@ -47,7 +47,7 @@ function Rules({ voyage }: { voyage?: Voyage }) {
         <dd>Draw three and keep at least one. The others go to the bottom of the pile.</dd>
       </dl>
       <h3>Double routes</h3>
-      <p>Nobody may own both routes of a double. With two or three players, only one of the two can be claimed.</p>
+      <p>Different players may claim both routes of a double, even with two or three players. Nobody may own both routes.</p>
       <h3>Scoring</h3>
       <table>
         <thead><tr><th scope="row">Route length</th>{LENGTHS.map((n) => <td key={n}>{n}</td>)}</tr></thead>

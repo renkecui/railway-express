@@ -192,7 +192,7 @@ describe("claiming a route", () => {
 
 describe("double routes", () => {
   const twin = "saintlouis-chicago"; // green
-  it.each([[2, false], [3, false], [4, true], [5, true]])("with %i players a rival may light the second: %s", (n, allowed) => {
+  it.each([[2, true], [3, true], [4, true], [5, true]])("with %i players a rival may light the second: %s", (n, allowed) => {
     const s = playing(n);
     own(s, "p1", "saintlouis-chicago-2");
     s.players[0]!.hand = hand({ kelp: 2 });

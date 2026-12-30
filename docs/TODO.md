@@ -24,6 +24,7 @@ Wanted by the owner, added on 2026-12-29, in build order. The owner chose sign-i
 | Have a profile, send emojis, choose a train symbol | no | yes |
 
 - [x] Sign-in and profiles: sign in with Google or GitHub, which creates a saved profile with a custom username and a picture from a built-in set (no uploads, no account photos). From then on, creating a game needs an account; today anyone can. Assumed: usernames are unique, at most 20 characters and can be changed, and one profile can use both Google and GitHub. Built; on the site it works once the owner has registered the two apps and set their secrets. A seat's name is still typed in, not taken from the username.
+  Not tested yet: a real Google or GitHub sign-in, GitHub's token-withdrawal call against the real API, and sign-in on the live site. Test them once the owner has set it up.
 - [ ] Sound-effect emojis: a signed-in player can send one emoji per turn, only on their own turn. It appears huge in the middle of the players' screens, without the sender's name, and plays its sound. Viewers cannot send any. Each user picks which emojis they have ready. The server must enforce the limit, and reduced motion must be respected. Assumed: viewers see and hear it too; it fades after about 2 seconds and does not block clicks; there are about 20 emojis with a fixed sound each, and a user keeps 6 ready.
 - [ ] Active games: a list of every game, both those waiting for players and those under way, public and private. The creator chooses which. A public game can be watched by anyone from the list, and joined from it by signed-in users. A private game is listed and marked private, but joining and watching both need its code. Today the start page lists only the games this browser has a seat in, and the server has no list of rooms. The list must not reveal codes, or guests could use them to join. Assumed: new games are private, and the host can change that until the start.
 - [ ] Viewers: whoever arrives when a game is full or has started joins as a viewer; today they are turned away. Viewers see public information only, never hands or tickets. `viewFor` needs a seated player, so viewers need their own view. A room allows 50 connections, so keep some for its players.
@@ -53,6 +54,8 @@ These pairs are withheld, but each works without the other:
 - [ ] The last-move note hides a city on Team Asia, France, Japan, Iberia, South Korea and Italy at 1280x800.
 - [ ] Three route spaces select a neighbouring route: Hoorn to Lelystad, Olsztyn to Warszawa and Roma to Napoli.
 - [ ] Browser test for "Play again" on a different map after a finished game.
+- [ ] Keyboard: "Add a bot" in the lobby is still `disabled` while the table answers, so it loses the focus. Use `aria-disabled` as the choices and the map picker do (`web/Lobby.tsx`). The keyboard fixes are tested on Chromium only, not on Safari, Firefox or real screen readers.
+- [ ] Browser tests: `downloads.spec.ts` on the iPhone project once timed out after "Create a table", while workerd logged `SQLITE_FULL` from a Durable Object (CI run 52596925260). It has not happened since; look into it if it comes back.
 - [ ] A lobby saved with a map that was withheld later starts on the home map, but can show it in the withheld map's colours: `savedVoyage` returns the old choice once a game has started.
 
 ## Later

@@ -6,7 +6,7 @@ import { RulesButton } from "./Rules.tsx";
 import { Emblem } from "./symbols.tsx";
 import { VoyagePicker } from "./VoyagePicker.tsx";
 
-export function Lobby({ room, live, send }: { room: RoomView; live: boolean; send: (m: ClientMessage) => void }) {
+export function Lobby({ room, live, send, previewReady }: { room: RoomView; live: boolean; send: (m: ClientMessage) => void; previewReady: boolean }) {
   const hosting = room.you === room.host;
   const host = room.seats.find((s) => s.id === room.host);
   const { min, max } = seatsFor(room.voyage);
@@ -14,7 +14,7 @@ export function Lobby({ room, live, send }: { room: RoomView; live: boolean; sen
   const free = MAX_SEATS - room.seats.length;
 
   return (
-    <Backdrop>
+    <Backdrop voyage={room.voyage} previewReady={previewReady}>
       <h1>Table {room.code}</h1>
       <InviteLink code={room.code} />
       <h2>Players</h2>

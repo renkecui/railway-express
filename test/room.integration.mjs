@@ -2,8 +2,7 @@
 // Usage: node test/room.integration.mjs [baseUrl] [--rate-limit] [--expansions]
 // --expansions runs only the checks about expansions.
 // --rate-limit runs only the check of the limit on new tables, which takes a minute. On the live site, open no table in the minute before.
-// Creating a table needs an account. Locally the stand-in sign-in gives one (DEV_SIGN_IN=allow in .dev.vars); on the
-// live site, sign in in a browser and pass the value of its rx_session cookie as RX_SESSION.
+// Tables can be created without an account. RX_SESSION is optional and is used only for account integration checks.
 import assert from "node:assert/strict";
 import { get } from "node:http";
 import { get as getSecure } from "node:https";
@@ -78,13 +77,13 @@ async function join(code, name, token) {
   return client;
 }
 
-/** A session cookie for creating tables. */
+/** A session cookie for the signed-in account integration checks. */
 const session = await (async () => {
   if (process.env.RX_SESSION) return `rx_session=${process.env.RX_SESSION}`;
   const response = await fetch(new URL("/api/auth/stand-in", base), { method: "POST" });
   const cookie = response.headers.getSetCookie().find((c) => c.startsWith("rx_session="))?.split(";")[0];
   if (response.status !== 200 || !cookie) {
-    console.error("Creating a table needs an account: set DEV_SIGN_IN=allow in .dev.vars, or pass RX_SESSION.");
+    console.error("Account integration checks need a session: set DEV_SIGN_IN=allow or pass RX_SESSION.");
     process.exit(1);
   }
   return cookie;
@@ -213,11 +212,12 @@ async function test(name, run) {
 let code, ada, bo, cy, token;
 
 await test("HTTP routes", async () => {
-  assert.equal((await fetch(new URL("/api/rooms", base), { method: "POST" })).status, 401, "a table without an account");
-  assert.equal((await fetch(new URL("/api/rooms", base), { method: "POST", headers: { Cookie: `rx_session=${"A".repeat(43)}` } })).status, 401);
+  const guestRoom = await fetch(new URL("/api/rooms", base), { method: "POST" });
+  assert.equal(guestRoom.status, 201, "a table without an account");
   assert.equal((await fetch(new URL("/api/rooms", base), { method: "POST", headers: { Cookie: session, Origin: "https://evil.example" } })).status, 403);
   if (base.hostname !== "localhost") assert.equal((await fetch(new URL("/api/auth/stand-in", base), { method: "POST" })).status, 404, "a stand-in on the live site");
-  code = await createRoom();
+  ({ code } = await guestRoom.json());
+  assert.match(code, CODE);
   const ws = `/api/rooms/${code}/ws`;
   assert.equal(await rawStatus("/api/nothing"), 404);
   assert.equal(await rawStatus("/api/rooms"), 404);

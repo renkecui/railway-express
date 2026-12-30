@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { CODE_PATTERN } from "../shared/types.ts";
-import { refreshAccount, useAccount, useNotice } from "./account.ts";
+import { useAccount, useNotice } from "./account.ts";
 import { Backdrop } from "./Backdrop.tsx";
 import { activeGames } from "./memory.ts";
 import { navigate } from "./router.ts";
@@ -14,10 +14,6 @@ async function createRoom(): Promise<string> {
     response = await fetch("/api/rooms", { method: "POST" });
   } catch {
     throw new Error("Could not reach the server. Check your connection and try again.");
-  }
-  if (response.status === 401 || response.status === 403) {
-    void refreshAccount();
-    throw new Error(response.status === 401 ? "Sign in to create a table." : "Choose a username to create a table.");
   }
   if (response.status === 429) throw new Error("Too many new tables. Wait a minute and try again.");
   if (!response.ok) throw new Error("The server could not set up a table. Try again.");
@@ -70,21 +66,14 @@ export function Home() {
           </ul>
         </section>
       )}
-      {account.status === "ready" && !profile ? (
-        <section className="sign-in-first" aria-labelledby="sign-in-first">
-          <h2 id="sign-in-first">Sign in to create a table</h2>
-          <p className="hint">Anyone can join a table with its code, without signing in.</p>
+      <button type="button" className="btn btn-primary btn-large" disabled={creating} onClick={create}>
+        {creating ? "Setting up a table" : "Create a table"}
+      </button>
+      {account.status === "ready" && !profile && (
+        <section className="sign-in-first" aria-label="Optional sign in">
+          <p className="hint">You can create a table without signing in. Anyone can join with its code.</p>
           <SignInChoices account={account.account} then="/" onError={setError} />
         </section>
-      ) : profile && profile.username === null ? (
-        <section className="sign-in-first" aria-labelledby="sign-in-first">
-          <h2 id="sign-in-first">Choose a username to create a table</h2>
-          <button type="button" className="btn btn-primary" onClick={() => navigate("/profile")}>Choose a username</button>
-        </section>
-      ) : (
-        <button type="button" className="btn btn-primary btn-large" disabled={creating || account.status === "loading"} onClick={create}>
-          {creating ? "Setting up a table" : "Create a table"}
-        </button>
       )}
       <form className="join" onSubmit={join}>
         <label htmlFor="code">Have a code?</label>

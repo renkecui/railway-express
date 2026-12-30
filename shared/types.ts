@@ -16,8 +16,8 @@ export type Action =
   /** Draw one card, face up or from the deck. A turn is two draws; a face-up moon is a whole turn, and never the second draw. */
   | { type: "take"; card: Card }
   | { type: "blind" }
-  /** cargo: which cargo to pay with; "moon" pays entirely in moonlight. The rules work out the exact cards. */
-  | { type: "light"; lane: string; cargo: Card; /** Which variant, for options that carry one. */ with?: string }
+  /** cargo: the card color used; counts let players choose any legal locomotive mix. Omitted counts keep the default payment. */
+  | { type: "light"; lane: string; cargo: Card; cargoCount?: number; moonCount?: number; /** Which variant, for options that carry one. */ with?: string }
   | { type: "commissions" }
   /** Answers a pending offer (at setup, or after "commissions"). */
   | { type: "keep"; commissions: string[] }
@@ -27,7 +27,7 @@ export type Action =
 
 export interface PaymentOption {
   cargo: Card; cargoCount: number; moonCount: number;
-  /** An expansion's variant of this payment. Options are unique by cargo and with. */
+  /** An expansion's variant of this payment. */
   with?: string;
   /** Says what the variant does, such as "and double the points". */
   label?: string;

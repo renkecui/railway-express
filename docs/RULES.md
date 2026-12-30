@@ -15,7 +15,7 @@ Most points at the end wins.
    - A face-up locomotive is the whole turn, and can never be the second card. One drawn from the deck counts as a normal card.
    - Whenever three of the five face-up cards are locomotives, all five are discarded and replaced.
    - An empty deck reshuffles the discards. If no second card can be drawn, the turn ends.
-2. **Claim a route**: pay as many cards of the route's colour as it has spaces, and place that many trains. Grey routes take any one colour. Locomotives are wild; your real colour cards are spent first.
+2. **Claim a route**: pay as many cards as the route has spaces, and place that many trains. Colored routes take matching cards; gray routes take any one color. Locomotives are wild, and you choose how many to use.
 3. **Draw destination tickets**: three (or as many as are left), keep at least one. The rest go to the bottom of the pile.
 
 If none of these is possible, you pass.

@@ -71,7 +71,11 @@ describe("the province chart", () => {
   });
   it("paying more cards than needed aims higher too, up to slot 8", () => {
     const s = ready(2, (g) => { g.players[0]!.hand = { ...NO_CARDS, plum: 5, moon: 4 }; });
-    expect(ways(s)).toEqual([[4, 0, undefined], [5, 0, "extra-1"], [5, 1, "extra-2"], [5, 2, "extra-3"], [5, 3, "extra-4"], [0, 4, undefined]]);
+    expect(ways(s)).toEqual([
+      [4, 0, undefined], [5, 0, "extra-1"], [5, 1, "extra-2"], [5, 2, "extra-3"], [5, 3, "extra-4"],
+      [3, 1, undefined], [4, 1, "extra-1"], [2, 2, undefined], [3, 2, "extra-1"], [4, 2, "extra-2"],
+      [1, 3, undefined], [2, 3, "extra-1"], [3, 3, "extra-2"], [4, 3, "extra-3"], [0, 4, undefined],
+    ]);
     const claimed = claim(s, "plum", lane, "extra-2");
     expect([claimed.players[0]!.hand.plum, claimed.players[0]!.hand.moon, claimed.players[0]!.lanterns, claimed.players[0]!.lanePoints]).toEqual([0, 3, s.players[0]!.lanterns - 4, s.players[0]!.lanePoints + 7]);
     expect(data(choice(claimed, "aim-0")).board.Gyeongbuk!.indexOf("p0")).toBe(5);

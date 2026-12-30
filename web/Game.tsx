@@ -96,7 +96,10 @@ export function Game({ room, game, live, send }: { room: RoomView; game: GameVie
         <LaneDialog key={pickedLane.id} lane={pickedLane} payments={payments} voyage={game.voyage} live={live}
           lanterns={game.players.find((p) => p.id === game.you)?.lanterns ?? 0}
           onClose={() => setPicked(null)}
-          onLight={({ cargo, with: variant }) => { setPicked(null); act({ type: "light", lane: pickedLane.id, cargo, ...(variant !== undefined && { with: variant }) }); }} />
+          onLight={({ cargo, cargoCount, moonCount, with: variant }) => {
+            setPicked(null);
+            act({ type: "light", lane: pickedLane.id, cargo, cargoCount, moonCount, ...(variant !== undefined && { with: variant }) });
+          }} />
       )}
     </main>
   );

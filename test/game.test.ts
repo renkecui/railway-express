@@ -160,14 +160,17 @@ describe("claiming a route", () => {
     expect(next.discards).toHaveLength(length);
   });
 
-  it("offers one payment per colour, real cards first, plus all locomotives", () => {
+  it("offers every valid colour and locomotive mix", () => {
     const s = playing();
     s.players[0]!.hand = hand({ coral: 1, amber: 5, plum: 2, moon: 3 });
     const { light } = viewFor(s, "p0").legal;
     // grey, length 3
     expect(light["toronto-montreal"]).toEqual([
       { cargo: "plum", cargoCount: 2, moonCount: 1 },
+      { cargo: "plum", cargoCount: 1, moonCount: 2 },
       { cargo: "amber", cargoCount: 3, moonCount: 0 },
+      { cargo: "amber", cargoCount: 2, moonCount: 1 },
+      { cargo: "amber", cargoCount: 1, moonCount: 2 },
       { cargo: "coral", cargoCount: 1, moonCount: 2 },
       { cargo: "moon", cargoCount: 0, moonCount: 3 },
     ]);
@@ -177,8 +180,8 @@ describe("claiming a route", () => {
     expect(light["elpaso-houston"]).toBeUndefined();
     refused(s, "p0", { type: "light", lane: "elpaso-houston", cargo: "kelp" });
     expect(refused(s, "p0", { type: "light", lane: "littlerock-nashville", cargo: "amber" })).toMatch(/white/);
-    expect(act(s, "p0", { type: "light", lane: "toronto-montreal", cargo: "plum" }).players[0]!.hand)
-      .toEqual(hand({ coral: 1, amber: 5, moon: 2 }));
+    expect(act(s, "p0", { type: "light", lane: "toronto-montreal", cargo: "plum", cargoCount: 1, moonCount: 2 }).players[0]!.hand)
+      .toEqual(hand({ plum: 1, coral: 1, amber: 5, moon: 1 }));
   });
 
   it("needs as many trains as the route is long", () => {
@@ -192,7 +195,7 @@ describe("claiming a route", () => {
 
 describe("double routes", () => {
   const twin = "saintlouis-chicago"; // green
-  it.each([[2, true], [3, true], [4, true], [5, true]])("with %i players a rival may light the second: %s", (n, allowed) => {
+  it.each([[2, false], [3, false], [4, true], [5, true]])("with %i players a rival may light the second: %s", (n, allowed) => {
     const s = playing(n);
     own(s, "p1", "saintlouis-chicago-2");
     s.players[0]!.hand = hand({ kelp: 2 });

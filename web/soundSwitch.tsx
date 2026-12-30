@@ -10,7 +10,7 @@ const line = { fill: "none", stroke: "currentColor", strokeWidth: 2.2, strokeLin
 export function SoundSwitch() {
   const on = useSoundOn();
   return (
-    <button type="button" className="btn btn-quiet sound-switch" aria-pressed={on} title={on ? "Turn the sound off" : "Turn the sound on"}
+    <button type="button" className="btn btn-quiet sound-switch" aria-pressed={on} aria-label={on ? "Turn the sound off" : "Turn the sound on"}
       onClick={() => setSoundOn(!on)}>
       <svg className="shape" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
         <path fill="currentColor" d="M2.5 9H7l5.5-5v16L7 15H2.5Z" />

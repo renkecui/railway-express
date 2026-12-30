@@ -51,7 +51,7 @@ export function Game({ room, game, live, send }: { room: RoomView; game: GameVie
         <div className="bar-actions">
           <SoundSwitch />
           <RulesButton voyage={game.voyage} />
-          <button type="button" className="btn btn-quiet" aria-label="Quit to the lobby" title="Quit to the lobby. Your seat is kept."
+          <button type="button" className="btn btn-quiet" aria-label="Quit to the lobby. Your seat is kept."
             onClick={() => navigate("/")}>Quit</button>
         </div>
       </header>

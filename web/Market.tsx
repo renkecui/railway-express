@@ -18,11 +18,10 @@ export function Market({ game, live, act }: { game: GameView; live: boolean; act
   });
 
   return (
-    <section className="market" aria-labelledby="market-title">
-      <h2 id="market-title">Train cards</h2>
+    <section className="market" aria-label="Train cards">
       <div className="market-cards">
         {market.map((card, i) => (
-          <button key={i} className={`tag tag-${card}`} title={takeText(card)} aria-label={takeText(card)}
+          <button key={i} className={`tag tag-${card}`} aria-label={takeText(card)}
             {...button(legal.take.includes(card), { type: "take", card })}>
             <span className="tag-name">{cardName(card)}</span>
           </button>

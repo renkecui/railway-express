@@ -15,8 +15,7 @@ export function HandTray({ hand }: { hand: Hand }) {
   const news = CARDS.filter((c) => seen.gained[c]).map((c) => `${seen.gained[c]} ${cardName(c)}`);
 
   return (
-    <section className="hand" aria-labelledby="hand-title">
-      <h2 id="hand-title">Your cards</h2>
+    <section className="hand" aria-label="Your cards">
       <p className="sr" aria-live="polite">{/* The key makes a repeat of the same cards a new announcement. */}
         {news.length > 0 && <span key={seen.change}>You got {joinWords(news)}.</span>}</p>
       <ul>

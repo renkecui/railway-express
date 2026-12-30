@@ -85,7 +85,7 @@ function ProfileForm({ account, profile, notice }: { account: Account; profile: 
           <legend>Picture</legend>
           <div className="picture-grid">
             {PICTURES.map((p) => (
-              <label key={p} className="picture-choice" title={pictureName(p)}>
+              <label key={p} className="picture-choice">
                 <input type="radio" name="picture" value={p} className="sr" checked={picture === p}
                   onChange={() => { setPicture(p); setSaved(false); }} />
                 <ProfilePicture picture={p} size={44} />

@@ -6,8 +6,7 @@ export function Players({ room, game, live, onAutopilot }: {
   room: RoomView; game: GameView; live: boolean; onAutopilot: (seat: PlayerId, on: boolean) => void;
 }) {
   return (
-    <section className="players" aria-labelledby="players-title">
-      <h2 id="players-title">Players</h2>
+    <section className="players" aria-label="Players">
       <ul>
         {game.players.map((player, i) => {
           const seat = room.seats.find((s) => s.id === player.id);

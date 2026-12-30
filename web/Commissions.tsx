@@ -11,8 +11,7 @@ export function Commissions({ commissions, voyage, onMark }: { commissions: Comm
   const showPinned = () => onMark(commissions.filter((c) => c.id === pinned));
 
   return (
-    <section className="commissions" aria-labelledby="commissions-title">
-      <h2 id="commissions-title">Your tickets</h2>
+    <section className="commissions" aria-label="Your tickets">
       {commissions.length === 0 && <p className="hint">None yet.</p>}
       <ul>
         {commissions.map((c) => (

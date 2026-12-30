@@ -17,8 +17,7 @@ export function Lobby({ room, live, send, previewReady }: { room: RoomView; live
     <Backdrop voyage={room.voyage} previewReady={previewReady}>
       <h1>Table {room.code}</h1>
       <InviteLink code={room.code} />
-      <h2>Players</h2>
-      <ul className="seats">
+      <ul className="seats" aria-label="Players">
         {room.seats.map((seat, i) => (
           <li key={seat.id} className={seat.connected || seat.bot ? "seat" : "seat is-away"}>
             <Emblem seat={i} />

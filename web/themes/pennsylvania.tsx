@@ -1,4 +1,3 @@
-import { ShapeAt } from "../symbols.tsx";
 import type { DrawnIsland, DrawnLane } from "../geometry.ts";
 import { borders, lakes, land, lines, rivers, state } from "./pennsylvania-map.ts";
 import type { Theme } from "./theme.ts";
@@ -129,7 +128,7 @@ const Way = ({ lane, lit }: { lane: DrawnLane; lit: boolean }) => {
 
 /** A locomotive on the first space of a ferry: one of the cards must be a locomotive. */
 const Sign = ({ lane, index, lit }: { lane: DrawnLane; index: number; lit: boolean }) => (lit || index > 0 || !lane.tags?.includes("ferry") ? null
-  : <g className="pa-loco"><rect x={-lane.size / 2 + 1} y="-5.5" width={lane.size - 2} height="11" rx="2" /><ShapeAt card="moon" x={0} y={0} size={11} /></g>);
+  : <g className="pa-loco"><rect x={-lane.size / 2 + 1} y="-5.5" width={lane.size - 2} height="11" rx="2" /></g>);
 
 export const pennsylvania: Theme = {
   Defs, Ground, Place, Landmark, Way, Sign,

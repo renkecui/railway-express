@@ -2,7 +2,6 @@ import { useState } from "react";
 import { LANE_POINTS, type Lane } from "../shared/chart.ts";
 import type { PaymentOption, Voyage } from "../shared/types.ts";
 import { Modal } from "./Modal.tsx";
-import { CardShape } from "./symbols.tsx";
 import { count, describePayment, laneName } from "./words.ts";
 
 const keyOf = (p: PaymentOption) => `${p.cargo} ${p.cargoCount} ${p.moonCount} ${p.with ?? ""}`;
@@ -28,7 +27,7 @@ export function LaneDialog({ lane, payments, voyage, lanterns, live, onClose, on
             <span className="payment-cards" aria-hidden="true">
               {Array.from({ length: p.cargoCount + p.moonCount }, (_, i) => {
                 const card = i < p.cargoCount ? p.cargo : "moon";
-                return <span key={i} className={`chip tag-${card}`}><CardShape card={card} size={16} /></span>;
+                return <span key={i} className={`chip tag-${card}`} />;
               })}
             </span>
             <span>{[describePayment(p), p.label].filter(Boolean).join(", ")}</span>

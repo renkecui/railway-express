@@ -5,7 +5,7 @@ import type { Voyage } from "../shared/types.ts";
 import { Downloading } from "./Downloading.tsx";
 import { definitionOf, useExpansions } from "./expansions.ts";
 import { Modal } from "./Modal.tsx";
-import { cargoColour, cardName, CardShape } from "./symbols.tsx";
+import { cargoColour, cardName } from "./symbols.tsx";
 
 export function RulesButton({ voyage }: { voyage?: Voyage }) {
   const [open, setOpen] = useState(false);
@@ -63,7 +63,8 @@ function Rules({ voyage }: { voyage?: Voyage }) {
       <ul className="legend">
         {[...CARGOES, "moon" as const].map((c) => (
           <li key={c} style={{ color: c === "moon" ? "var(--moon)" : cargoColour(c) }}>
-            <CardShape card={c} /><span>{cardName(c)[0]!.toUpperCase() + cardName(c).slice(1)}</span>
+            {c === "moon" && <span className="rainbow-swatch" aria-hidden="true" />}
+            <span>{cardName(c)[0]!.toUpperCase() + cardName(c).slice(1)}</span>
           </li>
         ))}
       </ul>

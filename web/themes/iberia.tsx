@@ -1,5 +1,4 @@
 import type { DrawnIsland, DrawnLane } from "../geometry.ts";
-import { ShapeAt } from "../symbols.tsx";
 import { borders, home, land } from "./iberia-map.ts";
 import type { Theme } from "./theme.ts";
 import "./iberia.css";
@@ -104,7 +103,7 @@ const Sign = ({ lane, index, lit }: { lane: DrawnLane; index: number; lit: boole
   const engines = Number(lane.tags?.find((t) => t.startsWith("engines-"))?.slice("engines-".length) ?? 0);
   const first = Math.floor((lane.length - engines) / 2);
   if (lit || index < first || index >= first + engines) return null;
-  return <><rect className="ib-engine" x={-lane.size / 2 + 0.8} y="-4.9" width={lane.size - 1.6} height="9.8" rx="1.5" /><g className="ib-engine-mark"><ShapeAt card="moon" x={0} y={0} size={10} /></g></>;
+  return <rect className="ib-engine" x={-lane.size / 2 + 0.8} y="-4.9" width={lane.size - 1.6} height="9.8" rx="1.5" />;
 };
 
 export const iberia: Theme = {

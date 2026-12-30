@@ -34,6 +34,21 @@ for (const screen of SCREENS) {
   });
 }
 
+test("cargo has no glyphs, and locomotives use a rainbow card", async ({ page }) => {
+  await page.goto(`${MOCKS}/?mock=game`);
+  await expect(page.locator(".hand .shape, .market .shape")).toHaveCount(0);
+  const locomotive = page.locator(".hand .tag-moon");
+  await expect(locomotive).toHaveCSS("background-image", /linear-gradient/);
+  await expect(page.locator(".market .tag-moon")).toHaveCSS("background-image", /linear-gradient/);
+
+  await page.locator(".lane-hit.is-open").first().click();
+  await expect(page.locator(".payment-cards .shape")).toHaveCount(0);
+  await page.getByRole("button", { name: "Close" }).click();
+  await page.getByRole("button", { name: "Rules" }).click();
+  await expect(page.locator(".rules .shape")).toHaveCount(0);
+  await expect(page.locator(".rules .rainbow-swatch")).toBeVisible();
+});
+
 test("the chart is one tab stop, and the lane dialog returns focus", async ({ page, isMobile }) => {
   test.skip(isMobile, "keyboard");
   await page.goto(`${MOCKS}/?mock=game`);

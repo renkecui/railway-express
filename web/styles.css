@@ -5,6 +5,7 @@
   --ink: #0b2027; --text: #edeadb; --soft: #a9c3c4;
   --lamp: #ffc15e; --lamp-deep: #f0a53a; --land: #cfd2b8; --land-edge: #f1efd9; --sand: #d9bf8b;
   --coral: #ee6055; --amber: #f5d033; --kelp: #66bf6a; --azure: #5cabf2; --pearl: #f6f3ea; --plum: #f29ac8; --copper: #f58f32; --jet: #1b2024; --moon: #c8d6f2; --open: #a3adb0;
+  --rainbow: linear-gradient(145deg, #f2a1a8 0 17%, #f5bf82 17% 34%, #f5e28b 34% 51%, #a9d79b 51% 68%, #88bfe8 68% 85%, #c09ddd 85% 100%);
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
   --sans: "Avenir Next", "Segoe UI", "Noto Sans", "Helvetica Neue", sans-serif;
 }
@@ -147,8 +148,9 @@ select { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var
 .tag-coral { --cargo: var(--coral); } .tag-amber { --cargo: var(--amber); } .tag-kelp { --cargo: var(--kelp); } .tag-azure { --cargo: var(--azure); }
 .tag-pearl { --cargo: var(--pearl); } .tag-plum { --cargo: var(--plum); } .tag-copper { --cargo: var(--copper); } .tag-jet { --cargo: #3a4248; color: #f4f1e8; } .tag-moon { --cargo: #33466f; color: #e8eefc; }
 .hand ul { display: grid; grid-template-columns: repeat(9, 58px); gap: 5px; margin-top: 5px; }
-.hand .tag { grid-template-columns: auto auto; column-gap: 6px; row-gap: 1px; justify-content: center; align-items: center; }
-.hand .tag-name { grid-column: 1 / -1; font-size: 11.5px; }
+.hand .tag { grid-template-columns: auto; row-gap: 1px; justify-content: center; align-items: center; }
+.hand .tag-name { font-size: 11.5px; }
+.tag.tag-moon:not(.is-none) { background: var(--rainbow); color: #10242a; }
 .hand .tag-moon .tag-name { font-size: 10px; }
 .tag-count { font: 600 19px/1 var(--sans); }
 /* Fixed colours, as in .absent: light maps have a dark --ink and a dark --text. Hangs where the punch hole is, clear of the count. */
@@ -205,12 +207,13 @@ select { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var
 .payment { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 5px 10px; margin-bottom: 5px; border: 1px solid var(--edge); border-radius: 5px; cursor: pointer; }
 .payment:hover { border-color: #fff; } .payment:has(:checked) { background: var(--raised); border-color: var(--lamp); }
 .payment-cards { display: flex; gap: 3px; }
-.chip { display: grid; place-items: center; width: 24px; height: 28px; border-radius: 3px; background: var(--cargo); color: var(--ink); } .chip.tag-moon, .chip.tag-jet { color: #f4f1e8; }
+.chip { display: grid; place-items: center; width: 24px; height: 28px; border-radius: 3px; background: var(--cargo); color: var(--ink); } .chip.tag-moon { background: var(--rainbow); color: #10242a; } .chip.tag-jet { color: #f4f1e8; }
 .rules { display: grid; gap: 8px; } .rules h3 { margin-top: 8px; color: var(--lamp); }
 .rules dt { font-weight: 600; } .rules dd { margin-bottom: 6px; color: var(--soft); }
 .rules ul:not(.legend) { list-style: disc; padding-left: 18px; }
 .rules table { border-collapse: collapse; justify-self: start; } .rules th { text-align: left; padding-right: 16px; font-weight: 600; } .rules td { padding: 3px 12px; border-left: 1px solid var(--edge); text-align: center; }
 .legend { display: flex; flex-wrap: wrap; gap: 8px 16px; } .legend li { display: flex; gap: 6px; align-items: center; } .legend span { color: var(--text); }
+.rainbow-swatch { width: 18px; height: 18px; border-radius: 3px; background: var(--rainbow); }
 .results { display: grid; gap: 10px; } .results > h2 { font-size: 22px; }
 .score-scroll { overflow-x: auto; }
 .scores { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
@@ -237,7 +240,7 @@ details { border-bottom: 1px solid #1f4650; } summary { padding: 9px 0; cursor: 
   .tray > *, .side > * { margin: 14px 12px 0; }
   .commissions { order: 1; } .players { order: 2; } .log { order: 3; }
   .hand ul { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
-  .hand .tag { column-gap: 3px; padding-inline: 0; } .hand .shape { width: 17px; } .hand .tag-name { font-size: 11px; font-weight: 500; }
+  .hand .tag { padding-inline: 0; } .hand .tag-name { font-size: 11px; font-weight: 500; }
   .commissions ul { max-height: none; } .commission { min-height: 40px; font-size: 14px; }
   .market .tag { height: 86px; } .market-actions .btn { min-height: 48px; }
   .log { flex: none; } .log ol { max-height: 220px; }

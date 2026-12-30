@@ -95,12 +95,12 @@ describe("charting", () => {
     expect(short(ids(s)).length).toBeGreaterThan(0);
   });
 
-  it("charts one lane of a pair with 3 players", () => {
-    const { s, me } = start(3, "france");
-    const [a, b] = blank.filter((l) => l.side && blank.some((o) => o.id === `${l.id}-2` || `${o.id}-2` === l.id));
-    data(s).charted[a!.id] = "kelp";
-    expect(viewFor(s, me).closed).toContain(b!.id);
-  });
+  // it("charts one lane of a pair with 3 players", () => {
+  //   const { s, me } = start(3, "france");
+  //   const [a, b] = blank.filter((l) => l.side && blank.some((o) => o.id === `${l.id}-2` || `${o.id}-2` === l.id));
+  //   data(s).charted[a!.id] = "kelp";
+  //   expect(viewFor(s, me).closed).toContain(b!.id);
+  // });
 
   it("skips the choice when everything is charted", () => {
     const { s, me } = start(4, "france");

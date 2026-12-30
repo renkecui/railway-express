@@ -65,6 +65,7 @@ These pairs are withheld, but each works without the other:
 
 ## Requested gameplay and interface work
 - [ ] When a player completes a ticket route, animate a train traveling across that player's screen.
+- [ ] Play a train horn when a player completes a ticket route.
 - [ ] Remove hover tooltip text throughout the interface, including card tooltips such as “Take this green card.”
 - [ ] Show “Draw from the deck” and “Draw tickets” as card stacks, with stack height reflecting how many cards remain.
 - [ ] Play action sounds for every player's actions for all players, including sounds from other players.

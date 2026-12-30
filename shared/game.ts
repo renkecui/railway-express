@@ -280,14 +280,19 @@ function paymentsFor(s: GameState, p: PlayerState, lane: Lane): PaymentOption[] 
   const options: PaymentOption[] = [];
   const wanted = cargoOf(s, lane);
   for (const cargo of wanted ? [wanted] : CARGOES) {
-    const cargoCount = Math.min(p.hand[cargo], cost);
-    const moonCount = cost - cargoCount;
-    if (cargoCount > 0 && moonCount <= p.hand.moon) options.push({ cargo, cargoCount, moonCount });
+    const maxCargo = Math.min(p.hand[cargo], cost);
+    for (let cargoCount = maxCargo; cargoCount > 0; cargoCount--) {
+      const moonCount = cost - cargoCount;
+      if (moonCount <= p.hand.moon) options.push({ cargo, cargoCount, moonCount });
+    }
   }
   if (p.hand.moon >= cost) options.push({ cargo: "moon", cargoCount: 0, moonCount: cost });
   const trains = lanternsFor(s, p, lane), plain = LANE_POINTS[lane.length]!;
-  return twistsOf(s)
-    .reduce((ways, { twist, t }) => twist.payments?.(t, p, lane, ways) ?? ways, options)
+  const altered = twistsOf(s)
+    .reduce((ways, { twist, t }) => twist.payments?.(t, p, lane, ways) ?? ways, options);
+  // Expansion payment rules can emit the same option through multiple valid paths.
+  const unique = [...new Map(altered.map((o) => [JSON.stringify(o), o])).values()];
+  return unique
     .filter((o) => (o.cargo === "moon" ? o.cargoCount + o.moonCount <= p.hand.moon : o.cargoCount <= p.hand[o.cargo] && o.moonCount <= p.hand.moon))
     .map((o) => {
       const points = pointsFor(s, p, lane, o);
@@ -405,14 +410,16 @@ function keep(state: GameState, seat: number, chosen: unknown): Result {
   return { ok: true, state: s };
 }
 
-function light(state: GameState, seat: number, laneId: unknown, cargo: unknown, variant: unknown): Result {
+function light(state: GameState, seat: number, laneId: unknown, cargo: unknown, variant: unknown, cargoCount: unknown, moonCount: unknown): Result {
   const lane = typeof laneId === "string" ? course(state).lanes.get(laneId) : undefined;
   if (!lane) return fail("There is no such route.");
   const blocked = laneBlocked(state, state.players[seat]!, lane);
   if (blocked) return fail(blocked.why);
   if (!CARDS.includes(cargo as Card)) return fail("There is no such colour.");
   const wanted = cargoOf(state, lane);
-  const payment = paymentsFor(state, state.players[seat]!, lane).find((o) => o.cargo === cargo && o.with === variant);
+  const explicitCounts = cargoCount !== undefined || moonCount !== undefined;
+  const payment = paymentsFor(state, state.players[seat]!, lane).find((o) => o.cargo === cargo && o.with === variant
+    && (!explicitCounts || (o.cargoCount === cargoCount && o.moonCount === moonCount)));
   if (!payment) {
     return fail(wanted && cargo !== "moon" && cargo !== wanted ? `That route takes ${CARD_NAMES[wanted]} cards.` : "You do not have the cards to pay for that route that way.");
   }
@@ -554,7 +561,7 @@ export function applyAction(state: GameState, player: PlayerId, action: Action):
   switch (move.type) {
     case "take": return move.card === null ? fail("That card is not face up.") : drawCard(state, seat, move.card);
     case "blind": return drawCard(state, seat, null);
-    case "light": return light(state, seat, move.lane, move.cargo, move.with);
+    case "light": return light(state, seat, move.lane, move.cargo, move.with, move.cargoCount, move.moonCount);
     case "commissions": {
       if (state.pile.length === 0) return fail("There are no tickets left.");
       const s = clone(state);

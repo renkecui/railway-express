@@ -201,7 +201,10 @@ export function chooseAction(view: GameView): Action {
   const need = needs(view, plan.lanes);
   if (view.drawn) return gather(view, need) ?? (chosen ? { type: "choose", id: chosen.id } : { type: "blind" });
   const affordable = waters(view).lanes.filter((l) => view.legal.light[l.id]);
-  const light = ({ lane, pay }: Lighting): Action => ({ type: "light", lane: lane.id, cargo: pay.cargo, ...(pay.with !== undefined && { with: pay.with }) });
+  const light = ({ lane, pay }: Lighting): Action => ({
+    type: "light", lane: lane.id, cargo: pay.cargo, cargoCount: pay.cargoCount, moonCount: pay.moonCount,
+    ...(pay.with !== undefined && { with: pay.with }),
+  });
 
   // Nothing is worth saving for a turn that will not come.
   const ending = view.lastTurns !== null;

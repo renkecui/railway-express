@@ -4,7 +4,7 @@ import { listing } from "../shared/catalogue.ts";
 import type { Extras, GameView, Voyage } from "../shared/types.ts";
 import { chartOf, themeOf } from "./expansions.ts";
 import { drawingOf, type Drawing, type DrawnLane, type Space } from "./geometry.ts";
-import { cargoColour, inkOn, playerColour, playerInk, ShapeAt } from "./symbols.tsx";
+import { cargoColour, playerColour, playerInk, ShapeAt } from "./symbols.tsx";
 import type { Theme } from "./themes/theme.ts";
 import { describeLane } from "./words.ts";
 
@@ -184,15 +184,13 @@ function centre(box: HTMLElement, x: number, y: number, glide: boolean) {
 const place = ({ x, y, angle }: Space) => `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${angle.toFixed(1)})`;
 
 /** Empty spaces in the colour of the cards they cost. */
-function DarkLane({ theme: { Way, Sign }, lane, open, muted }: { theme: Theme; lane: DrawnLane; open: boolean; muted: boolean }) {
+function DarkLane({ theme: { Way }, lane, open, muted }: { theme: Theme; lane: DrawnLane; open: boolean; muted: boolean }) {
   return (
     <g className={`lane${open ? " is-open" : ""}${muted ? " is-muted" : ""}${tagClasses(lane)}`} style={{ color: cargoColour(lane.cargo) }}>
       {Way && <Way lane={lane} lit={false} />}
       {lane.spaces.map((space, i) => (
         <g key={i} transform={place(space)}>
           <rect className="space" x={-lane.size / 2} y={-5.6} width={lane.size} height={11.2} rx={2} />
-          {lane.cargo && <g style={{ color: inkOn(lane.cargo) }}><ShapeAt card={lane.cargo} x={0} y={0} size={8} /></g>}
-          {Sign && <Sign lane={lane} index={i} lit={false} />}
         </g>
       ))}
     </g>

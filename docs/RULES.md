@@ -6,7 +6,7 @@ Most points at the end wins.
 
 ## Setup
 - Each player: 45 trains, 4 train cards and 3 destination tickets, of which they keep at least 2. Everyone chooses at once; the rest go to the bottom of the pile.
-- Train cards: 12 each of eight colours (pink, white, blue, yellow, orange, black, red, green) plus 14 locomotives = 110. Five lie face up.
+- Train cards: 12 each of eight colours (pink, white, blue, yellow, orange, black, red, green) plus 14 wild locomotives = 110. Five lie face up.
 - Destination tickets: 30.
 - Turn order is seat order; the first player is random.
 

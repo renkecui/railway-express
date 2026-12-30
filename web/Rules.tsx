@@ -37,6 +37,7 @@ function Rules({ voyage }: { voyage?: Voyage }) {
       <p>Claim railway routes to connect the cities on your secret destination tickets. Most points at the end wins.</p>
       <h3>Setup</h3>
       <p>Everyone gets 45 trains, 4 train cards and 3 destination tickets, and keeps at least 2 of the tickets.</p>
+      <p>The train card deck has 12 cards of each of eight colours and 14 wild locomotives: 110 cards total.</p>
       <h3>On your turn, do one thing</h3>
       <dl>
         <dt>Draw train cards</dt>

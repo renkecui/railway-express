@@ -191,7 +191,6 @@ function DarkLane({ theme: { Way, Sign }, lane, open, muted }: { theme: Theme; l
       {lane.spaces.map((space, i) => (
         <g key={i} transform={place(space)}>
           <rect className="space" x={-lane.size / 2} y={-5.6} width={lane.size} height={11.2} rx={2} />
-          {lane.cargo && <g style={{ color: inkOn(lane.cargo) }}><ShapeAt card={lane.cargo} x={0} y={0} size={8} /></g>}
           {Sign && <Sign lane={lane} index={i} lit={false} />}
         </g>
       ))}

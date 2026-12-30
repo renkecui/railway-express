@@ -49,7 +49,7 @@ These pairs are withheld, but each works without the other:
 ## Smaller points
 - [x] Nine light maps: the offline message and the "+1" were dark on dark. (5)
 - [ ] Final scores: working out a tangled longest path is slow, and is repeated for every player. (drafted)
-- [ ] Keyboard: focus is lost after a choice, and after changing the map or add-ons in the lobby. (drafted)
+- [x] Keyboard: focus is lost after a choice, and after changing the map or add-ons in the lobby.
 - [ ] The last-move note hides a city on Team Asia, France, Japan, Iberia, South Korea and Italy at 1280x800.
 - [ ] Three route spaces select a neighbouring route: Hoorn to Lelystad, Olsztyn to Warszawa and Roma to Napoli.
 - [ ] Browser test for "Play again" on a different map after a finished game.

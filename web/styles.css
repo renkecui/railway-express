@@ -42,7 +42,10 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .shore-panel { grid-area: 1 / 1; z-index: 1; display: flex; flex-direction: column; justify-content: center; gap: 18px; padding: 40px; background: var(--panel); border-right: 1px solid var(--edge); }
 .shore-panel > .btn { align-self: start; }
 .shore-chart { grid-area: 1 / 2; overflow: hidden; position: relative; }
+.shore-map-preview { position: absolute; inset: 0; }
+.shore-map-preview.is-mobile-default { display: none; }
 .shore-chart .chart { position: absolute; inset: 0 24px; }
+.shore-preview-loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--soft); }
 .title { font-size: 52px; letter-spacing: -.01em; line-height: 1; }
 .lede { font-size: 18px; color: var(--soft); max-width: 32ch; }
 .join { display: grid; gap: 6px; }
@@ -248,6 +251,7 @@ details { border-bottom: 1px solid #1f4650; } summary { padding: 9px 0; cursor: 
   /* Clipped because WebKit on Linux lets the text of a long map name run out of its drop-down, whatever that one's own overflow. */
   .shore-panel { overflow-x: clip; }
   .shore-chart { grid-area: 1 / 1; } .shore-panel { grid-area: 2 / 1; justify-content: start; padding: 24px 18px; border: 0; border-top: 1px solid var(--edge); }
+  .shore-map-preview.is-selected { display: none; } .shore-map-preview.is-mobile-default { display: block; }
   .shore-chart .chart { inset: 0; overflow: hidden; } .shore-chart svg { width: 760px; height: 494px; margin: -60px 0 0 -190px; overflow: visible; } .title { font-size: 44px; }
 }
 @media (max-width: 480px) {

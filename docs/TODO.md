@@ -4,6 +4,8 @@ Drafts of the points marked so are on the local branch `expansions-review-fixes`
 
 ## Wanted by the owner
 Added on 2026-12-29. The owner asked for map zoom and sound effects at the top.
+- [ ] Room map preview on mobile: adapt the selected-map board preview in the lobby to narrow screens. Desktop shows the selected full board on the right; mobile layout is not implemented yet.
+- [ ] Room map preview tests: cover the default map, switching between selected maps, and the desktop/mobile preview behavior.
 - [x] Sound effects for the actions in a game, such as drawing cards, claiming a route, drawing tickets and the start of your turn, with a way to turn them off. Only sounds that are free to use. They are made in code, in `web/sound.ts`, and the switch is in the game's header bar. The emojis' sounds should play through `play` there, which obeys the same switch.
   The owner also chose sounds for those actions and for emojis only, with no background sound. Assumed: sound is on at first, one button turns off everything including emojis, and the browser remembers it.
 - [ ] Map zoom: + and - buttons at the bottom right of the map, and the mouse wheel; no pinch zoom. Zoom stops at a reasonable limit both ways. Today a wide screen always shows the whole map and cannot move it; on small screens the map scrolls, and the "Whole map" button is already at the bottom right. Assumed: dragging moves the map, and zoom goes out until the whole map fits and in to about three times that size on wide screens, further on phones.

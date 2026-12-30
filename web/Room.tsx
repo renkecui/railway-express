@@ -50,8 +50,8 @@ function Joined({ code, name, onLeaveSeat }: { code: string; name: string; onLea
 /** Whatever the connection is doing, this shows it. */
 export function RoomScreen({ code, connection, onLeaveSeat }: { code: string; connection: RoomConnection; onLeaveSeat: () => void }) {
   const { room, status, error, send } = connection;
-  // Only a game needs the map itself, and shows its look.
-  const chart = room?.game ? room.voyage.chart : HOME;
+  // The lobby preview needs the selected map before the game starts.
+  const chart = room?.voyage.chart ?? HOME;
   const download = useExpansions(chart === HOME ? [] : [chart], chart);
   useLayoutEffect(() => {
     if (chart && download === "ready") document.documentElement.dataset.theme = chart;
@@ -97,7 +97,7 @@ export function RoomScreen({ code, connection, onLeaveSeat }: { code: string; co
         )
         : room.game
         ? <Game room={room} game={room.game} live={live} send={send} />
-        : <Lobby room={room} live={live} send={send} />}
+        : <Lobby room={room} live={live} send={send} previewReady={download === "ready"} />}
       <div className="notices">
         <div role="status">{status === "reconnecting" && <p className="notice">Connection lost. Trying to get you back in.</p>}</div>
         <div role="alert">{error && <p className="notice is-error">{error}</p>}</div>

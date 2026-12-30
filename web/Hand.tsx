@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { CARGOES } from "../shared/chart.ts";
 import type { Card, Hand } from "../shared/types.ts";
-import { cardName, CardShape } from "./symbols.tsx";
+import { cardName } from "./symbols.tsx";
 import { joinWords } from "./words.ts";
 
 const CARDS: Card[] = [...CARGOES, "moon"];
@@ -22,7 +22,6 @@ export function HandTray({ hand }: { hand: Hand }) {
       <ul>
         {CARDS.map((card) => (
           <li key={card} className={hand[card] ? `tag tag-${card}` : `tag tag-${card} is-none`}>
-            <CardShape card={card} size={22} />
             <span className="tag-count">{hand[card]}</span>
             <span className="tag-name">{cardName(card)}</span>
             {seen.gained[card] && <span className="tag-gain" aria-hidden="true">+{seen.gained[card]}</span>}

@@ -2,7 +2,6 @@
 import type { ReactNode } from "react";
 import type { DrawnIsland, DrawnLane } from "../geometry.ts";
 import { borders, lakes, land } from "./old-west-map.ts";
-import { ShapeAt } from "../symbols.tsx";
 import type { Theme } from "./theme.ts";
 import "./old-west.css";
 
@@ -118,7 +117,7 @@ export const oldWest: Theme = {
   ),
   /** The spaces of a ferry that take a locomotive each. */
   Sign: ({ lane, index, lit }) => (!lit && index < ferrySpaces(lane) ? (
-    <g className="ow-sign"><rect x="-10" y="-5.5" width="20" height="11" rx="2" /><ShapeAt card="moon" x={0} y={0} size={11} /></g>
+    <g className="ow-sign"><rect x="-10" y="-5.5" width="20" height="11" rx="2" /></g>
   ) : null),
   terms: { ending: "The last wagon is loaded" },
 };

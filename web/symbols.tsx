@@ -13,21 +13,21 @@ const PLAYER_SHAPES: ReactNode[] = [
   <path fill="currentColor" d="M.5 8C6 3.5 10.5 6 12 12c1.5-6 6-8.5 11.5-4C18 8.5 15 13 12 21 9 13 6 8.5.5 8Z" />,
 ];
 
-const CARD_GLYPHS: Record<Card, ReactNode> = {
-  plum: <path d="M18 3.5 21.7 12l9.2.8-7 6 2.2 9-8.1-4.9-8.1 4.9 2.2-9-7-6 9.2-.8Z" />,
-  pearl: <path d="M18 2 21.7 13.3 32 18l-10.3 4.7L18 34l-3.7-11.3L4 18l10.3-4.7Z" />,
-  azure: <path d="M18 2 33 18 18 34 3 18Z" />,
-  amber: <path d="M18 2C14 9 7 15 7 22a11 11 0 0 0 22 0C29 15 22 9 18 2Z" />,
-  copper: <path d="M18 3a15 15 0 1 0 0 30 15 15 0 0 0 0-30Zm0 6a9 9 0 1 1 0 18 9 9 0 0 1 0-18Zm-2-7h4v8h-4Zm0 24h4v8h-4ZM2 16h8v4H2Zm24 0h8v4h-8Z" />,
-  jet: <path d="M5 5h26v26H5z" />,
-  coral: <path d="M16 33V20c-3 0-5-2-5-5V9h4v6c0 1 .4 1.5 1 1.7V6h4v11.5c.6-.2 1-.7 1-1.7V9h4v6c0 3-2 5-5 5v13Z" />,
-  kelp: <path d="M30 4C14 5 5 12 5 23c0 5 3 8 8 8 11 0 18-11 17-27Z" />,
-  moon: <><path d="M6 8h15a5 5 0 0 1 5 5v8H4V10a2 2 0 0 1 2-2ZM11 4h6v4h-6ZM26 12h4l3 5v4h-7Z" /><circle cx="10" cy="25" r="3.5" /><circle cx="26" cy="25" r="3.5" /></>,
+const CARD_SHAPES: Record<Card, ReactNode> = {
+  coral: <path {...line} strokeWidth="3.4" d="M12 22V8M12 17 5 11V5M12 14l7-5V3" />,
+  amber: <path fill="currentColor" d="M12 1.5C17 8.5 20 12 20 15.5a8 8 0 0 1-16 0C4 12 7 8.5 12 1.5Z" />,
+  kelp: <path {...line} strokeWidth="3.4" d="M9 22C20 16 3 9 14 2M14 14l6-3M9 9 4 7" />,
+  azure: <path fill="currentColor" d="M12 1 22 12 12 23 2 12Z" />,
+  pearl: <><circle {...line} strokeWidth="3" cx="12" cy="12" r="9" /><circle fill="currentColor" cx="12" cy="12" r="3.6" /></>,
+  plum: <><path {...line} strokeWidth="2.4" d="M7 13 13 3l4 10" /><circle fill="currentColor" cx="6.5" cy="16.5" r="5.5" /><circle fill="currentColor" cx="17.5" cy="16.5" r="5.5" /></>,
+  copper: <path fill="currentColor" d="M12 2 23 21H1Z" />,
+  jet: <path fill="currentColor" d="M3 3h18v18H3Z" />,
+  moon: <path fill="currentColor" d="M2 4h9v7h4V6h-1V3h6v3h-1v5h3v7H2ZM5 7v4h3V7ZM4 19h5a2.5 2.5 0 0 1-5 0ZM14 19h5a2.5 2.5 0 0 1-5 0Z" />,
 };
 
-/** A distinct color-blind-friendly symbol for each train card. */
-export function CardGlyph({ card }: { card: Card }) {
-  return <svg className="tag-symbol" viewBox="0 0 36 36" aria-hidden="true" focusable="false">{CARD_GLYPHS[card]}</svg>;
+/** The original card glyph, scaled to fit inside a tag. */
+export function CardShape({ card, size = 20 }: { card: Card; size?: number }) {
+  return <svg className="shape" viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" focusable="false">{CARD_SHAPES[card]}</svg>;
 }
 
 /** The five train colours: red, blue, green, yellow, black. */

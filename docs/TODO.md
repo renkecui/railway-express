@@ -65,12 +65,12 @@ These pairs are withheld, but each works without the other:
 - [ ] A lobby saved with a map that was withheld later starts on the home map, but can show it in the withheld map's colours: `savedVoyage` returns the old choice once a game has started.
 
 ## Requested gameplay and interface work
-- [ ] Make highlighted ticket routes clearer and higher contrast on the map.
+- [x] Make highlighted ticket routes clearer and higher contrast on the map.
 - [ ] Add a numbered score track around the board, usually from 1 to 100, with each player's marker jumping forward when they score. Adapt it for expansions with different scoring or board layouts.
 - [ ] When a player completes a ticket route, animate a train traveling across that player's screen.
 - [ ] Play a train horn when a player completes a ticket route.
 - [x] Remove hover tooltip text throughout the interface, including card tooltips such as “Take this green card.”
-- [ ] Show “Draw from the deck” and “Draw tickets” as card stacks, with stack height reflecting how many cards remain.
+- [x] Show “Draw from the deck” and “Draw tickets” as card stacks, with stack height reflecting how many cards remain.
 - [ ] Play action sounds for every player's actions for all players, including sounds from other players.
 - [ ] Show confetti for the winning player.
 - [ ] Add card trading as a custom rule the room creator can toggle during room creation.
@@ -87,7 +87,8 @@ These pairs are withheld, but each works without the other:
 - [ ] Let the host set a turn timer during room creation.
 - [ ] Add a timer to ticket selection; when it expires, default to keeping the top two tickets.
 - [ ] Show the player's tickets as a deck of cards with a scroll animation. Remove the “Your tickets” text.
-- [ ] Replace the completion text on finished tickets with a green checkmark stamp.
+- [x] Replace the completion text on finished tickets with a green checkmark stamp.
+- [ ] Let signed-in users turn off map-specific backgrounds and use a simple plain background with cities shown as circles.
 - [ ] Add chat to the game.
 - [ ] Replace the game log panel with a button that opens the log.
 - [ ] Allow verified users to create maps by uploading a map image. Hold this until verified-account sign-in is implemented.

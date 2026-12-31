@@ -59,28 +59,28 @@ These pairs are withheld, but each works without the other:
 - [ ] The last-move note hides a city on Team Asia, France, Japan, Iberia, South Korea and Italy at 1280x800.
 - [ ] Three route spaces select a neighbouring route: Hoorn to Lelystad, Olsztyn to Warszawa and Roma to Napoli.
 - [ ] Browser test for "Play again" on a different map after a finished game.
-- [ ] Keyboard: "Add a bot" in the lobby is still `disabled` while the table answers, so it loses the focus. Use `aria-disabled` as the choices and the map picker do (`web/Lobby.tsx`). The keyboard fixes are tested on Chromium only, not on Safari, Firefox or real screen readers.
+- [x] Keyboard: "Add a bot" in the lobby uses `aria-disabled` while the table answers, so it keeps focus and does not send an action until the table is ready (`web/Lobby.tsx`). The keyboard fixes are tested on Chromium only, not on Safari, Firefox or real screen readers.
 - [ ] Browser tests: `downloads.spec.ts` on the iPhone project once timed out after "Create a table", while workerd logged `SQLITE_FULL` from a Durable Object (CI run 52596925260). It has not happened since; look into it if it comes back.
 - [ ] A lobby saved with a map that was withheld later starts on the home map, but can show it in the withheld map's colours: `savedVoyage` returns the old choice once a game has started.
 
 ## Requested gameplay and interface work
 - [ ] When a player completes a ticket route, animate a train traveling across that player's screen.
 - [ ] Play a train horn when a player completes a ticket route.
-- [ ] Remove hover tooltip text throughout the interface, including card tooltips such as “Take this green card.”
+- [x] Remove hover tooltip text throughout the interface, including card tooltips such as “Take this green card.”
 - [ ] Show “Draw from the deck” and “Draw tickets” as card stacks, with stack height reflecting how many cards remain.
 - [ ] Play action sounds for every player's actions for all players, including sounds from other players.
 - [ ] Show confetti for the winning player.
 - [ ] Add card trading as a custom rule the room creator can toggle during room creation.
-- [ ] Remove the “Your cards,” “Your tickets,” “Players,” and “Train cards” section titles.
-- [ ] Give the game log a beige background.
+- [x] Remove the “Your cards,” “Your tickets,” “Players,” and “Train cards” section titles.
+- [x] Give the game log a beige background.
 - [ ] While a player is choosing tickets, show a log entry that they are selecting more tickets. Replace it when they finish with how many tickets they chose.
 - [ ] Let signed-in players update their settings.
 - [ ] Add a setting to show all tickets on hover, defaulting to on.
 - [ ] Simplify the rules: use shorter explanations and clear summaries that are easier to understand.
-- [ ] Show a `+1` above each train-card colour picked up on the previous turn. Show `+2` when two cards of that colour were picked up.
-- [ ] Keep the train-card section a stable height and reserve space for instruction text so it does not shift when the text appears.
+- [x] Show a `+1` above each train-card colour picked up on the previous turn. Show `+2` when two cards of that colour were picked up.
+- [x] Keep the train-card section a stable height and reserve space for instruction text so it does not shift when the text appears.
 - [ ] Make white and orange routes brighter and easier to distinguish from gray routes.
-- [ ] Give the locomotive train card a rainbow colour.
+- [x] Give the locomotive train card a rainbow colour.
 - [ ] Let the host set a turn timer during room creation.
 - [ ] Add a timer to ticket selection; when it expires, default to keeping the top two tickets.
 - [ ] Show the player's tickets as a deck of cards with a scroll animation. Remove the “Your tickets” text.

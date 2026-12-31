@@ -1,7 +1,7 @@
 import { HOME } from "../shared/catalogue.ts";
 import type { Action, Card, GameView } from "../shared/types.ts";
 import { definitionOf } from "./expansions.ts";
-import { cardName } from "./symbols.tsx";
+import { CardGlyph, cardName } from "./symbols.tsx";
 import { count } from "./words.ts";
 
 export function Market({ game, live, act }: { game: GameView; live: boolean; act: (action: Action) => void }) {
@@ -23,7 +23,7 @@ export function Market({ game, live, act }: { game: GameView; live: boolean; act
         {market.map((card, i) => (
           <button key={i} className={`tag tag-${card}`} aria-label={takeText(card)}
             {...button(legal.take.includes(card), { type: "take", card })}>
-            <span className="tag-name">{cardName(card)}</span>
+            <CardGlyph card={card} />
           </button>
         ))}
         {market.length === 0 && <p className="hint">No cards are face up.</p>}

@@ -78,7 +78,7 @@ export function Game({ room, game, live, send }: { room: RoomView; game: GameVie
       </section>
 
       <div className="tray">
-        <HandTray hand={game.hand} />
+        <HandTray hand={game.hand} yourTurn={game.current === game.you} />
         <Commissions voyage={game.voyage} commissions={game.commissions} onMark={setRoutes} />
       </div>
 

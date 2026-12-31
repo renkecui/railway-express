@@ -148,11 +148,13 @@ select { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var
 .market .tag-name { font-size: 11px; }
 .market .tag-moon .tag-name { font-size: 10px; letter-spacing: -.03em; }
 .tag-name { font-size: 12px; font-weight: 600; line-height: 1.2; }
+.tag-symbol { display: block; width: 34px; height: 34px; fill: currentColor; }
 .tag-coral { --cargo: var(--coral); } .tag-amber { --cargo: var(--amber); } .tag-kelp { --cargo: var(--kelp); } .tag-azure { --cargo: var(--azure); }
 .tag-pearl { --cargo: var(--pearl); } .tag-plum { --cargo: var(--plum); } .tag-copper { --cargo: var(--copper); } .tag-jet { --cargo: #3a4248; color: #f4f1e8; } .tag-moon { --cargo: #33466f; color: #e8eefc; }
 .hand ul { display: grid; grid-template-columns: repeat(9, 58px); gap: 5px; margin-top: 5px; }
 .hand .tag { grid-template-columns: auto; row-gap: 1px; justify-content: center; align-items: center; }
 .hand .tag-name { font-size: 11.5px; }
+.hand .tag-symbol { width: 30px; height: 30px; }
 .tag.tag-moon:not(.is-none) { background: var(--rainbow); color: #10242a; }
 .hand .tag-moon .tag-name { font-size: 10px; }
 .tag-count { font: 600 19px/1 var(--sans); }

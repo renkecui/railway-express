@@ -5,6 +5,7 @@ Drafts of the points marked so are on the local branch `expansions-review-fixes`
 ## Wanted by the owner
 Added on 2026-12-29. The owner asked for map zoom and sound effects at the top.
 - [ ] Room map preview on mobile: adapt the selected-map board preview in the lobby to narrow screens. Desktop shows the selected full board on the right; mobile layout is not implemented yet.
+- [ ] Make switching between map previews faster.
 - [ ] Room map preview tests: cover the default map, switching between selected maps, and the desktop/mobile preview behavior.
 - [x] Sound effects for the actions in a game, such as drawing cards, claiming a route, drawing tickets and the start of your turn, with a way to turn them off. Only sounds that are free to use. They are made in code, in `web/sound.ts`, and the switch is in the game's header bar. The emojis' sounds should play through `play` there, which obeys the same switch.
   The owner also chose sounds for those actions and for emojis only, with no background sound. Assumed: sound is on at first, one button turns off everything including emojis, and the browser remembers it.
@@ -64,6 +65,8 @@ These pairs are withheld, but each works without the other:
 - [ ] A lobby saved with a map that was withheld later starts on the home map, but can show it in the withheld map's colours: `savedVoyage` returns the old choice once a game has started.
 
 ## Requested gameplay and interface work
+- [ ] Make highlighted ticket routes clearer and higher contrast on the map.
+- [ ] Add a numbered score track around the board, usually from 1 to 100, with each player's marker jumping forward when they score. Adapt it for expansions with different scoring or board layouts.
 - [ ] When a player completes a ticket route, animate a train traveling across that player's screen.
 - [ ] Play a train horn when a player completes a ticket route.
 - [x] Remove hover tooltip text throughout the interface, including card tooltips such as “Take this green card.”
@@ -84,6 +87,7 @@ These pairs are withheld, but each works without the other:
 - [ ] Let the host set a turn timer during room creation.
 - [ ] Add a timer to ticket selection; when it expires, default to keeping the top two tickets.
 - [ ] Show the player's tickets as a deck of cards with a scroll animation. Remove the “Your tickets” text.
+- [ ] Replace the completion text on finished tickets with a green checkmark stamp.
 - [ ] Add chat to the game.
 - [ ] Replace the game log panel with a button that opens the log.
 - [ ] Allow verified users to create maps by uploading a map image. Hold this until verified-account sign-in is implemented.

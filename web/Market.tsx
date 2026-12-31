@@ -6,6 +6,8 @@ import { count } from "./words.ts";
 
 export function Market({ game, live, act }: { game: GameView; live: boolean; act: (action: Action) => void }) {
   const { market, legal, drawn } = game;
+  const deckCount = game.deck;
+  const ticketCount = game.commissionPile;
   const plain = game.voyage.chart !== HOME && (definitionOf(game.voyage.chart).tuning?.moonPlain ?? false);
   const takeText = (card: Card) => (card === "moon" && !plain ? "Take this locomotive as your only card" : `Take this ${cardName(card)} card`);
   const hint = drawn
@@ -30,14 +32,27 @@ export function Market({ game, live, act }: { game: GameView; live: boolean; act
       </div>
       <p className="market-hint">{hint}</p>
       <div className="market-actions">
-        <button className="btn" {...button(legal.blind, { type: "blind" })}>
-          Draw from the deck <small>{count(game.deck, "card")}</small>
+        <button className="btn draw-pile" {...button(legal.blind, { type: "blind" })}>
+          <DeckStack cards={deckCount} />
+          <span>Draw from the deck</span>
+          <small>{count(deckCount, "card")}</small>
         </button>
-        <button className="btn" {...button(legal.commissions, { type: "commissions" })}>
-          Draw tickets <small>{game.commissionPile} left</small>
+        <button className="btn draw-pile" {...button(legal.commissions, { type: "commissions" })}>
+          <DeckStack cards={ticketCount} />
+          <span>Draw tickets</span>
+          <small>{ticketCount} left</small>
         </button>
         {legal.pass && <button className="btn btn-primary" {...button(true, { type: "pass" })}>Pass</button>}
       </div>
     </section>
+  );
+}
+
+function DeckStack({ cards }: { cards: number }) {
+  const layers = Math.min(6, Math.ceil(cards / 20));
+  return (
+    <span className="draw-pile-stack" aria-hidden="true" style={{ height: `${layers ? 38 + (layers - 1) * 3 : 0}px` }}>
+      {Array.from({ length: layers }, (_, i) => <span key={i} style={{ bottom: `${i * 3}px` }} />)}
+    </span>
   );
 }

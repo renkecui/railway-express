@@ -110,8 +110,8 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .train { fill: currentColor; stroke: #fffaf0; stroke-width: 2.2; }
 .train-roof { fill: none; stroke: #fff; stroke-width: 1.4; stroke-linecap: round; opacity: .55; }
 .fresh { fill: none; stroke: #fff; stroke-width: 24; stroke-linecap: round; opacity: .35; }
-.route-line { stroke: #fff; stroke-width: 2; stroke-dasharray: 2 8; stroke-linecap: round; opacity: .8; }
-.route-ring { fill: none; stroke: #fff; stroke-width: 3.5; }
+.route-line { stroke: #fff; stroke-width: 3; stroke-dasharray: 2 6; stroke-linecap: round; opacity: .98; filter: drop-shadow(0 0 2px #0b2027) drop-shadow(0 0 2px #0b2027); }
+.route-ring { fill: none; stroke: #fff; stroke-width: 4.5; filter: drop-shadow(0 0 2px #0b2027) drop-shadow(0 0 2px #0b2027); }
 .route-mark { pointer-events: none; }
 .lane-hit { outline: none; }
 .lane-hit.is-open { cursor: pointer; }
@@ -121,7 +121,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .lane-hit.is-open:hover .lane-ring { stroke: #ffc15e59; }
 .lane-hit:focus-visible .lane-ring { stroke: #fff9; }
 
-.route-lane { fill: none; stroke: #fff; stroke-width: 24; stroke-linecap: round; opacity: .45; }
+.route-lane { fill: none; stroke: #fff; stroke-width: 18; stroke-linecap: round; opacity: .96; filter: drop-shadow(0 0 2px #0b2027) drop-shadow(0 0 2px #0b2027); }
 .mark { color: var(--lamp); pointer-events: none; } .mark rect { fill: var(--panel); stroke: currentColor; stroke-width: 2; }
 .mark text { font: 700 12px var(--sans); fill: var(--text); }
 .extras-status { position: relative; z-index: 1; padding: 5px 12px; background: var(--panel); border-bottom: 1px solid var(--edge); font-size: 14px; text-align: center; }
@@ -169,6 +169,9 @@ select { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var
 .market-hint { font-size: 13px; color: var(--soft); margin: 6px 0; min-height: 3em; }
 .market-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .market-actions .btn { padding: 4px 6px; line-height: 1.2; } .market-actions .btn-primary { grid-column: 1 / -1; }
+.market-actions .draw-pile { min-height: 110px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.draw-pile-stack { position: relative; display: block; flex: none; width: 36px; }
+.draw-pile-stack > span { position: absolute; left: 0; width: 100%; height: 38px; border: 2px solid #17353d; border-radius: 4px; background: #f4f1e8; box-shadow: 0 1px 1px #0b2027; }
 .market-actions small { display: block; font-weight: 400; font-size: 12px; }
 
 .commissions { min-width: 0; }
@@ -176,7 +179,8 @@ select { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var
 .commission { display: flex; align-items: center; gap: 7px; min-height: 32px; padding: 3px 9px 3px 4px; border: 1px solid var(--edge); border-radius: 4px; background: transparent; font-size: 13px; cursor: pointer; text-align: left; }
 .commission:hover, .commission[aria-pressed="true"] { border-color: #fff; background: var(--raised); }
 .commission-value { min-width: 25px; padding: 1px 4px; border-radius: 3px; background: var(--text); color: var(--ink); font-weight: 600; text-align: center; }
-.is-done .commission-value { background: var(--lamp); } .commission-done { color: var(--lamp); font-weight: 600; font-size: 13px; }
+.is-done .commission-value { background: var(--lamp); }
+.commission-stamp { display: inline-grid; place-items: center; flex: none; width: 22px; height: 22px; margin-left: auto; border: 2px solid #287b47; border-radius: 50%; background: #d9f2df; color: #176236; font: 800 15px/1 var(--sans); rotate: -8deg; }
 .offer { display: grid; gap: 8px; }
 .offer-choice { display: flex; align-items: center; gap: 9px; min-height: 42px; padding: 4px 8px; margin-bottom: 5px; border: 1px solid var(--edge); border-radius: 5px; font-size: 14px; cursor: pointer; }
 .offer-choice:hover { border-color: #fff; } .offer-choice:has(:checked) { background: var(--raised); border-color: var(--lamp); }

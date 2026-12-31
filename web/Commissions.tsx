@@ -5,6 +5,10 @@ import { commissionName, count } from "./words.ts";
 
 type Mark = (routes: Route[]) => void;
 
+function DoneStamp() {
+  return <span className="commission-stamp" role="img" aria-label="Ticket completed">✓</span>;
+}
+
 /** Point or focus to see a ticket on the map; press to keep it marked. */
 export function Commissions({ commissions, voyage, onMark }: { commissions: CommissionView[]; voyage: Voyage; onMark: Mark }) {
   const [pinned, setPinned] = useState<string | null>(null);
@@ -26,7 +30,7 @@ export function Commissions({ commissions, voyage, onMark }: { commissions: Comm
               }}>
               <span className="commission-value">{c.value}</span>
               <span>{commissionName(c, voyage)}</span>
-              {c.done && <span className="commission-done">connected</span>}
+              {c.done && <DoneStamp />}
             </button>
           </li>
         ))}
@@ -59,7 +63,7 @@ export function Offer({ offer, voyage, live, onKeep, onMark }: {
               <input type="checkbox" checked={kept.includes(c.id)} onChange={() => toggle(c.id)} onFocus={() => onMark([c])} onBlur={showKept} />
               <span className="commission-value">{c.value}</span>
               <span>{commissionName(c, voyage)}</span>
-              {c.done && <span className="commission-done">connected</span>}
+              {c.done && <DoneStamp />}
             </label>
           </li>
         ))}

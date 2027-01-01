@@ -4,6 +4,7 @@ Drafts of the points marked so are on the local branch `expansions-review-fixes`
 
 ## Wanted by the owner
 Added on 2026-12-29. The owner asked for map zoom and sound effects at the top.
+- [ ] Avoid page scrolling on desktop when the layout fits; allow vertical scrolling on mobile when needed and prevent horizontal scrolling.
 - [ ] Room map preview on mobile: adapt the selected-map board preview in the lobby to narrow screens. Desktop shows the selected full board on the right; mobile layout is not implemented yet.
 - [ ] Make switching between map previews faster.
 - [ ] Room map preview tests: cover the default map, switching between selected maps, and the desktop/mobile preview behavior.
@@ -11,7 +12,7 @@ Added on 2026-12-29. The owner asked for map zoom and sound effects at the top.
   The owner also chose sounds for those actions and for emojis only, with no background sound. Assumed: sound is on at first, one button turns off everything including emojis, and the browser remembers it.
 - [ ] Map zoom: + and - buttons at the bottom right of the map, and the mouse wheel; no pinch zoom. Zoom stops at a reasonable limit both ways. Today a wide screen always shows the whole map and cannot move it; on small screens the map scrolls, and the "Whole map" button is already at the bottom right. Assumed: dragging moves the map, and zoom goes out until the whole map fits and in to about three times that size on wide screens, further on phones.
 - [ ] Train cards: make sure the total is right and that a game can go on when players keep drawing and do not play. Today there are 110 cards, spent cards are shuffled back into an empty deck, and a player who can do nothing else may pass. Still to do: test a whole game in which everyone hoards cards, and say on screen why nobody can draw. The deck button also says "0 cards" when the spent cards are about to be shuffled in.
-- [ ] Map: remove the symbols from routes that have no trains, and make those routes lighter and more faded. The symbols also tell the colours apart for colour-blind players; pointing at a route already names its colour in words, so check that this is enough, also on a phone. Keep the locomotive signs on ferries, which are a rule, and check every map, since each has its own colours.
+- [x] Map: remove symbols from ordinary unclaimed routes and make those routes lighter and more faded. Keep route symbols that explain a map rule, such as ferry locomotive signs, Legendary Asia pass peaks, tunnels and express lines. These signs appear on unclaimed routes too; normal routes have no symbols. Check every map, since each has its own colours.
 - [ ] City landmarks: draw each city as a small picture of its own landmark, such as the Space Needle for Seattle. First show the owner a few test pictures, and draw the rest only once those are approved. Today the 36 cities of the home map have no pictures; the other maps have simple ones for their main places only. On 2026-12-29 the owner saw four test pictures (Seattle, San Francisco, Saint Louis and New York), approved their style for all the other cities, and chose every map. Assumed: the pictures keep the test pictures' size, the home map comes first, and the item comes after the points above, since the owner gave it no place in the order.
 
 ## Accounts, public games and emojis
@@ -71,6 +72,8 @@ These pairs are withheld, but each works without the other:
 - [ ] Play a train horn when a player completes a ticket route.
 - [x] Remove hover tooltip text throughout the interface, including card tooltips such as “Take this green card.”
 - [x] Show “Draw from the deck” and “Draw tickets” as card stacks, with stack height reflecting how many cards remain.
+- [ ] Label the draw stacks “Deck XX” and “Tickets XX,” using each pile's remaining card count instead of “Draw from the deck” and “Draw tickets.”
+- [ ] When the draw deck empties, shuffle available discarded cards back into it. Show 0 only when no cards remain available to draw.
 - [ ] Play action sounds for every player's actions for all players, including sounds from other players.
 - [ ] Show confetti for the winning player.
 - [ ] Add card trading as a custom rule the room creator can toggle during room creation.

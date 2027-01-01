@@ -72,7 +72,7 @@ These pairs are withheld, but each works without the other:
 - [ ] Play a train horn when a player completes a ticket route.
 - [x] Remove hover tooltip text throughout the interface, including card tooltips such as “Take this green card.”
 - [x] Show “Draw from the deck” and “Draw tickets” as card stacks, with stack height reflecting how many cards remain.
-- [ ] Label the draw stacks “Deck XX” and “Tickets XX,” using each pile's remaining card count instead of “Draw from the deck” and “Draw tickets.”
+- [x] Label the draw stacks “Deck XX” and “Tickets XX,” using each pile's remaining card count instead of “Draw from the deck” and “Draw tickets.”
 - [ ] When the draw deck empties, shuffle available discarded cards back into it. Show 0 only when no cards remain available to draw.
 - [ ] Play action sounds for every player's actions for all players, including sounds from other players.
 - [ ] Show confetti for the winning player.

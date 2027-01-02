@@ -2,6 +2,24 @@
 
 ## Wanted by the owner
 
+- [ ] make the Deck card larger, minimize gap, padding, margin.
+- [ ] Remove the yellow text color for the deck count.  
+- [ ] In hand cards should be full size, same size as the 5 cards in the open draw set.
+- [ ] Add a train icon for the website, when the game gets saved in the bookmarks, it should have a train icon
+- [ ] Change Game over text to "Game Over" + emoji of Bomb for everyone or confetti for the winner.
+- [ ] Rule book train cards section should have a colored block for each train color like the rainbow locomotive
+- [ ] in the Players section, when hovering over other player's row on browser and toggle clicking on mobile, highlight that player's routes placed
+- [ ] Make all the route blocks 10% smaller. Make the block borders thinner by 50%. 
+- [ ] The Log and Players list should be a static list and not change size.  
+- [ ] Ticket selection should be done with a pop-up over the player list and decks section.
+- [ ] User profile pictures should be reflected on the game's player list and placed train symbols. Allow signed in users to choose a keyboard emoji for the train/profile symbols
+- [ ] If a user has signed in with google or github, replace the text with "connected" and green
+- [ ] The text that shows up when hovering over a route should not be changing the map size. The map should not get affected by the text in the bottom left of the map.
+- [ ] Change "Start the game" to "Start Game"
+- [ ] Change "Add a Both" to "Add Bot"  
+- [ ] Change the "Copy" game url button to a clipboard symbol, invisible button
+- [ ] Allow game creators to quit and end a game if its only bots left in the game. If its a player who has quit and a bot has taken over, the game can be ended after the bot has played 5 turns.
+- [ ] lower the opacity the background maps by 20%
 - [ ] Avoid page scrolling on desktop when the layout fits; allow vertical scrolling on mobile when needed and prevent horizontal scrolling.
 - [ ] Room map preview on mobile: adapt the selected-map board preview in the lobby to narrow screens. Desktop shows the selected full board on the right; mobile layout is not implemented yet.
 - [ ] Make switching between map previews faster.
@@ -101,7 +119,8 @@ These pairs are withheld, but each works without the other:
 
 ## Later
 
-- [ ] Add ads to the web browser. Ads will be shown as a short pop-up before the game starts, up to 30 sec long. During the gameweb ads will show up on the bottom bar of the browser. On mobile, the ads will be after a game is played. If a game has mobile players, do not start the ticket selection clock until the players with ad
+- [ ] Al
+<!-- - [ ] DO NOT DO Add ads to the web browser. Ads will be shown as a short pop-up before the game starts, up to 30 sec long. During the gameweb ads will show up on the bottom bar of the browser. On mobile, the ads will be after a game is played. If a game has mobile players, do not start the ticket selection clock until the players with ad -->
 
 ## 
 

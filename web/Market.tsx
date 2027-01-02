@@ -32,7 +32,7 @@ export function Market({ game, live, act }: { game: GameView; live: boolean; act
       </div>
       <p className="market-hint">{hint}</p>
       <div className="market-actions">
-        <button className="btn draw-pile" aria-label={`Draw from deck, ${count(deckCount, "card")} remaining`} {...button(legal.blind, { type: "blind" })}>
+        <button className="btn draw-pile" aria-label={`Draw from the deck, ${count(deckCount, "card")} remaining`} {...button(legal.blind, { type: "blind" })}>
           <DeckStack cards={deckCount} />
           <span>Deck {deckCount}</span>
         </button>

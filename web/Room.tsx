@@ -51,7 +51,8 @@ function Joined({ code, name, onLeaveSeat }: { code: string; name: string; onLea
 export function RoomScreen({ code, connection, onLeaveSeat }: { code: string; connection: RoomConnection; onLeaveSeat: () => void }) {
   const { room, status, error, send } = connection;
   // The lobby preview needs the selected map before the game starts.
-  const chart = room?.voyage.chart ?? HOME;
+  // A started game can keep its original map after the lobby choice was withheld.
+  const chart = room?.game?.voyage.chart ?? room?.voyage.chart ?? HOME;
   const download = useExpansions(chart === HOME ? [] : [chart], chart);
   useLayoutEffect(() => {
     if (chart && download === "ready") document.documentElement.dataset.theme = chart;

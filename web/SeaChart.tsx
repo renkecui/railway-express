@@ -20,6 +20,7 @@ interface Props {
   fresh: string[];
   /** Tickets to point out: both cities get a ring. */
   routes: Route[];
+  highlightedPlayer?: string | null;
   onPick: (lane: string) => void;
   /** Reports the lane under the pointer or focus, legal or not. */
   onLook: (lane: string | null) => void;
@@ -54,7 +55,7 @@ const AT_HOME: Voyage = { chart: "", addons: [] };
 /** Wider than the 1000-unit chart, so that names at the edges fit. */
 const VIEW = { left: -20, width: 1050 };
 
-export function SeaChart({ state, open, fresh, routes, onPick, onLook, still = false }: Props) {
+export function SeaChart({ state, open, fresh, routes, highlightedPlayer = null, onPick, onLook, still = false }: Props) {
   const { voyage = AT_HOME, extras, cargo = {} } = state;
   const { drawing, theme, ground, places, names } = sceneryOf(voyage);
   const { islandAt } = drawing;
@@ -114,7 +115,7 @@ export function SeaChart({ state, open, fresh, routes, onPick, onLook, still = f
           const owner = state.lit[lane.id];
           return owner === undefined
             ? <DarkLane key={lane.id} theme={theme} lane={lane} open={openLanes.has(lane.id)} muted={open.length > 0 && !openLanes.has(lane.id)} />
-            : <LitLane key={lane.id} theme={theme} lane={lane} seat={seatOf(owner)} fresh={freshLanes.has(lane.id)} />;
+            : <LitLane key={lane.id} theme={theme} lane={lane} seat={seatOf(owner)} fresh={freshLanes.has(lane.id)} highlighted={owner === highlightedPlayer} />;
         })}
         {places}
         {routes.map((r) => <RouteMark key={`${r.from}>${r.to}`} route={r} drawing={drawing} />)}
@@ -199,10 +200,10 @@ function DarkLane({ theme: { Way, Sign }, lane, open, muted }: { theme: Theme; l
 }
 
 /** A plastic train on every space, in its owner's colour. */
-function LitLane({ theme: { Way, Sign }, lane, seat, fresh }: { theme: Theme; lane: DrawnLane; seat: number; fresh: boolean }) {
+function LitLane({ theme: { Way, Sign }, lane, seat, fresh, highlighted }: { theme: Theme; lane: DrawnLane; seat: number; fresh: boolean; highlighted: boolean }) {
   const w = lane.size + 1.5;
   return (
-    <g className={`lit${tagClasses(lane)}`} style={{ color: playerColour(seat) }}>
+    <g className={`lit${highlighted ? " is-highlighted" : ""}${tagClasses(lane)}`} style={{ color: playerColour(seat) }}>
       {Way && <Way lane={lane} lit />}
       {fresh && <path className="fresh" d={lane.hit} />}
       {lane.spaces.map((space, i) => (

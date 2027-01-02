@@ -34,31 +34,31 @@ function Rules({ voyage }: { voyage?: Voyage }) {
         </section>
       ))}
       {ids.length > 0 && <><h3>The usual rules</h3><p className="hint">What is written above comes first.</p></>}
-      <p>Claim railway routes to connect the cities on your secret destination tickets. Most points at the end wins.</p>
+      <p>Claim routes to connect the cities on your destination tickets. The player with the most points wins.</p>
       <h3>Setup</h3>
-      <p>Everyone gets 45 trains, 4 train cards and 3 destination tickets, and keeps at least 2 of the tickets.</p>
+      <p>Each player starts with 45 trains, 4 train cards and 3 destination tickets. Keep at least 2 tickets.</p>
       <h3>On your turn, do one thing</h3>
       <dl>
         <dt>Draw train cards</dt>
-        <dd>Draw two, each either face up or from the deck. A face-up locomotive counts as both, so it cannot be your second card. One drawn from the deck counts as a normal card. Whenever three of the five face-up cards are locomotives, all five are replaced.</dd>
+        <dd>Draw 2 cards, face up or from the deck. A face-up locomotive ends your draw. A locomotive from the deck counts as a regular card. If 3 face-up cards are locomotives, replace all 5 cards.</dd>
         <dt>Claim a route</dt>
-        <dd>Pay one card per space in the route's colour, using locomotives for any spaces you choose. Grey routes take one colour, with locomotives allowed.</dd>
+        <dd>Pay 1 card per space. Match the route's colour, or use locomotives for any spaces. On a grey route, use any 1 colour.</dd>
         <dt>Draw destination tickets</dt>
-        <dd>Draw three and keep at least one. The others go to the bottom of the pile.</dd>
+        <dd>Draw 3 tickets and keep at least 1. Put the rest under the pile.</dd>
       </dl>
       <h3>Double routes</h3>
-      <p>Nobody may own both routes of a double. With two or three players, only one of the two can be claimed.</p>
+      <p>You cannot claim both routes of a double. With 2 or 3 players, only 1 route in each double may be claimed.</p>
       <h3>Scoring</h3>
       <table>
         <thead><tr><th scope="row">Route length</th>{LENGTHS.map((n) => <td key={n}>{n}</td>)}</tr></thead>
         <tbody><tr><th scope="row">Points</th>{LENGTHS.map((n) => <td key={n}>{LANE_POINTS[n]}</td>)}</tr></tbody>
       </table>
       <ul>
-        <li>Each ticket you complete adds its value. Each one you do not complete costs you its value.</li>
-        <li>Longest continuous path: 10 points. It may loop and pass a city again, but uses each train once. Ties all score.</li>
+        <li>Completed tickets add their value. Incomplete tickets subtract their value.</li>
+        <li>The longest continuous route earns 10 points. You may loop through a city again, but each train counts once. Tied players all get 10 points.</li>
       </ul>
       <h3>The end</h3>
-      <p>When someone finishes a turn with 2 or fewer trains, everyone gets one last turn, including that player. A score tie goes to the player with more completed tickets, then to the player with the longest path. If still tied, the players share the win.</p>
+      <p>When a player ends a turn with 2 or fewer trains, everyone gets 1 last turn, including that player. If scores tie, the player with more completed tickets wins. If still tied, the longer route wins. If that is tied too, players share the win.</p>
       <h3>Train cards</h3>
       <ul className="legend">
         {[...CARGOES, "moon" as const].map((c) => (

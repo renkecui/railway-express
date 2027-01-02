@@ -44,6 +44,31 @@ test("the lobby fits with every map picked", async ({ page }) => {
   }
 });
 
+test("the selected lobby preview shows the home map and follows map changes on desktop and mobile", async ({ page, isMobile }) => {
+  await page.goto(`${MOCKS}/?mock=lobby`);
+  const preview = page.locator(".shore-map-preview.is-selected .chart");
+  const chart = preview.locator("svg");
+  await expect(chart).toHaveAttribute("aria-label", "Map of North America");
+  const board = await preview.boundingBox();
+  const panel = await page.locator(".shore-panel").boundingBox();
+  expect(board).not.toBeNull();
+  expect(panel).not.toBeNull();
+  expect(Math.abs((await chart.boundingBox())!.width - board!.width)).toBeLessThanOrEqual(1);
+  if (isMobile) {
+    expect(board!.y).toBeLessThan(panel!.y);
+    expect(board!.width).toBeGreaterThan(300);
+  } else {
+    expect(board!.x).toBeGreaterThanOrEqual(panel!.x + panel!.width - 1);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - document.documentElement.clientHeight)).toBeLessThanOrEqual(0);
+  }
+
+  await page.getByRole("combobox", { name: "Map" }).selectOption("nederland");
+  await expect(chart).toHaveAttribute("aria-label", "Map of Bridges of Nederland");
+  await page.getByRole("combobox", { name: "Map" }).selectOption("");
+  await expect(chart).toHaveAttribute("aria-label", "Map of North America");
+  expect(await tooWide(page)).toEqual([]);
+});
+
 /** Contrast between an element's own text and background, as WCAG counts it. */
 const contrast = (el: Element) => {
   const { color, backgroundColor } = getComputedStyle(el);

@@ -10,7 +10,14 @@ export function Market({ game, live, act }: { game: GameView; live: boolean; act
   const ticketCount = game.commissionPile;
   const plain = game.voyage.chart !== HOME && (definitionOf(game.voyage.chart).tuning?.moonPlain ?? false);
   const takeText = (card: Card) => (card === "moon" && !plain ? "Take this locomotive as your only card" : `Take this ${cardName(card)} card`);
-  const hint = drawn
+  const noCards = deckCount === 0 && market.length === 0;
+  const hint = drawn && !legal.blind && legal.take.length === 0
+    ? "No second card is available to draw."
+    : noCards && ticketCount === 0
+    ? "No train cards or tickets remain to draw."
+    : noCards
+    ? "No train cards remain to draw."
+    : drawn
     ? `Draw your second card.${plain ? "" : " A face-up locomotive cannot be the second."}`
     : legal.take.length > 0 ? `Draw two cards.${plain ? "" : " A face-up locomotive counts as both."}` : "";
 

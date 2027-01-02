@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import type { Cargo } from "../shared/chart.ts";
 import { listing } from "../shared/catalogue.ts";
 import type { Extras, GameView, Voyage } from "../shared/types.ts";
@@ -75,14 +75,34 @@ export function SeaChart({ state, open, fresh, routes, highlightedPlayer = null,
     scroller.current?.querySelector<SVGGElement>(`[data-lane="${next}"]`)?.focus();
   }
 
-  // On small screens the chart is larger than its window. It starts in the middle and follows a marked
-  // commission; if both islands do not fit, the whole chart is shown while the mark lasts.
-  const [whole, setWhole] = useState(false);
+  // On phones, scale starts at the chart's drawn size. The whole-map scale is the smallest one that fits.
+  const [zoom, setZoom] = useState(1);
+  const [fitZoom, setFitZoom] = useState(0.4);
+  const small = window.matchMedia(SMALL).matches;
+  const minZoom = small ? fitZoom : 1;
+  const maxZoom = small ? Math.max(3, fitZoom * 7) : 3;
+  const whole = zoom <= minZoom + 0.01;
   const [tooFar, setTooFar] = useState(false);
   const restAt = useRef({ x: 500, y: 325 });
+  const drag = useRef<{ x: number; y: number; left: number; top: number; moved: boolean } | null>(null);
   const target = routes.length === 1 ? `${routes[0]!.from} ${routes[0]!.to}` : "";
   const shrunk = whole || tooFar;
   const wasShrunk = useRef(true);
+  useLayoutEffect(() => {
+    if (still) return;
+    const box = scroller.current;
+    if (!box) return;
+    const resize = () => {
+      if (!window.matchMedia(SMALL).matches) { setFitZoom(1); setZoom((current) => Math.max(1, current)); return; }
+      const fit = Math.min(box.clientWidth / VIEW.width, box.clientHeight / 650);
+      setFitZoom(fit);
+      setZoom((current) => Math.max(fit, current));
+    };
+    resize();
+    const observer = new ResizeObserver(resize);
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, [still]);
   useLayoutEffect(() => {
     const box = scroller.current;
     const mark = markOf(target, islandAt);
@@ -94,22 +114,57 @@ export function SeaChart({ state, open, fresh, routes, highlightedPlayer = null,
     wasShrunk.current = shrunk;
     if (still || shrunk || !box || box.scrollWidth <= box.clientWidth + 1) return;
     const mark = markOf(target, islandAt);
-    if (mark && fitsIn(box, mark)) centre(box, mark.x, mark.y, !returning);
+    if (mark && fitsIn(box, mark)) centre(box, mark.x, mark.y, !returning, scaleOf(box));
     else if (returning) centre(box, restAt.current.x, restAt.current.y, false);
-  }, [shrunk, target, still, islandAt]);
+  }, [shrunk, target, still, islandAt, zoom]);
 
   function rememberPlace() {
     const box = scroller.current;
     if (!box || box.scrollWidth <= box.clientWidth + 1) return;
-    restAt.current = { x: (box.scrollLeft + box.clientWidth / 2) / CHART_SCALE + VIEW.left, y: (box.scrollTop + box.clientHeight / 2) / CHART_SCALE };
+    const scale = scaleOf(box);
+    restAt.current = { x: (box.scrollLeft + box.clientWidth / 2) / scale + VIEW.left, y: (box.scrollTop + box.clientHeight / 2) / scale };
   }
+
+  function changeZoom(factor: number) {
+    setZoom((current) => Math.max(minZoom, Math.min(maxZoom, current * factor)));
+  }
+
+  function dragStart(event: PointerEvent<HTMLDivElement>) {
+    if (still || event.pointerType !== "mouse" || event.button !== 0 || (event.target as Element).closest(".lane-hit")) return;
+    const box = scroller.current;
+    if (!box) return;
+    drag.current = { x: event.clientX, y: event.clientY, left: box.scrollLeft, top: box.scrollTop, moved: false };
+    box.setPointerCapture(event.pointerId);
+  }
+
+  function dragMove(event: PointerEvent<HTMLDivElement>) {
+    const start = drag.current, box = scroller.current;
+    if (!start || !box) return;
+    if (Math.abs(event.clientX - start.x) + Math.abs(event.clientY - start.y) > 4) start.moved = true;
+    box.scrollLeft = start.left + start.x - event.clientX;
+    box.scrollTop = start.top + start.y - event.clientY;
+  }
+
+  function dragEnd(event: PointerEvent<HTMLDivElement>) {
+    if (drag.current?.moved) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    drag.current = null;
+  }
+
+  const zoomStyle = still || shrunk ? undefined : small
+    ? { width: `${VIEW.width * zoom}px`, height: `${650 * zoom}px` }
+    : { width: `${zoom * 100}%`, height: `${zoom * 100}%` };
 
   return (
     <>
     <div className={shrunk ? "chart is-whole" : "chart"} ref={scroller} onScroll={rememberPlace}
+      onPointerDown={dragStart} onPointerMove={dragMove} onPointerUp={dragEnd} onPointerCancel={dragEnd}
+      onWheel={(event) => { if (!still) { event.preventDefault(); changeZoom(event.deltaY < 0 ? 1.12 : 1 / 1.12); } }}
       // With no lane to focus, the scrolling area itself has to be reachable by keyboard.
       role="group" aria-label="Map view" tabIndex={ordered.length > 0 ? undefined : 0}>
-      <svg viewBox={`${VIEW.left} 0 ${VIEW.width} 650`} role="group" aria-label={`Map of ${voyage.chart ? listing(voyage.chart).name : "North America"}${ordered.length > 0 ? ". Arrow keys move between routes you can claim" : ""}`}>
+      <svg style={zoomStyle} viewBox={`${VIEW.left} 0 ${VIEW.width} 650`} role="group" aria-label={`Map of ${voyage.chart ? listing(voyage.chart).name : "North America"}${ordered.length > 0 ? ". Arrow keys move between routes you can claim" : ""}`}>
         {ground}
         {lanes.map((lane) => {
           const owner = state.lit[lane.id];
@@ -155,14 +210,18 @@ export function SeaChart({ state, open, fresh, routes, highlightedPlayer = null,
         })}
       </svg>
     </div>
-    {!still && <button type="button" className="btn btn-small map-size" aria-pressed={whole} onClick={() => setWhole(!whole)}>Whole map</button>}
+    {!still && <div className="map-controls" role="group" aria-label="Map zoom controls">
+      <button type="button" className="btn btn-small" aria-label="Zoom out" disabled={zoom <= minZoom + 0.01} onClick={() => changeZoom(1 / 1.2)}>−</button>
+      <button type="button" className="btn btn-small" aria-label="Zoom in" disabled={zoom >= maxZoom - 0.01} onClick={() => changeZoom(1.2)}>+</button>
+      <button type="button" className="btn btn-small map-size" aria-pressed={whole} onClick={() => setZoom(minZoom)}>Whole map</button>
+    </div>}
     </>
   );
 }
 
 /** Small screens draw the chart at its own size and scroll it; must match styles.css. */
 const SMALL = "(max-width: 959px)";
-const CHART_SCALE = 1;
+const scaleOf = (box: HTMLElement) => (box.querySelector("svg")?.getBoundingClientRect().width ?? VIEW.width) / VIEW.width;
 
 /** The middle and extent of a marked commission, given as "from to". */
 function markOf(target: string, islandAt: Drawing["islandAt"]) {
@@ -172,12 +231,12 @@ function markOf(target: string, islandAt: Drawing["islandAt"]) {
 }
 
 const fitsIn = (box: HTMLElement, mark: { width: number; height: number }) =>
-  mark.width * CHART_SCALE < box.clientWidth - 70 && mark.height * CHART_SCALE < box.clientHeight - 70;
+  mark.width < box.clientWidth - 70 && mark.height < box.clientHeight - 70;
 
-function centre(box: HTMLElement, x: number, y: number, glide: boolean) {
+function centre(box: HTMLElement, x: number, y: number, glide: boolean, scale = 1) {
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   box.scrollTo({
-    left: (x - VIEW.left) * CHART_SCALE - box.clientWidth / 2, top: y * CHART_SCALE - box.clientHeight / 2,
+    left: (x - VIEW.left) * scale - box.clientWidth / 2, top: y * scale - box.clientHeight / 2,
     behavior: glide && !calm ? "smooth" : "auto",
   });
 }

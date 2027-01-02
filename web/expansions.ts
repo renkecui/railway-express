@@ -4,6 +4,8 @@ import { CHART, type Chart } from "../shared/chart.ts";
 import type { Expansion } from "../shared/expansion.ts";
 import type { Voyage } from "../shared/types.ts";
 import { HOME } from "../shared/catalogue.ts";
+import { placeWith } from "./landmarks.tsx";
+import { HOME_LANDMARKS } from "./landmarksHome.ts";
 import { reloadForNewVersion } from "./version.ts";
 import { WORLD_MAP } from "./WorldMap.tsx";
 import type { Theme } from "./themes/theme.ts";
@@ -52,7 +54,7 @@ const LOOKS: Record<string, () => Promise<Theme>> = {
 };
 
 const definitions = new Map<string, Expansion>();
-const looks = new Map<string, Theme>([[HOME, { Ground: () => WORLD_MAP }]]);
+const looks = new Map<string, Theme>([[HOME, { Ground: () => WORLD_MAP, Place: placeWith(HOME_LANDMARKS) }]]);
 
 function present<T>(from: Map<string, T>, id: string): T {
   const found = from.get(id);
@@ -67,11 +69,33 @@ export const themeOf = (chart: string) => present(looks, chart);
 
 const isHere = (ids: readonly string[], look: string) => ids.every((id) => definitions.has(id)) && looks.has(look);
 
+const definitionLoads = new Map<string, Promise<Expansion>>();
+const lookLoads = new Map<string, Promise<Theme>>();
+
+function loadDefinition(id: string) {
+  if (definitions.has(id)) return Promise.resolve(definitions.get(id)!);
+  let pending = definitionLoads.get(id);
+  if (!pending) {
+    pending = DEFINITIONS[id]!().then((definition) => { definitions.set(id, definition); return definition; })
+      .finally(() => definitionLoads.delete(id));
+    definitionLoads.set(id, pending);
+  }
+  return pending;
+}
+
+function loadLook(id: string) {
+  if (looks.has(id)) return Promise.resolve(looks.get(id)!);
+  let pending = lookLoads.get(id);
+  if (!pending) {
+    pending = LOOKS[id]!().then((theme) => { looks.set(id, theme); return theme; })
+      .finally(() => lookLoads.delete(id));
+    lookLoads.set(id, pending);
+  }
+  return pending;
+}
+
 export async function download(ids: readonly string[], look: string) {
-  await Promise.all([
-    ...ids.filter((id) => !definitions.has(id)).map(async (id) => definitions.set(id, await DEFINITIONS[id]!())),
-    ...(looks.has(look) ? [] : [LOOKS[look]!().then((theme) => looks.set(look, theme))]),
-  ]);
+  await Promise.all([...ids.map(loadDefinition), loadLook(look)]);
 }
 
 export type Download = "ready" | "loading" | "failed";

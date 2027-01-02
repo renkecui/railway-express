@@ -70,8 +70,8 @@ export function Home() {
         {creating ? "Setting up a table" : "Create a table"}
       </button>
       {account.status === "ready" && !profile && (
-        <section className="sign-in-first" aria-label="Optional sign in">
-          <p className="hint">You can create a table without signing in. Anyone can join with its code.</p>
+        <section className="sign-in-first" aria-labelledby="sign-in-title">
+          <h2 id="sign-in-title">Sign in</h2>
           <SignInChoices account={account.account} then="/" onError={setError} />
         </section>
       )}

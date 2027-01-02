@@ -82,6 +82,7 @@ const games: Record<string, GameView | null> = {
   absent: { ...playing, current: "p2", legal: nothing },
   last: { ...playing, lastTurns: 3, legal: legalFor() },
   pass: { ...playing, market: [], deck: 0, legal: { ...nothing, pass: true } },
+  empty: { ...playing, market: [], deck: 0, commissionPile: 0, legal: { ...nothing, pass: true } },
   over: { ...playing, phase: "over", current: null, legal: nothing, final },
 };
 const statuses: Record<string, Status> = { busy: "waiting", lost: "reconnecting", failed: "failed", connecting: "connecting" };

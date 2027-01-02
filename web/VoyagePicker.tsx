@@ -1,9 +1,15 @@
 import { ADDON_LISTINGS, HOME, listing, seatsFor, type Listing } from "../shared/catalogue.ts";
 import type { Voyage } from "../shared/types.ts";
 import { clash, OFFERED_ADDONS, OFFERED_MAPS } from "../shared/withheld.ts";
+import { download } from "./expansions.ts";
 import "./voyagePicker.css";
 
 const seatsText = ({ min, max }: { min: number; max: number }) => (min === max ? `${min} players` : `${min} to ${max} players`);
+let warmingPreviews: Promise<void> | null = null;
+
+function warmMapPreviews() {
+  warmingPreviews ??= Promise.all(OFFERED_MAPS.map(({ id }) => download([id], id))).then(() => undefined).catch(() => undefined);
+}
 
 /** The host picks a map and add-ons; everyone else sees what was picked. */
 export function VoyagePicker({ voyage, hosting, live, onChange }: {
@@ -23,7 +29,8 @@ export function VoyagePicker({ voyage, hosting, live, onChange }: {
       <h2 id="voyage-title">Map</h2>
       {hosting
         ? (
-          <select aria-labelledby="voyage-title" value={voyage.chart} aria-disabled={!live} onChange={(e) => pick(e.target.value)}>
+          <select aria-labelledby="voyage-title" value={voyage.chart} aria-disabled={!live}
+            onFocus={warmMapPreviews} onPointerEnter={warmMapPreviews} onChange={(e) => pick(e.target.value)}>
             <option value={HOME}>North America: the original map</option>
             {OFFERED_MAPS.map((c) => <option key={c.id} value={c.id}>{c.inspiredBy} ({seatsText(c.players)})</option>)}
           </select>

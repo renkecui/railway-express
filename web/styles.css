@@ -38,14 +38,14 @@ input:not([type="checkbox"], [type="radio"]) { width: 100%; min-width: 0; min-he
 input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin: 0; accent-color: var(--lamp); flex: none; }
 
 /* Before the game */
-.shore-page { min-height: 100dvh; display: grid; grid-template-columns: minmax(360px, 440px) 1fr; }
-.shore-panel { grid-area: 1 / 1; z-index: 1; display: flex; flex-direction: column; justify-content: center; gap: 18px; padding: 40px; background: var(--panel); border-right: 1px solid var(--edge); }
+.shore-page { width: 100%; height: 100dvh; min-height: 0; display: grid; grid-template-columns: minmax(360px, 440px) minmax(0, 1fr); overflow: clip; }
+.shore-panel { grid-area: 1 / 1; z-index: 1; min-height: 0; overflow-y: auto; overflow-x: clip; display: flex; flex-direction: column; justify-content: center; gap: 18px; padding: 40px; background: var(--panel); border-right: 1px solid var(--edge); }
 .shore-panel > .btn { align-self: start; }
 .shore-chart { grid-area: 1 / 2; overflow: hidden; position: relative; }
 .shore-map-preview { position: absolute; inset: 0; }
-.shore-map-preview.is-mobile-default { display: none; }
 .shore-chart .chart { position: absolute; inset: 0 24px; }
 .shore-preview-loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--soft); }
+.shore-preview-updating { position: absolute; right: 10px; bottom: 10px; padding: 4px 8px; border-radius: 4px; background: var(--ink); color: var(--text); font-size: 12px; }
 .title { font-size: 52px; letter-spacing: -.01em; line-height: 1; }
 .lede { font-size: 18px; color: var(--soft); max-width: 32ch; }
 .join { display: grid; gap: 6px; }
@@ -80,7 +80,9 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .lane-note:empty { display: none; }
 .absent { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 4px 12px; padding: 5px 12px; background: #edeadb; color: #0b2027; font-weight: 600; }
 .absent .btn { color: var(--text); }
-.map-size { display: none; }
+.map-controls { position: absolute; z-index: 2; right: 8px; bottom: 8px; display: flex; align-items: center; gap: 6px; }
+.map-controls .btn { min-width: 40px; min-height: 40px; }
+.map-size { display: block; }
 .crash { min-height: 100dvh; display: grid; place-content: center; justify-items: start; gap: 14px; padding: 24px; }
 .tray { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; padding: 8px 16px 10px; background: var(--panel); border-top: 1px solid var(--edge); }
 .side { grid-area: 2 / 2 / 4 / 3; display: flex; flex-direction: column; gap: 12px; min-height: 0; padding: 10px 14px; background: var(--panel); border-left: 1px solid var(--edge); overflow-y: auto; }
@@ -90,7 +92,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .chart svg { display: block; width: 100%; height: 100%; overflow: visible; }
 /* The map is drawn past the chart's edges to fill any window; it must not cover or catch clicks for what is around it. */
 .map { pointer-events: none; }
-@media (min-width: 960px) { .sea .chart { overflow: clip; } }
+@media (min-width: 960px) { .sea .chart { overflow: auto; cursor: grab; } .sea .chart:active { cursor: grabbing; } }
 .map-sea, .map-lake { fill: #17505c; } .map-lake { stroke: #7fae8a; stroke-width: 2; }
 .map-shallows { fill: none; stroke: #206673; stroke-width: 20; stroke-linejoin: round; } .map-shallows.is-wide { stroke: #1b5b67; stroke-width: 46; }
 .map-land { fill: #2f6351; stroke: #8fbf95; stroke-width: 3; stroke-linejoin: round; }
@@ -246,7 +248,7 @@ details { border-bottom: 1px solid #1f4650; } summary { padding: 9px 0; cursor: 
   .chart { overflow: auto; overscroll-behavior: contain; }
   .chart svg { width: 1050px; height: 650px; overflow: hidden; }
   .chart.is-whole svg { width: 100%; height: 100%; }
-  .map-size { display: block; position: absolute; right: 8px; bottom: 8px; min-height: 40px; }
+  .map-controls { right: 8px; bottom: 8px; }
   .map-size[aria-pressed="true"] { background: var(--lamp); color: var(--ink); }
   .lane-note { max-width: calc(100% - 120px); font-size: 13px; line-height: 1.3; }
   .tray, .side { display: contents; }
@@ -257,12 +259,11 @@ details { border-bottom: 1px solid #1f4650; } summary { padding: 9px 0; cursor: 
   .commissions ul { max-height: none; } .commission { min-height: 40px; font-size: 14px; }
   .market .tag { height: 86px; } .market-actions .btn { min-height: 48px; }
   .log { flex: none; } .log ol { max-height: 220px; }
-  .shore-page { grid-template: 34dvh 1fr / minmax(0, 1fr); }
+  .shore-page { height: auto; min-height: 100dvh; grid-template: minmax(220px, 34dvh) 1fr / minmax(0, 1fr); overflow: clip; }
   /* Clipped because WebKit on Linux lets the text of a long map name run out of its drop-down, whatever that one's own overflow. */
   .shore-panel { overflow-x: clip; }
   .shore-chart { grid-area: 1 / 1; } .shore-panel { grid-area: 2 / 1; justify-content: start; padding: 24px 18px; border: 0; border-top: 1px solid var(--edge); }
-  .shore-map-preview.is-selected { display: none; } .shore-map-preview.is-mobile-default { display: block; }
-  .shore-chart .chart { inset: 0; overflow: hidden; } .shore-chart svg { width: 760px; height: 494px; margin: -60px 0 0 -190px; overflow: visible; } .title { font-size: 44px; }
+  .shore-chart .chart { inset: 0; overflow: hidden; } .shore-chart svg { width: 100%; height: 100%; margin: 0; overflow: hidden; } .title { font-size: 44px; }
 }
 @media (max-width: 480px) {
   .modal-body { padding: 12px 14px 16px; }

@@ -160,6 +160,37 @@ describe("claiming a route", () => {
     expect(next.discards).toHaveLength(length);
   });
 
+  it("finishes a full game when both players hoard cards before claiming routes", () => {
+    let s = playing(2);
+    let maxHeld = 0;
+    for (let turn = 0; turn < 2000 && s.phase !== "over"; turn++) {
+      const player = s.players[s.turn]!;
+      const view = viewFor(s, player.id);
+      maxHeld = Math.max(maxHeld, s.players.reduce((sum, p) => sum + Object.values(p.hand).reduce((n, cards) => n + cards, 0), 0));
+      if (view.offer) {
+        s = act(s, player.id, { type: "keep", commissions: view.offer.commissions.slice(0, view.offer.min).map((ticket) => ticket.id) });
+      } else if (view.legal.blind) {
+        s = act(s, player.id, { type: "blind" });
+      } else if (view.legal.take.length > 0) {
+        s = act(s, player.id, { type: "take", card: view.legal.take[0]! });
+      } else if (view.legal.commissions) {
+        s = act(s, player.id, { type: "commissions" });
+      } else {
+        const [lane, payments] = Object.entries(view.legal.light)[0] ?? [];
+        if (lane && payments?.[0]) {
+          const payment = payments[0];
+          s = act(s, player.id, { type: "light", lane, cargo: payment.cargo, cargoCount: payment.cargoCount, moonCount: payment.moonCount });
+        } else if (view.legal.pass) s = act(s, player.id, { type: "pass" });
+        else throw new Error(`${player.id} has no legal move`);
+      }
+      const cards = s.deck.length + s.market.length + s.discards.length
+        + s.players.reduce((sum, p) => sum + Object.values(p.hand).reduce((n, count) => n + count, 0), 0);
+      expect(cards).toBe(110);
+    }
+    expect(maxHeld).toBeGreaterThan(20);
+    expect(s.phase).toBe("over");
+  });
+
   it("offers every valid colour and locomotive mix", () => {
     const s = playing();
     s.players[0]!.hand = hand({ coral: 1, amber: 5, plum: 2, moon: 3 });

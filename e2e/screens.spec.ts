@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { MOCKS } from "../playwright.config.ts";
 
-const SCREENS = ["home", "lobby", "guest", "offer", "more", "game", "second", "waiting", "absent", "busy", "lost", "last", "pass", "over", "error", "failed", "connecting"];
+const SCREENS = ["home", "lobby", "guest", "offer", "more", "game", "second", "waiting", "absent", "busy", "lost", "last", "pass", "empty", "over", "error", "failed", "connecting"];
 
 for (const screen of SCREENS) {
   test(`${screen} is accessible and fits`, async ({ page, isMobile }, info) => {
@@ -76,6 +76,33 @@ test("the second card can be any face-up card but a locomotive", async ({ page }
   await expect(page.locator(".market .tag-moon")).toBeDisabled();
   await expect(page.getByRole("button", { name: /^Draw tickets/ })).toBeDisabled();
   await expect(page.locator(".lane-hit.is-open")).toHaveCount(0);
+});
+
+test("explains when no cards or tickets remain to draw", async ({ page }) => {
+  await page.goto(`${MOCKS}/?mock=empty`);
+  await expect(page.locator(".market-hint")).toHaveText("No train cards or tickets remain to draw.");
+  await expect(page.locator(".draw-pile").nth(0)).toHaveAttribute("aria-disabled", "true");
+  await expect(page.locator(".draw-pile").nth(1)).toHaveAttribute("aria-disabled", "true");
+});
+
+test("map zoom controls and the desktop mouse wheel resize the chart", async ({ page, isMobile }) => {
+  await page.goto(`${MOCKS}/?mock=game`);
+  const chart = page.locator(".sea .chart");
+  const svg = chart.locator("svg");
+  const whole = page.getByRole("button", { name: "Whole map" });
+  await whole.click();
+  await expect(whole).toHaveAttribute("aria-pressed", "true");
+  const wholeWidth = (await svg.boundingBox())!.width;
+  await page.getByRole("button", { name: "Zoom in" }).click();
+  await expect(whole).toHaveAttribute("aria-pressed", "false");
+  await expect.poll(async () => (await svg.boundingBox())!.width).toBeGreaterThan(wholeWidth);
+  if (!isMobile) {
+    const beforeWheel = (await svg.boundingBox())!.width;
+    const box = (await chart.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.wheel(0, -120);
+    await expect.poll(async () => (await svg.boundingBox())!.width).toBeGreaterThan(beforeWheel);
+  }
 });
 
 /* This test taps the Players heading, which the UI no longer displays.

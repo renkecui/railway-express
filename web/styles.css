@@ -76,7 +76,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .sea { position: relative; min-height: 0; display: flex; flex-direction: column; background: var(--deep); overflow: hidden; }
 .is-yours .sea::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--lamp); pointer-events: none; }
 .last-turns { background: #6e2f27; color: #fff1e6; font-weight: 600; text-align: center; padding: 5px 12px; }
-.lane-note { position: absolute; left: 12px; bottom: 8px; max-width: calc(100% - 24px); padding: 4px 10px; border-radius: 4px; background: var(--ink); font-size: 14px; pointer-events: none; }
+.lane-note { position: relative; flex: none; align-self: flex-start; max-width: calc(100% - 24px); margin: 4px 12px 8px; padding: 4px 10px; border-radius: 4px; background: var(--ink); font-size: 14px; pointer-events: none; }
 .lane-note:empty { display: none; }
 .absent { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 4px 12px; padding: 5px 12px; background: #edeadb; color: #0b2027; font-weight: 600; }
 .absent .btn { color: var(--text); }
@@ -111,6 +111,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .train-shadow { fill: #06161c; opacity: .45; }
 .train { fill: currentColor; stroke: #fffaf0; stroke-width: 2.2; }
 .train-roof { fill: none; stroke: #fff; stroke-width: 1.4; stroke-linecap: round; opacity: .55; }
+.lit.is-highlighted { filter: drop-shadow(0 0 5px #fff) drop-shadow(0 0 8px var(--lamp)); }
 .fresh { fill: none; stroke: #fff; stroke-width: 24; stroke-linecap: round; opacity: .35; }
 .route-line { stroke: #fff; stroke-width: 3; stroke-dasharray: 2 6; stroke-linecap: round; opacity: .98; filter: drop-shadow(0 0 2px #0b2027) drop-shadow(0 0 2px #0b2027); }
 .route-ring { fill: none; stroke: #fff; stroke-width: 4.5; filter: drop-shadow(0 0 2px #0b2027) drop-shadow(0 0 2px #0b2027); }
@@ -199,6 +200,7 @@ select { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var
 .log { flex: 1 1 90px; min-height: 90px; display: flex; flex-direction: column; padding: 8px 10px; border-radius: 5px; background: #f0e7d2; color: #1c2827; }
 .log ol { flex: 1; min-height: 0; overflow-y: auto; font-size: 13.5px; margin-top: 2px; }
 .log li { padding: 2px 0; } .log .log-swept { color: #245f65; } .log .log-lastTurns { color: #80520b; }
+.log .log-choosing { color: #7a5314; font-weight: 600; }
 
 .notices { position: fixed; z-index: 5; left: 50%; top: 60px; translate: -50%; width: max-content; max-width: calc(100vw - 24px); display: grid; gap: 6px; pointer-events: none; }
 .notice { padding: 9px 16px; border-radius: 5px; background: var(--text); color: var(--ink); font-weight: 600; }

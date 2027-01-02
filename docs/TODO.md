@@ -1,9 +1,7 @@
 # To do
 
-Drafts of the points marked so are on the local branch `expansions-review-fixes`, with tests. They have not been fully tested. The numbers are those of the [review of PR 11](https://github.com/renkecui/railway-express/pull/11#issuecomment-8188943069).
-
 ## Wanted by the owner
-Added on 2026-12-29. The owner asked for map zoom and sound effects at the top.
+
 - [ ] Avoid page scrolling on desktop when the layout fits; allow vertical scrolling on mobile when needed and prevent horizontal scrolling.
 - [ ] Room map preview on mobile: adapt the selected-map board preview in the lobby to narrow screens. Desktop shows the selected full board on the right; mobile layout is not implemented yet.
 - [ ] Make switching between map previews faster.
@@ -14,7 +12,7 @@ Added on 2026-12-29. The owner asked for map zoom and sound effects at the top.
 - [ ] Train cards: make sure the total is right and that a game can go on when players keep drawing and do not play. Today there are 110 cards, spent cards are shuffled back into an empty deck, and a player who can do nothing else may pass. Still to do: test a whole game in which everyone hoards cards, and say on screen why nobody can draw.
 - [x] Show the draw deck's available card count, including cards that will be reshuffled from the discards. Only show 0 when neither the deck nor the discards have cards.
 - [x] Map: remove symbols from ordinary unclaimed routes and make those routes lighter and more faded. Keep route symbols that explain a map rule, such as ferry locomotive signs, Legendary Asia pass peaks, tunnels and express lines. These signs appear on unclaimed routes too; normal routes have no symbols. Check every map, since each has its own colours.
-- [ ] City landmarks: draw each city as a small picture of its own landmark, such as the Space Needle for Seattle. First show the owner a few test pictures, and draw the rest only once those are approved. Today the 36 cities of the home map have no pictures; the other maps have simple ones for their main places only. On 2026-12-29 the owner saw four test pictures (Seattle, San Francisco, Saint Louis and New York), approved their style for all the other cities, and chose every map. Assumed: the pictures keep the test pictures' size, the home map comes first, and the item comes after the points above, since the owner gave it no place in the order.
+- [ ] City landmarks: draw each city as a small picture of its own landmark, such as the Space Needle for Seattle. First show the owner a few test pictures, and draw the rest only once those are approved. Today the 36 cities of the home map have no pictures; the other maps have simple ones for their main places only. On 2026-12-29 the owner saw four test pictures (Seattle, San Francisco, Saint Louis and New York), approved their style for all the other cities, and chose every map. Assumed: the pictures keep the test pictures' size, the home map comes first, and the item comes after the points above, since the owner gave it no place in the order. ONLY do this for the default map. 
 
 ## Accounts, public games and emojis
 Wanted by the owner, added on 2026-12-29, in build order. The owner chose sign-in first, then the emojis, then active games and viewers; the order of the rest is assumed. "Assumed" marks a default the owner has not confirmed.
@@ -41,6 +39,7 @@ Wanted by the owner, added on 2026-12-29, in build order. The owner chose sign-i
 
 ## Withheld from players
 Players cannot choose these until they are fixed. Then delete the line in `shared/withheld.ts`.
+
 - [ ] Map Collection 5: Pennsylvania. The log and the offered choices give away face-down shares. (4, drafted)
 - [ ] Map Collection 5: United Kingdom. Both routes of a double can be had through Right of Way, Right of Way routes do not count for the Equalising Beam, and Risky Contracts costs points when nobody completed a ticket. (drafted)
 - [ ] Map Collection 2: Switzerland. The last tickets turned down come back, though they should leave the game. With the Dice Expansion or the Scout, tickets nobody saw leave the game. (3, drafted)
@@ -49,24 +48,26 @@ Players cannot choose these until they are fixed. Then delete the line in `share
 - [ ] Dice Expansion. Four tokens can be used although three is the limit, and tunnel claims in Switzerland can fail or take locomotives without warning. (drafted)
 
 These pairs are withheld, but each works without the other:
+
 - [ ] Heart of Africa with Europa 1912: terrain cards fill storehouses. (drafted)
 - [ ] Iberia or South Korea with Europa 1912: depots are placed before the first tickets are settled. (drafted)
 - [ ] Stay at Home with Europa 1912: placing trains on a family route never offers the storehouse of a depot there.
 - [ ] Stay at Home with USA 1910: first tickets that nobody kept come back, though they should leave the game. (drafted)
 
 ## Smaller points
-- [ ] Hover over a player name to highlight that player's trains on the map.
-- [x] Nine light maps: the offline message and the "+1" were dark on dark. (5)
+
+- [x] Hover over a player name to highlight that player's trains on the map. Keyboard focus on a player does this too.
 - [ ] Final scores: working out a tangled longest path is slow, and is repeated for every player. (drafted)
 - [x] Keyboard: focus is lost after a choice, and after changing the map or add-ons in the lobby.
-- [ ] The last-move note hides a city on Team Asia, France, Japan, Iberia, South Korea and Italy at 1280x800.
+- [x] The last-move note no longer overlays the map; it has its own strip below the chart.
 - [ ] Three route spaces select a neighbouring route: Hoorn to Lelystad, Olsztyn to Warszawa and Roma to Napoli.
 - [ ] Browser test for "Play again" on a different map after a finished game.
 - [x] Keyboard: "Add a bot" in the lobby uses `aria-disabled` while the table answers, so it keeps focus and does not send an action until the table is ready (`web/Lobby.tsx`). The keyboard fixes are tested on Chromium only, not on Safari, Firefox or real screen readers.
 - [ ] Browser tests: `downloads.spec.ts` on the iPhone project once timed out after "Create a table", while workerd logged `SQLITE_FULL` from a Durable Object (CI run 52596925260). It has not happened since; look into it if it comes back.
-- [ ] A lobby saved with a map that was withheld later starts on the home map, but can show it in the withheld map's colours: `savedVoyage` returns the old choice once a game has started.
+- [x] A started game loads its theme from the game's saved map, while the lobby continues to use the current room map.
 
 ## Requested gameplay and interface work
+
 - [x] Make highlighted ticket routes clearer and higher contrast on the map.
 - [ ] Add a numbered score track around the board, usually from 1 to 100, with each player's marker jumping forward when they score. Adapt it for expansions with different scoring or board layouts.
 - [ ] When a player completes a ticket route, animate a train traveling across that player's screen.
@@ -74,16 +75,16 @@ These pairs are withheld, but each works without the other:
 - [x] Remove hover tooltip text throughout the interface, including card tooltips such as “Take this green card.”
 - [x] Show “Draw from the deck” and “Draw tickets” as card stacks, with stack height reflecting how many cards remain.
 - [x] Label the draw stacks “Deck XX” and “Tickets XX,” using each pile's remaining card count instead of “Draw from the deck” and “Draw tickets.”
-- [ ] When the draw deck empties, shuffle available discarded cards back into it. Show 0 only when no cards remain available to draw.
-- [ ] Play action sounds for every player's actions for all players, including sounds from other players.
+- [x] When the draw deck empties, shuffle available discarded cards back into it. Show 0 only when no cards remain available to draw.
+- [x] Play action sounds for card draws, route claims, and ticket choices for every player, including quieter sounds for other players.
 - [ ] Show confetti for the winning player.
 - [ ] Add card trading as a custom rule the room creator can toggle during room creation.
 - [x] Remove the “Your cards,” “Your tickets,” “Players,” and “Train cards” section titles.
 - [x] Give the game log a beige background.
-- [ ] While a player is choosing tickets, show a log entry that they are selecting more tickets. Replace it when they finish with how many tickets they chose.
-- [ ] Let signed-in players update their settings.
+- [x] While a player is choosing tickets, the log shows that status; after they finish, the existing kept-ticket entry replaces it with the count.
+- [x] Let signed-in players update their username and profile picture.
 - [ ] Add a setting to show all tickets on hover, defaulting to on.
-- [ ] Simplify the rules: use shorter explanations and clear summaries that are easier to understand.
+- [x] Simplify the usual rules with shorter explanations and clear summaries.
 - [x] Show a `+1` above each train-card colour picked up on the previous turn. Show `+2` when two cards of that colour were picked up.
 - [x] Keep the train-card section a stable height and reserve space for instruction text so it does not shift when the text appears.
 - [x] Make white and orange routes brighter and easier to distinguish from gray routes.
@@ -95,19 +96,19 @@ These pairs are withheld, but each works without the other:
 - [ ] Let signed-in users turn off map-specific backgrounds and use a simple plain background with cities shown as circles.
 - [ ] Add chat to the game.
 - [ ] Replace the game log panel with a button that opens the log.
+- [ ] In logs, show a colored train emoji to indicate the train tickets picked up.
 - [ ] Allow verified users to create maps by uploading a map image. Hold this until verified-account sign-in is implemented.
 
 ## Later
-- [ ] Triple routes, a sixth player, tie-breaks of single expansions, and better bot planning on Poland.
 
-## After launch
-https://railway-express.pages.dev went live on 2026-12-29 and was checked with full games. Next, in this order:
-- [x] Delete the old site, the Worker `lantern-tide`. Done on 2026-12-29.
-- [x] Rename the GitHub repository to `railway-express`. Done on 2026-12-29; GitHub forwards the old name.
-- [x] Rename the local folder to `Railway-Express`. Done on 2026-12-29.
+- [ ] Add ads to the web browser. Ads will be shown as a short pop-up before the game starts, up to 30 sec long. During the gameweb ads will show up on the bottom bar of the browser. On mobile, the ads will be after a game is played. If a game has mobile players, do not start the ticket selection clock until the players with ad
+
+## 
 
 ## For the owner
+
 - [ ] Before sign-in (PR 21) is deployed, set it up. Deploying it first means nobody can create a table. The pull request has the details.
   - Google: create an OAuth client of type "Web application" with the redirect URI `https://railway-express.pages.dev/api/auth/google/callback`, the scope `openid` only, and the publishing status "In production".
   - GitHub: create an OAuth App with the callback `https://railway-express.pages.dev/api/auth/github/callback`.
   - Run `npx wrangler secret put` for `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`, then deploy.
+- Google and Github OAuth done. 

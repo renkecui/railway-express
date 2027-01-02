@@ -22,6 +22,7 @@ export function Game({ room, game, live, send }: { room: RoomView; game: GameVie
   const latest = game.log.at(-1)?.n ?? 0;
   const looking = look.at === latest ? look.lane : null;
   const [routes, setRoutes] = useState<Route[]>([]);
+  const [highlightedPlayer, setHighlightedPlayer] = useState<string | null>(null);
   const act = (action: Action) => send({ t: "act", action });
 
   const turn = turnText(game);
@@ -69,7 +70,8 @@ export function Game({ room, game, live, send }: { room: RoomView; game: GameVie
             )}
           </div>
         )}
-        <SeaChart state={game} fresh={freshLanes(game)} open={live ? Object.keys(game.legal.light) : []} routes={routes} onPick={setPicked} onLook={(lane) => setLook({ lane, at: latest })} />
+        <SeaChart state={game} fresh={freshLanes(game)} open={live ? Object.keys(game.legal.light) : []} routes={routes}
+          highlightedPlayer={highlightedPlayer} onPick={setPicked} onLook={(lane) => setLook({ lane, at: latest })} />
         <p className="lane-note" aria-hidden="true">
           {lookedAt
             ? <>{describeLane(lookedAt, game.voyage)}{owner && ` Claimed by ${owner.id === game.you ? "you" : owner.name}.`}</>
@@ -88,7 +90,8 @@ export function Game({ room, game, live, send }: { room: RoomView; game: GameVie
           : game.offer
             ? <Offer key={game.offer.commissions.map((c) => c.id).join()} offer={game.offer} voyage={game.voyage} live={live} onMark={setRoutes} onKeep={(commissions) => act({ type: "keep", commissions })} />
             : game.legal.must ? choices : <><Market game={game} live={live} act={act} />{choices}</>}
-        <Players room={room} game={game} live={live} onAutopilot={(seat, on) => send({ t: "autopilot", seat, on })} />
+        <Players room={room} game={game} live={live} onHighlight={setHighlightedPlayer}
+          onAutopilot={(seat, on) => send({ t: "autopilot", seat, on })} />
         <Log game={game} />
       </div>
 

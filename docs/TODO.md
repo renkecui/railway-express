@@ -85,7 +85,7 @@ These pairs are withheld, but each works without the other:
 - [ ] Simplify the rules: use shorter explanations and clear summaries that are easier to understand.
 - [x] Show a `+1` above each train-card colour picked up on the previous turn. Show `+2` when two cards of that colour were picked up.
 - [x] Keep the train-card section a stable height and reserve space for instruction text so it does not shift when the text appears.
-- [ ] Make white and orange routes brighter and easier to distinguish from gray routes.
+- [x] Make white and orange routes brighter and easier to distinguish from gray routes.
 - [x] Give the locomotive train card a rainbow colour.
 - [ ] Let the host set a turn timer during room creation.
 - [ ] Add a timer to ticket selection; when it expires, default to keeping the top two tickets.

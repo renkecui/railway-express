@@ -34,11 +34,11 @@ export function Market({ game, live, act }: { game: GameView; live: boolean; act
       <div className="market-actions">
         <button className="btn draw-pile" aria-label={`Draw from the deck, ${count(deckCount, "card")} remaining`} {...button(legal.blind, { type: "blind" })}>
           <DeckStack cards={deckCount} />
-          <span>Deck {deckCount}</span>
+          <span>Deck <strong>{deckCount}</strong></span>
         </button>
         <button className="btn draw-pile" aria-label={`Draw tickets, ${ticketCount} remaining`} {...button(legal.commissions, { type: "commissions" })}>
           <DeckStack cards={ticketCount} />
-          <span>Tickets {ticketCount}</span>
+          <span>Tickets <strong>{ticketCount}</strong></span>
         </button>
         {legal.pass && <button className="btn btn-primary" {...button(true, { type: "pass" })}>Pass</button>}
       </div>

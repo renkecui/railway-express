@@ -32,15 +32,13 @@ export function Market({ game, live, act }: { game: GameView; live: boolean; act
       </div>
       <p className="market-hint">{hint}</p>
       <div className="market-actions">
-        <button className="btn draw-pile" {...button(legal.blind, { type: "blind" })}>
+        <button className="btn draw-pile" aria-label={`Draw from the deck, ${count(deckCount, "card")} remaining`} {...button(legal.blind, { type: "blind" })}>
           <DeckStack cards={deckCount} />
-          <span>Draw from the deck</span>
-          <small>{count(deckCount, "card")}</small>
+          <span>Deck {deckCount}</span>
         </button>
-        <button className="btn draw-pile" {...button(legal.commissions, { type: "commissions" })}>
+        <button className="btn draw-pile" aria-label={`Draw tickets, ${ticketCount} remaining`} {...button(legal.commissions, { type: "commissions" })}>
           <DeckStack cards={ticketCount} />
-          <span>Draw tickets</span>
-          <small>{ticketCount} left</small>
+          <span>Tickets {ticketCount}</span>
         </button>
         {legal.pass && <button className="btn btn-primary" {...button(true, { type: "pass" })}>Pass</button>}
       </div>

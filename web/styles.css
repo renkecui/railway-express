@@ -76,7 +76,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .sea { position: relative; min-height: 0; display: flex; flex-direction: column; background: var(--deep); overflow: hidden; }
 .is-yours .sea::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--lamp); pointer-events: none; }
 .last-turns { background: #6e2f27; color: #fff1e6; font-weight: 600; text-align: center; padding: 5px 12px; }
-.lane-note { position: relative; flex: none; align-self: flex-start; max-width: calc(100% - 24px); margin: 4px 12px 8px; padding: 4px 10px; border-radius: 4px; background: var(--ink); font-size: 14px; pointer-events: none; }
+.lane-note { position: absolute; z-index: 1; left: 0; bottom: 0; max-width: calc(100% - 24px); margin: 4px 12px 8px; padding: 4px 10px; border-radius: 4px; background: var(--ink); font-size: 14px; pointer-events: none; }
 .lane-note:empty { display: none; }
 .absent { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 4px 12px; padding: 5px 12px; background: #edeadb; color: #0b2027; font-weight: 600; }
 .absent .btn { color: var(--text); }

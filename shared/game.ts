@@ -658,7 +658,7 @@ export function viewFor(state: GameState, player: PlayerId): GameView {
     })),
     current: state.phase === "playing" ? state.players[state.turn]!.id : null,
     round: state.round, drawn: state.drawn !== null,
-    market: [...state.market], deck: state.deck.length, commissionPile: state.pile.length,
+    market: [...state.market], deck: state.deck.length + state.discards.length, commissionPile: state.pile.length,
     hand: { ...me.hand },
     commissions: commissionViews(state, player, me.commissions, groups),
     offer: me.offer && { commissions: commissionViews(state, player, me.offer, groups), min: minimumKeep(state, me.offer) },
